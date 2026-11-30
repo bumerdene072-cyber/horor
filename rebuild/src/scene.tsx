@@ -112,7 +112,7 @@ function Armillary({size,mode,animated}:{size:number,mode:"hall"|"zodiac"|"horar
   </group>;
 }
 
-function LunarBody({animated, quality}:{animated:boolean,quality:Quality}) {
+function LunarBody({animated, quality, phase}:{animated:boolean,quality:Quality,phase?:number}) {
   const ref=useRef<Mesh>(null);
   const geometry=useMemo(()=>{
     const g=new SphereGeometry(1.17,quality==="performance"?36:68,quality==="performance"?22:44);
@@ -137,7 +137,9 @@ function LunarBody({animated, quality}:{animated:boolean,quality:Quality}) {
   },[quality]);
   useEffect(()=>()=>geometry.geometry.dispose(),[geometry]);
   useFrame((_,dt)=>{if(ref.current&&animated)ref.current.rotation.y+=dt*.13;});
+  const angle=(phase??26)*Math.PI/180;
   return <group>
+    <pointLight position={[Math.sin(angle)*3.7,.45,-Math.cos(angle)*3.7]} color="#f3e9d5" intensity={32} distance={6.6}/>
     <mesh ref={ref} geometry={geometry.geometry} castShadow>
       <bufferAttribute attach="geometry-attributes-color" args={[geometry.colors,3]}/>
       <meshStandardMaterial vertexColors roughness={.93}/>
@@ -195,23 +197,27 @@ function Architecture({quality}:{quality:Quality}) {
   </group>;
 }
 
-export default function Scene({world,quality,reduced,onSelect}:{world:World,quality:Quality,reduced:boolean,onSelect:(world:World)=>void}) {
+export default function Scene({world,quality,reduced,phase,planets,onSelect}:{world:World,quality:Quality,reduced:boolean,phase?:number,planets?:{body:string;longitude:number}[],onSelect:(world:World)=>void}) {
   const dpr: [number,number]=quality==="performance"?[.75,1]:quality==="balanced"?[1,1.25]:[1,1.6];
   return <Canvas dpr={dpr} shadows={quality!=="performance"} camera={{position:[4,8,22],fov:48,near:.1,far:105}}
     gl={{antialias:quality!=="performance",powerPreference:quality==="cinematic"?"high-performance":"default"}}
     fallback={<p className="fallback">3D дүрслэлгүй горим. Доорх холбоосоор ертөнцүүдийг нээнэ үү.</p>}>
     <color attach="background" args={["#080712"]}/><fog attach="fog" args={["#0b0917",25,83]}/>
-    <ambientLight intensity={.52} color="#c6bcff"/>
-    <directionalLight position={[-6,9,5]} intensity={2.5} color="#f8dfbd" castShadow={quality!=="performance"} shadow-mapSize={[1024,1024]}/>
-    <pointLight position={[0,3.1,0]} color={worlds[world].accent} intensity={54} distance={19}/>
+    <ambientLight intensity={world==="moon" && phase!==undefined ? .035 : .52} color="#c6bcff"/>
+    <directionalLight position={[-6,9,5]} intensity={world==="moon" && phase!==undefined ? .075 : 2.5} color="#f8dfbd" castShadow={quality!=="performance"} shadow-mapSize={[1024,1024]}/>
+    <pointLight position={[0,3.1,0]} color={worlds[world].accent} intensity={world==="moon" && phase!==undefined ? .3 : 54} distance={19}/>
     <Stars quality={quality}/><Architecture quality={quality}/>
     <Plinth x={0} z={0} color={worlds.hall.accent}/>
     <group position={locations.hall}><Armillary size={1.43} mode="hall" animated={!reduced}/></group>
     {destinations.map(key=><group key={key} onClick={event=>{event.stopPropagation();onSelect(key);}}>
       <Plinth x={locations[key][0]} z={locations[key][2]} color={worlds[key].accent}/>
       <group position={locations[key]}>
-      {key==="moon"?<LunarBody animated={!reduced} quality={quality}/>:key==="tarot"?<TarotDeck animated={!reduced}/>:
+      {key==="moon"?<LunarBody animated={!reduced} quality={quality} phase={phase}/>:key==="tarot"?<TarotDeck animated={!reduced}/>:
        <Armillary size={.77} mode={key} animated={!reduced}/>}
+       {key==="horary"&&planets?.map(({body,longitude})=>{
+        const angle=longitude*Math.PI/180;
+        return <Glyph key={body} glyph={body.slice(0,2)} position={[Math.cos(angle)*1.65,.34,Math.sin(angle)*1.65]}/>;
+      })}
       </group>
     </group>)}
     <FilmCamera world={world} reduced={reduced}/>
