@@ -47,3 +47,14 @@ CREATE TABLE IF NOT EXISTS reading_cards (
     FOREIGN KEY(reading_id, deck_id) REFERENCES readings(id, deck_id),
     FOREIGN KEY(deck_id, card_id) REFERENCES tarot_cards(deck_id, id)
 );
+
+CREATE TABLE IF NOT EXISTS report_orders (
+    id TEXT PRIMARY KEY,
+    access_hash TEXT NOT NULL,
+    tier TEXT NOT NULL CHECK(tier IN ('standard','detailed')),
+    amount INTEGER NOT NULL CHECK(amount > 0),
+    created_at TEXT NOT NULL,
+    report_json TEXT NOT NULL,
+    wire_intent TEXT UNIQUE,
+    paid_at TEXT
+);

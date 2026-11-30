@@ -58,3 +58,11 @@ Sources are available at `/api/sources`. Artwork rights remain pending review. T
 Python tests check the HTTP routes, draw storage, invalid inputs, inventory, artwork constraint, IANA zone handling, aspect behavior, and USNO reference fixtures. GitHub Actions is configured to install the pinned dependency, run the tests and check the JavaScript syntax.
 
 Outstanding work includes per-image clearance and full Tarot texts, item-level historical decks, sidereal tracks and further chart benchmark fixtures, full Horary rule coverage, 3D chart and Tarot scenes, daily forecasts, AI, research CMS, accounts, subscriptions, payment and production rollout. The Python/SQLite and native WebGL architecture is retained for this increment. Next.js, React Three Fiber and PostgreSQL migration remain outstanding.
+
+## One-time Horary reports
+
+A free preview precedes checkout. Standard is ₮9,999 for the chart, significators and aspects. Detailed is ₮19,999 and adds planetary conditions, domicile reception and a downloadable Mongolian PDF. This is the current rule-based report coverage.
+
+Configure `HORARY_WIRE_SECRET` as a server-side environment variable, and `HORARY_PUBLIC_ORIGIN` as the exact HTTPS origin of the separate HORARY domain. Keep secrets out of Git. The existing Wire project can be reused if its account settings permit checkout from that domain. Install a Cyrillic-capable TrueType font, such as DejaVu Sans (`fonts-dejavu-core` on Debian/Ubuntu), and optionally specify its absolute file path in `HORARY_PDF_FONT`.
+
+The application creates a Wire-hosted checkout session. After returning, it checks the PaymentIntent server-side and unlocks only the matching paid order. The browser that initiated checkout keeps a secure per-order cookie. Keep that browser and the report link for subsequent access. PDF export is available for paid detailed orders only. Provider calls are mocked in the tests. Before public release, run an end-to-end merchant test on the real HTTPS origin and establish a support and recovery process for buyers who lose their browser session.

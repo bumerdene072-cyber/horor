@@ -87,8 +87,8 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(len(self.api("/api/moon?month=2024-04")[1]["events"]), 4)
         self.assertEqual(self.api("/api/compatibility", {"a":data,"b":data})[0], 200)
         _, horary = self.api("/api/horary", dict(data, category="career", question="What matters?"))
-        self.assertEqual([rule["house"] for rule in horary["rules"]], [1,10])
-        self.assertEqual(len(horary["conditions"]), 7)
+        self.assertEqual(horary["prices"], {"standard":9999, "detailed":19999})
+        self.assertNotIn("rules", horary)
         with self.assertRaises(HTTPError) as error:
             self.api("/api/chart", dict(data, timezone="invalid"))
         self.assertEqual(error.exception.code, 400)

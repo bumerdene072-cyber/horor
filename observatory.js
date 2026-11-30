@@ -135,7 +135,91 @@ function showChart(output, data) {
   list(output, data.planets.map((p) => word(p.body)+" · "+word(p.sign)+" · "+angle(p.longitude)
     +" · "+t("House","Орд")+" "+p.house+(p.retrograde ? " · R" : "")));
 }
+function paidReport(output, order) {
+  async function check() {
+    output.textContent = t("Checking payment…","Төлбөр шалгаж байна…");
+    try {
+      const response = await api("/api/reports/"+order);
+      if (response.status === "paid") {
+        renderReport(output,response.report);
+        if (response.tier === "detailed") {
+          output.append(link("/api/reports/"+order+"/pdf",t("Download PDF","PDF татах")));
+        }
+        output.append(node("p",t("Save this page to reopen the report in this browser.",
+          "Энэ холбоосыг хадгалаад тайлангаа энэ браузераас дахин нээгээрэй.")));
+        return;
+      }
+      output.textContent = t("Payment is pending.","Төлбөр хараахан баталгаажаагүй байна.");
+    } catch {
+      output.textContent = t("Could not check this report.","Энэ тайланг шалгаж чадсангүй.");
+    }
+    const refresh = node("button",t("Check again","Дахин шалгах"),{type:"button"});
+    refresh.addEventListener("click",check);
+    output.append(refresh);
+  }
+  check();
+}
+
+function renderReport(output, result) {
+  output.replaceChildren();
+  showChart(output,result);
+  showAspects(output,result.aspects);
+    if (result.rules) {
+      output.append(node("h3",t("Traditional significators","Уламжлалт сигнификатор")),node("p",result.question));
+      list(output,result.rules.map((rule) => t("House","Орд")+" "+rule.house+" · "+word(rule.sign)+" → "+word(rule.significator)));
+      if (result.conditions) {
+      output.append(node("h3",t("Planetary conditions","Гарагийн төлөв")));
+      list(output,(result.conditions ?? []).map((entry) => {
+        const flags = ["domicile","detriment","exaltation","fall"].filter((key) => entry[key]);
+        if (entry.solar_condition) flags.push(entry.solar_condition);
+        return word(entry.body)+" · "+(flags.map(word).join(" · ") || "—");
+      }));
+      output.append(node("h3",t("Domicile reception","Өөрийн ордоор хүлээн авах")));
+      list(output,(result.receptions ?? []).map((entry) => word(entry.host)+" ← "+word(entry.guest)));
+      }
+      output.append(node("p",t("Equal-house adaptation. The report applies selected traditional rules.",
+        "Тэнцүү ордны хувилбар. Тайланд уламжлалт дүрмүүдээс сонгон хэрэглэсэн.")),
+        link("/tarot#lilly-1647","William Lilly · Christian Astrology"));
+    }
+}
+
+function reportOffer(output, preview, input) {
+  output.replaceChildren(node("p", preview.utc+" · "+t("Ascendant","Асцендент")+" "+
+    word(preview.ascendant_sign)+" "+angle(preview.ascendant)));
+  const offers = node("div",null,{class:"grid"});
+  const status = node("p",null,{role:"status"});
+  for (const [tier,title,details] of [
+    ["standard",t("One report","Нэг тайлан"),t("Chart, significators and aspects.","Зураглал, сигнификатор, аспект.")],
+    ["detailed",t("Detailed report + PDF","Нарийвчилсан тайлал + PDF"),t("Adds planetary conditions, domicile reception and downloadable PDF.","Гарагийн төлөв, хүлээн авалт, татаж авах PDF.")],
+  ]) {
+    const card = node("article",null,{class:"card"});
+    const price = new Intl.NumberFormat("en").format(preview.prices[tier]);
+    const pay = node("button",t("Pay","Төлөх")+" "+price+"₮",{type:"button",class:"primary"});
+    pay.addEventListener("click",async () => {
+      const buttons = [...offers.querySelectorAll("button")];
+      buttons.forEach((button) => { button.disabled = true; });
+      status.textContent = t("Opening Wire checkout…","Wire төлбөрийн хуудас нээж байна…");
+      try {
+        const checkout = await api("/api/checkout",{tier,chart:input});
+        location.assign(checkout.url);
+      } catch {
+        status.textContent = t("Checkout is unavailable. Try again.","Төлбөрийн хуудас нээгдсэнгүй. Дахин оролдоно уу.");
+        buttons.forEach((button) => { button.disabled = false; });
+      }
+    });
+    card.append(node("h3",title),node("p",details),pay);
+    offers.append(card);
+  }
+  output.append(offers,status);
+}
+
 function chartPage(section) {
+  const order = new URLSearchParams(location.search).get("order");
+  if (route === "horary" && /^[a-f0-9]{32}$/.test(order ?? "")) {
+    paidReport(resultContainer(section),order);
+    section.append(link("/horary",t("New report","Шинэ тайлан")));
+    return;
+  }
   const form = node("form");
   if (route === "compatibility") {
     chartInputs(form,"a_",t("Person A","А хүн"));
@@ -156,6 +240,7 @@ function chartPage(section) {
     const input = route === "compatibility" ? {a:chartInput(fields,"a_"),b:chartInput(fields,"b_")} : chartInput(fields);
     if (route === "horary") Object.assign(input,{category:fields.category,question:fields.question});
     const result = await api("/api/"+(route === "birth-chart" ? "chart" : route),input);
+    if (route === "horary") { reportOffer(output,result,input); return; }
     output.replaceChildren();
     if (route === "compatibility") {
       output.append(node("h2",t("Person A","А хүн")));
@@ -164,21 +249,6 @@ function chartPage(section) {
       showChart(output,result.b);
     } else showChart(output,result);
     showAspects(output,result.aspects);
-    if (result.rules) {
-      output.append(node("h3",t("Traditional significators","Уламжлалт сигнификатор")),node("p",result.question));
-      list(output,result.rules.map((rule) => t("House","Орд")+" "+rule.house+" · "+word(rule.sign)+" → "+word(rule.significator)));
-      output.append(node("h3",t("Planetary conditions","Гарагийн төлөв")));
-      list(output,result.conditions.map((entry) => {
-        const flags = ["domicile","detriment","exaltation","fall"].filter((key) => entry[key]);
-        if (entry.solar_condition) flags.push(entry.solar_condition);
-        return word(entry.body)+" · "+(flags.map(word).join(" · ") || "—");
-      }));
-      output.append(node("h3",t("Domicile reception","Өөрийн ордоор хүлээн авах")));
-      list(output,result.receptions.map((entry) => word(entry.host)+" ← "+word(entry.guest)));
-      output.append(node("p",t("Equal-house adaptation. The report applies selected traditional rules.",
-        "Тэнцүү ордны хувилбар. Тайланд уламжлалт дүрмүүдээс сонгон хэрэглэсэн.")),
-        link("/tarot#lilly-1647","William Lilly · Christian Astrology"));
-    }
     output.append(link("/tarot#astronomy-engine","Astronomy Engine 2.1.19"));
   });
 }

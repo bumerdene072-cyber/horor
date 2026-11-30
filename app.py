@@ -11,6 +11,8 @@ from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
 from charts import chart, compatibility, horary, moon_calendar, zodiac
+from payments import PRICES, PaymentUnavailable, purchased_report, start_checkout
+from report_pdf import render_pdf
 
 from catalog import ACCESSED, DECKS, INTERPRETATIONS, SOURCES, SPREADS, VERSION, card_rows
 
@@ -24,7 +26,7 @@ STATIC.update({"/observatory.js": ("observatory.js", "text/javascript"),
                "/universe.js": ("universe.js", "text/javascript")})
 STATIC["/tarot"] = STATIC["/"]
 STATIC["/"] = STATIC["/universe"]
-CALCULATIONS = {"/api/chart": chart, "/api/horary": horary, "/api/compatibility": compatibility}
+CALCULATIONS = {"/api/chart": chart, "/api/compatibility": compatibility}
 MAX_BODY = 8192
 
 
@@ -120,7 +122,7 @@ class Handler(BaseHTTPRequestHandler):
     server_version = "HORARY"
     sys_version = ""
 
-    def reply(self, status, body, content_type):
+    def reply(self, status, body, content_type, extra_headers=()):
         self.send_response(status)
         self.send_header("Content-Type", content_type + "; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
@@ -129,6 +131,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Security-Policy",
                          "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+        for name, value in extra_headers:
+            self.send_header(name, value)
         self.end_headers()
         self.wfile.write(body)
 
@@ -152,6 +156,26 @@ class Handler(BaseHTTPRequestHandler):
                 return
             self.json_reply(200, result)
             return
+        if path.startswith("/api/reports/"):
+            parts = path.removeprefix("/api/reports/").split("/")
+            if len(parts) > 2 or (len(parts) == 2 and parts[1] != "pdf"):
+                self.json_reply(404, {"error": "not-found"})
+                return
+            try:
+                with closing(connect(self.server.db_path)) as db:
+                    result = purchased_report(db, parts[0], self.headers.get("Cookie", ""))
+                if not result:
+                    self.json_reply(404, {"error": "not-found"})
+                elif len(parts) == 1:
+                    self.json_reply(200, result)
+                elif result["status"] != "paid" or result["tier"] != "detailed":
+                    self.json_reply(403, {"error": "pdf-unavailable"})
+                else:
+                    self.reply(200, render_pdf(result["report"]), "application/pdf",
+                               [("Content-Disposition", 'attachment; filename="horary-report.pdf"')])
+            except (PaymentUnavailable, OSError, sqlite3.Error):
+                self.json_reply(503, {"error": "report-unavailable"})
+            return
         if path in STATIC:
             filename, content_type = STATIC[path]
             self.reply(200, (ROOT / filename).read_bytes(), content_type)
@@ -171,7 +195,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.json_reply(404, {"error": "not-found"})
 
     def do_POST(self):
-        if self.path != "/api/readings" and self.path not in CALCULATIONS:
+        if self.path not in {"/api/readings", "/api/horary", "/api/checkout"} and self.path not in CALCULATIONS:
             self.json_reply(404, {"error": "not-found"})
             return
         if self.headers.get_content_type() != "application/json":
@@ -187,6 +211,16 @@ class Handler(BaseHTTPRequestHandler):
             self.json_reply(400, {"error": "invalid-json"})
             return
         try:
+            if self.path == "/api/horary":
+                report = horary(payload)
+                self.json_reply(200, {key: report[key] for key in ("ascendant", "ascendant_sign", "utc")}
+                                | {"prices": PRICES})
+                return
+            if self.path == "/api/checkout":
+                with closing(connect(self.server.db_path)) as db:
+                    order, cookie = start_checkout(db, payload)
+                self.reply(201, json.dumps(order).encode(), "application/json", [("Set-Cookie", cookie)])
+                return
             if self.path in CALCULATIONS:
                 self.json_reply(200, CALCULATIONS[self.path](payload))
                 return
@@ -195,7 +229,7 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError as error:
             self.json_reply(400, {"error": str(error)})
             return
-        except (RuntimeError, sqlite3.Error):
+        except (PaymentUnavailable, RuntimeError, sqlite3.Error):
             self.json_reply(503, {"error": "reading-unavailable"})
             return
         self.json_reply(201, result)
