@@ -4,6 +4,13 @@ VERSION = "2026.11.30.1"
 ACCESSED = "2026-11-30"
 
 SOURCES = [
+    ("vam-tarot-history", "A history of tarot cards", "Rebecca Billingham, Ruth Hibbard, Josephine Nardecchia", "2026-07-16", "Victoria and Albert Museum", "https://www.vam.ac.uk/articles/tarot-cards", "museum article", "Tarot history and museum collection context", "reference-only"),
+    ("tarostarot-rws-json", "Tarot Card Data: 78 Rider–Waite–Smith cards", "Taro's Tarot", None, "Taro's Tarot", "https://tarostarot.com/tarot-card-data", "modern dataset", "Version 1.0.2, publisher states CC BY 4.0 for data", "reference-only"),
+    ("wopc-tarot-timeline", "History of Tarot and Playing Cards: Timeline & Origins", "The World of Playing Cards", None, "The World of Playing Cards", "https://www.wopc.co.uk/the-history-of-playing-cards/history-of-tarot-and-playing-cards-complete-timeline", "historical overview", "Timeline and bibliography", "reference-only"),
+    ("euronews-tarot", "From Italian courts to TikTok", "Euronews", "2025-04-25", "Euronews", "https://www.euronews.com/2025/04/25/from-italian-courts-to-tiktok-how-tarot-became-a-tool-for-reflection-and-resistance", "journalism", "Modern cultural context", "reference-only"),
+    ("lilly-1647-wellcome", "Christian Astrology, 1647 edition", "William Lilly", "1647", "Wellcome Collection", "https://wellcomecollection.org/works/s7z7c46y", "primary", "Linked first-edition catalogue record", "reference-only"),
+    ("jpl-horizons-api", "Horizons API", "NASA Jet Propulsion Laboratory", None, "NASA JPL", "https://ssd-api.jpl.nasa.gov/doc/horizons.html", "technical reference", "Independent ephemeris reference for comparisons", "reference-only"),
+    ("swiss-ephemeris", "Swiss Ephemeris", "Astrodienst", None, "Astrodienst", "https://www.astro.com/swisseph/swephinfo_e.htm", "technical reference", "Ephemeris and licensing options", "reference-only"),
     ("bnf-noblet", "Jeu de tarot à enseignes italiennes dit tarot Noblet", "Jean Noblet", "ca. 1659", "Bibliothèque nationale de France", "https://catalogue.bnf.fr/ark:/12148/cb43634904c", "collection catalogue", "Bibliographic record", "source-checked"),
     ("astronomy-engine", "Astronomy Engine 2.1.19", "Don Cross", None, "Astronomy Engine", "https://github.com/cosinekitty/astronomy/tree/v2.1.19", "technical reference", "Python API, angle and phase computation", "source-checked"),
     ("waite-1922-p283", "The Greater Arcana and Their Divinatory Meanings", "Arthur Edward Waite", "1922", "Wikisource", "https://en.wikisource.org/wiki/Page:The_Pictorial_Key_to_the_Tarot.pdf/296", "primary", "Part III, section 3, p. 283", "source-checked"),
