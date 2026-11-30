@@ -7,14 +7,14 @@ const tau=2*Math.PI;
 const radians=n=>n*Math.PI/180;
 const circle=(radius,angle,y=0)=>[radius*Math.cos(angle),y,radius*Math.sin(angle)];
 
-export function chamber(host,{kind,label,drag,resetLabel,charts=[],signs=[],phase=null}) {
+export function chamber(host,{kind,label,drag,resetLabel,charts=[],signs=[],phase=null,transparent=false,spin=false}) {
   const root=document.createElement("figure");
   root.className="chamber-visual";
   root.dataset.kind=kind;
   const canvas=document.createElement("canvas");
   canvas.tabIndex=0;
   canvas.setAttribute("aria-label",label+" · "+drag);
-  const context=canvas.getContext("2d",{alpha:false});
+  const context=canvas.getContext("2d",{alpha:transparent});
   if (!context) return;
   const caption=document.createElement("figcaption");
   const instructions=document.createElement("span");
@@ -27,9 +27,14 @@ export function chamber(host,{kind,label,drag,resetLabel,charts=[],signs=[],phas
   host.prepend(root);
   const [gold,accent]=palettes[kind] || palettes.zodiac;
   const lowMotion=matchMedia("(prefers-reduced-motion: reduce)");
-  const start={yaw:.36,pitch:.57};
+  const start={yaw:.36,pitch:.57,zoom:1};
   const view={...start}, goal={...start};
-  let frame=0,pointer;
+  let frame=0,pointer,visible=false,lastPaint=0;
+  const visibility=new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting;
+    if(visible)schedule();
+  });
+  visibility.observe(canvas);
   function schedule() {
     if (!frame && root.isConnected && !document.hidden) frame=requestAnimationFrame(draw);
   }
@@ -38,9 +43,13 @@ export function chamber(host,{kind,label,drag,resetLabel,charts=[],signs=[],phas
     goal.pitch=Math.max(.12,Math.min(1.32,goal.pitch+y));
     schedule();
   }
-  function draw() {
+  function draw(timestamp) {
     frame=0;
-    if (!root.isConnected || document.hidden) return;
+    if (!root.isConnected || document.hidden || !visible) return;
+    const animate=spin && !lowMotion.matches && !pointer;
+    if(animate && lastPaint && timestamp-lastPaint<54) { schedule(); return; }
+    lastPaint=timestamp;
+    if(animate)goal.yaw+=.008;
     const fraction=lowMotion.matches ? 1 : .24;
     for(const key of Object.keys(view)) {
       const d=goal[key]-view[key];
@@ -57,6 +66,8 @@ export function chamber(host,{kind,label,drag,resetLabel,charts=[],signs=[],phas
     sky.addColorStop(0,"#262039");
     sky.addColorStop(.6,"#100e1d");
     sky.addColorStop(1,"#080711");
+    context.clearRect(0,0,w,h);
+    if(!transparent) {
     context.fillStyle=sky;
     context.fillRect(0,0,w,h);
     for(let i=0;i<135;i++) {
@@ -64,12 +75,13 @@ export function chamber(host,{kind,label,drag,resetLabel,charts=[],signs=[],phas
       context.fillStyle=i%9===0 ? "#f3dbb696" : "#b5b7d944";
       context.fillRect(x,y,i%9===0 ? 1.7 : .9,i%9===0 ? 1.7 : .9);
     }
+    }
     const cy=Math.cos(view.yaw), sy=Math.sin(view.yaw), cp=Math.cos(view.pitch), sp=Math.sin(view.pitch);
     const elements=[];
     function project([x,y,z]) {
       const xx=x*cy-z*sy,zz=x*sy+z*cy;
       const yy=y*cp-zz*sp, depth=y*sp+zz*cp;
-      const k=focal/(5.6-depth);
+      const k=focal*view.zoom/(5.6-depth);
       return {x:w*.5+xx*k,y:h*.5-yy*k,z:depth,k};
     }
     function segment(a,b,color,width=1) {
@@ -88,6 +100,21 @@ export function chamber(host,{kind,label,drag,resetLabel,charts=[],signs=[],phas
         gradient.addColorStop(1,"#141222");
         context.fillStyle=gradient;
         context.beginPath();context.arc(p.x,p.y,size,0,tau);context.fill();
+        if(kind==="moon") {
+          context.save();
+          context.clip();
+          for(let i=0;i<67;i++) {
+            const phi=i*2.399963+view.yaw;
+            const u=Math.sqrt(((i*59)%71)/71)*.88;
+            const radius=size*(.016+((i*43)%23)/620);
+            const x=p.x+Math.cos(phi)*u*size,y=p.y+Math.sin(phi)*u*size;
+            const crater=context.createRadialGradient(x-radius*.26,y-radius*.28,0,x,y,radius);
+            crater.addColorStop(0,"#12172585");crater.addColorStop(.66,"#20213028");
+            crater.addColorStop(.82,"#a7b3cc66");crater.addColorStop(1,"#b8c8e200");
+            context.fillStyle=crater;context.fillRect(x-radius,y-radius,radius*2,radius*2);
+          }
+          context.restore();
+        }
         if(lighting!==null) {
           context.save();context.clip();
           context.fillStyle="#080a15";
@@ -160,10 +187,10 @@ export function chamber(host,{kind,label,drag,resetLabel,charts=[],signs=[],phas
       }
     }
     elements.sort((a,b)=>a.z-b.z).forEach(el=>el.paint());
-    if(Object.keys(view).some(key=>Math.abs(view[key]-goal[key])>.001)) schedule();
+    if(animate || Object.keys(view).some(key=>Math.abs(view[key]-goal[key])>.001)) schedule();
   }
   let observer=new ResizeObserver(()=> {
-    if(!root.isConnected) {observer.disconnect();return;}
+    if(!root.isConnected) {observer.disconnect();visibility.disconnect();return;}
     schedule();
   });
   observer.observe(canvas);
@@ -177,7 +204,7 @@ export function chamber(host,{kind,label,drag,resetLabel,charts=[],signs=[],phas
     rotate((event.clientX-pointer[0])*.012,(pointer[1]-event.clientY)*.009);
     pointer=[event.clientX,event.clientY];
   });
-  canvas.addEventListener("lostpointercapture",()=>{pointer=null;});
+  canvas.addEventListener("lostpointercapture",()=>{pointer=null;schedule();});
   const keys={ArrowLeft:[-.14,0],ArrowRight:[.14,0],ArrowUp:[0,.12],ArrowDown:[0,-.12]};
   canvas.addEventListener("keydown",event=>{
     if(!Object.hasOwn(keys,event.key))return;
@@ -187,9 +214,10 @@ export function chamber(host,{kind,label,drag,resetLabel,charts=[],signs=[],phas
   reset.addEventListener("click",()=>{Object.assign(goal,start);schedule();});
   schedule();
   return {
+    zoomBy(amount) {goal.zoom=Math.max(.65,Math.min(1.45,goal.zoom+amount));schedule();},
     setPhase(next) {phase=next;schedule();},
     setSigns(next) {signs=next;schedule();},
-    destroy() {observer.disconnect();cancelAnimationFrame(frame);root.remove();},
+    destroy() {observer.disconnect();visibility.disconnect();cancelAnimationFrame(frame);root.remove();},
   };
 }
 
@@ -225,4 +253,69 @@ export function cinematicStage(hero, stage, { openLabel, closeLabel }) {
   hero.addEventListener("keydown",event=>{
     if(event.key==="Escape" && !stage.hidden)inspect(false);
   });
+}
+
+const researchRecords={
+  moon:[
+    ["Phases and illumination","Фаз ба гэрэлтэлт",
+     "The Sun illuminates half the Moon. The phases describe how much of that sunlit half is visible from Earth.",
+     "Нар Сарны нэг талыг гэрэлтүүлнэ. Дэлхийгээс гэрэлтсэн талын хэдий хэр нь харагдаж байгаагаар фаз өөрчлөгдөнө.",
+     "NASA Science · Moon Phases","https://science.nasa.gov/moon/moon-phases/"],
+    ["Calendar methodology","Хуанлийн тооцоолол",
+     "The calendar lists the four principal phases in UTC. It does not predict local moonrise or visibility.",
+     "Хуанли дөрвөн үндсэн фазыг UTC цагаар харуулна. Тухайн газрын сар гарах цаг, харагдах байдлыг тооцохдоо тусдаа өгөгдөл ашигладаг.",
+     "Astronomy Engine · lunar phases","https://github.com/cosinekitty/astronomy"],
+  ],
+  zodiac:[
+    ["The tropical zodiac","Тропик зодиак",
+     "The signs shown here divide ecliptic longitude into twelve equal sectors that begin at the March equinox.",
+     "Энд ашигласан тропик зодиак нь хаврын өдөр шөнийн тэнцлээс эхэлж, шар замын уртрагыг 30°-ын 12 тэнцүү хэсэгт хуваана.",
+     "Astronomy Engine","https://github.com/cosinekitty/astronomy"],
+    ["Historical interpretation","Уламжлалт тайлбар",
+     "Rulerships, elements and modalities describe a historical astrological framework. The sign symbols label sectors rather than physical constellation boundaries.",
+     "Захирагч гараг, махбод, төлөв нь зурхайн уламжлалт ангилал. Энд ордын тэмдэг нь огторгуйн одны ордны хилийн оронд шар замын тэнцүү хэсгийг заана.",
+     "William Lilly · Christian Astrology","https://wellcomecollection.org/works/s7z7c46y"],
+  ],
+  horary:[
+    ["Historical method","Түүхэн аргачлал",
+     "William Lilly's Christian Astrology includes a section on judging questions from a chart. HORARY uses a selected set of historical rules, interpreted in an equal-house adaptation.",
+     "Уильям Лиллигийн Christian Astrology бүтээлд асуултыг зурхайн зураглалаар шинжих хэсэг бий. HORARY түүхэн дүрмүүдээс сонгож, тэнцүү байшингийн хувилбарт хэрэглэдэг.",
+     "Wellcome Collection · Christian Astrology (1647)","https://wellcomecollection.org/works/s7z7c46y"],
+    ["Astronomical calculation","Одон орны тооцоолол",
+     "Astronomy Engine computes the positions for the supplied time. The historical judgement is a separate interpretive layer.",
+     "Astronomy Engine нь өгсөн цагийн гарагийн байрлалыг тооцоолно. Түүхэн зурхайн дүрэм нь эдгээр байрлал дээр хийсэн тусдаа тайлал юм.",
+     "Astronomy Engine · implementation and accuracy","https://github.com/cosinekitty/astronomy"],
+    ["Independent ephemeris reference","Харьцуулалтын эфемерид",
+     "JPL Horizons provides observer tables with explicit coordinate and time settings. It is a reference resource, separate from the site's calculation path.",
+     "JPL Horizons дээр ажиглагч, координат, цагийн тохиргоотойгоор эфемерид гаргаж болно. Сайт Astronomy Engine-ээр тооцоолж, Horizons-ийг харьцуулах эх сурвалжаар санал болгодог.",
+     "NASA JPL · Horizons API","https://ssd-api.jpl.nasa.gov/doc/horizons.html"],
+  ],
+  tarot:[
+    ["Original deck and interpretation","Анхны хөзөр ба тайлал",
+     "The catalogue has 22 Major Arcana and 56 Minor Arcana. Pamela Colman Smith illustrated the 1909 deck. Waite's historical meanings are accessible in Part III.",
+     "Бүртгэлд 22 их аркан, 56 бага аркан бий. 1909 оны багцын зургийг Памела Колман Смит зурсан. Уэйтийн түүхэн тайлбарыг III хэсгээс уншина уу.",
+     "A. E. Waite · Pictorial Key, Part III","https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3"],
+    ["Artwork provenance and rights","Зургийн гарал ба эрх",
+     "Taro’s Tarot identifies these as Holly Voley’s scans of the original 1909 deck, published as public-domain artwork. Its accompanying structured data is offered under CC BY 4.0. Rights can differ for later recolourings and new editions.",
+     "Taro’s Tarot эдгээрийг Холли Волейгийн сканнердсан 1909 оны анхны багцын, нийтийн өмчийн дүрслэл гэж тэмдэглэсэн. Тус эхийн өгөгдөл CC BY 4.0 нөхцөлтэй. Дараах дахин будсан болон шинэ хэвлэлийн эрх өөр байж болно.",
+     "Taro’s Tarot · provenance and licensing","https://tarostarot.com/tarot-card-data"],
+  ],
+};
+export function researchDesk(host,kind,mn) {
+  if(!host || !researchRecords[kind])return;
+  const title=document.createElement("h2");
+  title.textContent=mn ? "Судалгааны сан" : "Research desk";
+  host.append(title);
+  for(const [enTitle,mnTitle,en,mongolian,source,url] of researchRecords[kind]) {
+    const item=document.createElement("details");
+    const heading=document.createElement("summary");
+    heading.textContent=mn ? mnTitle : enTitle;
+    const body=document.createElement("p");
+    body.textContent=mn ? mongolian : en;
+    const credit=document.createElement("a");
+    credit.href=url;
+    credit.textContent=source;
+    item.append(heading,body,credit);
+    host.append(item);
+  }
 }
