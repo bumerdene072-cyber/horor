@@ -1,3 +1,4 @@
+import {chamber} from "/chamber.js";
 const EN = 0, MN = 1;
 let language = localStorage.getItem("horary-lang") === "en" ? EN : MN;
 const terms = {
@@ -127,7 +128,16 @@ function showAspects(output, aspects) {
       +(a.state ? " · "+state[a.state] : "");
   }));
 }
-function showChart(output, data) {
+function sceneOptions(kind,label) {
+  return {kind,label,drag:t("Drag or use the arrow keys to rotate","Чирж эсвэл суман товчоор эргүүлнэ"),
+    resetLabel:t("Reset view","Анхны харагдац")};
+}
+function showChart(output, data, includeScene=true) {
+  if (includeScene) {
+    const scene=node("div",null,{class:"chart-stage"});
+    output.append(scene);
+    chamber(scene,{...sceneOptions(route,t("Calculated 3D chart","Тооцоолсон 3D зураглал")),charts:[data]});
+  }
   output.append(node("p", t("Tropical zodiac · Equal houses", "Тропик зодиак · Тэнцүү ордны систем")+" · "+data.utc),
     node("p", t("Ascendant", "Асцендент")+" "+word(data.ascendant_sign)+" "+angle(data.ascendant)
       +" · MC "+angle(data.midheaven)+" · "+t("Moon elongation","Сарны элонгаци")+" "+angle(data.moon_elongation)),
@@ -243,16 +253,17 @@ function chartPage(section) {
     if (route === "horary") { reportOffer(output,result,input); return; }
     output.replaceChildren();
     if (route === "compatibility") {
+      chamber(output,{...sceneOptions(route,t("Two calculated charts in 3D","Хоёр хүний тооцоолсон 3D зураглал")),charts:[result.a,result.b]});
       output.append(node("h2",t("Person A","А хүн")));
-      showChart(output,result.a);
+      showChart(output,result.a,false);
       output.append(node("h2",t("Person B","Б хүн")));
-      showChart(output,result.b);
+      showChart(output,result.b,false);
     } else showChart(output,result);
     showAspects(output,result.aspects);
     output.append(link("/tarot#astronomy-engine","Astronomy Engine 2.1.19"));
   });
 }
-function moonPage(section) {
+function moonPage(section,scene) {
   const form = node("form");
   field(form,"month",t("Month (UTC)","Сар (UTC)"),{type:"month",min:"1900-01",max:"2100-12"},
     new Date().toISOString().slice(0,7));
@@ -264,15 +275,28 @@ function moonPage(section) {
     const phases = [t("New Moon","Шинэ сар"),t("First quarter","Эхний дөрөвний нэг"),
       t("Full Moon","Тэргэл сар"),t("Last quarter","Сүүлийн дөрөвний нэг")];
     output.replaceChildren();
-    list(output,data.events.map((event) => phases[event.quarter]+" · "+event.utc));
+    const timeline=node("div",null,{class:"phase-timeline"});
+    const buttons=data.events.map(event=>{
+      const button=node("button",null,{type:"button","aria-pressed":"false"});
+      button.append(node("span",phases[event.quarter]),node("small",event.utc));
+      button.addEventListener("click",()=>{
+        buttons.forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
+        scene?.setPhase(event.quarter);
+      });
+      return button;
+    });
+    timeline.append(...buttons);
+    output.append(timeline);
+    buttons[0]?.click();
     output.append(link("/tarot#astronomy-engine","Astronomy Engine 2.1.19"));
   });
   form.requestSubmit();
 }
-async function zodiacPage(section) {
+async function zodiacPage(section,scene) {
   const output = resultContainer(section);
   try {
     const data = await api("/api/zodiac");
+    scene?.setSigns(data.signs);
     const grid = node("div",null,{class:"grid"});
     const cards = path[1] ? data.signs.filter((entry) => entry.id === path[1]) : data.signs;
     for (const entry of cards) {
@@ -445,10 +469,17 @@ document.getElementById("evidence").textContent = t("Sources","Эх сурвал
 document.title = "HORARY · "+word(route);
 if (route === "universe") universePage();
 else {
-  const section = node("section");
-  section.append(node("h1",path[1] ? word(path[1]) : word(route)));
-  main.append(section);
-  if (route === "moon") moonPage(section);
-  else if (route === "zodiac") zodiacPage(section);
+  document.body.classList.add("inner-observatory");
+  const title=path[1] ? word(path[1]) : word(route);
+  const hero=node("section",null,{class:"chamber-hero","aria-labelledby":"chamber-heading"});
+  const heading=node("div",null,{class:"chamber-heading"});
+  heading.append(link("/",t("↗ Universe","↗ Сансар")),node("h1",title,{id:"chamber-heading"}));
+  const visual=node("div",null,{class:"chamber-stage"});
+  const scene=chamber(visual,sceneOptions(route,title));
+  hero.append(heading,visual);
+  const section=node("section",null,{class:"chamber-content"});
+  main.append(hero,section);
+  if (route === "moon") moonPage(section,scene);
+  else if (route === "zodiac") zodiacPage(section,scene);
   else chartPage(section);
 }
