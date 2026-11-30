@@ -26,6 +26,12 @@ export function chamber(host,{kind,label,drag,resetLabel,charts=[],signs=[],phas
   root.append(canvas,caption);
   host.prepend(root);
   const [gold,accent]=palettes[kind] || palettes.zodiac;
+  const artwork=kind==="tarot" ? ["https://cdn.tarostarot.com/cards/02-TheHighPriestess.webp","https://cdn.tarostarot.com/cards/10-WheelOfFortune.webp","https://cdn.tarostarot.com/cards/19-TheSun.webp","https://cdn.tarostarot.com/cards/17-TheStar.webp","https://cdn.tarostarot.com/cards/18-TheMoon.webp","https://cdn.tarostarot.com/cards/00-TheFool.webp","https://cdn.tarostarot.com/cards/21-TheWorld.webp"].map(url=>{
+    const texture=new Image();
+    texture.addEventListener("load",schedule,{once:true});
+    texture.src=url;
+    return texture;
+  }) : [];
   const lowMotion=matchMedia("(prefers-reduced-motion: reduce)");
   const start={yaw:.36,pitch:.57,zoom:1};
   const view={...start}, goal={...start};
@@ -139,7 +145,7 @@ export function chamber(host,{kind,label,drag,resetLabel,charts=[],signs=[],phas
       const point=a=>[radius*Math.cos(a),y+Math.sin(a)*tilt,radius*Math.sin(a)];
       for(let i=0;i<72;i++)segment(point(tau*i/72),point(tau*(i+1)/72),color);
     }
-    function card(center,angle) {
+    function card(center,angle,texture) {
       const [x,y,z]=center,c=Math.cos(angle),s=Math.sin(angle);
       const points=[[-.36,-.58],[.36,-.58],[.36,.58],[-.36,.58]]
         .map(([a,b])=>project([x+a*c-b*s,y+a*s+b*c,z+a*.23]));
@@ -150,13 +156,22 @@ export function chamber(host,{kind,label,drag,resetLabel,charts=[],signs=[],phas
         context.fillStyle=fill;context.strokeStyle=gold;context.lineWidth=1.3;
         context.beginPath();points.forEach(({x,y},i)=>i ? context.lineTo(x,y) : context.moveTo(x,y));context.closePath();
         context.fill();context.stroke();
+        if(texture?.complete && texture.naturalWidth>0) {
+          const top=points[3], right=points[2], bottom=points[0];
+          context.save();
+          context.clip();
+          context.transform(right.x-top.x,right.y-top.y,bottom.x-top.x,bottom.y-top.y,top.x,top.y);
+          context.drawImage(texture,.025,.025,.95,.95);
+          context.restore();
+          return;
+        }
         context.fillStyle=gold;context.font="24px Georgia";context.textAlign="center";context.textBaseline="middle";
         context.fillText("✦",middle.x,middle.y);
       }});
     }
     if(kind==="tarot") {
       ring(2.2,-.79,gold+"55");
-      for(let i=0;i<7;i++) card([(i-3)*.48,.12-Math.abs(i-3)*.10,.58-Math.abs(i-3)*.26],(i-3)*-.15);
+      for(let i=0;i<7;i++) card([(i-3)*.48,.12-Math.abs(i-3)*.10,.58-Math.abs(i-3)*.26],(i-3)*-.15,artwork[i]);
     } else if(kind==="moon") {
       orb([0,.14,0],1.28,"#e3eaff",phase);
       ring(1.88,-.21,gold+"69",.42);
@@ -168,10 +183,16 @@ export function chamber(host,{kind,label,drag,resetLabel,charts=[],signs=[],phas
         const hue=index===1 ? "#c2a7ff" : gold;
         ring(2.03,height,hue+"aa");
         ring(1.74,height,hue+"60");
+        if(kind==="zodiac" && !charts.length) {
+          ring(2.03,height+.065,"#ecd39ea0");
+          ring(1.74,height+.055,"#bc986e91");
+          ring(2.03,height-.055,"#8b633d83");
+          orb([0,height,0],.29,"#d4adff");
+        }
         for(let i=0;i<12;i++) {
           const angle=radians(chart?.houses?.[i] ?? i*30);
           segment(circle(1.25,angle,height),circle(2.03,angle,height),hue+"70");
-          if(signs[i])text(circle(1.86,angle+radians(15),height),signs[i].symbol,hue);
+          if(signs[i])text(circle(1.86,angle+radians(15),height),signs[i].symbol.replace(/\uFE0F/g,"")+"\uFE0E",hue);
         }
         for(const p of chart?.planets || []) {
           if(!Number.isFinite(p.longitude)) continue;
