@@ -147,3 +147,28 @@ button:disabled { opacity: .65; cursor: wait; }
   .cosmos-arrival h2 { font-size: 1.1rem; }
   .cosmos-stops button { padding-inline: .65rem; }
 }
+
+.cosmos-links { display:flex; align-items:center; flex-wrap:wrap; gap:.65rem; }
+.cosmos-links .flight-launch { background:#9af5c5; color:#081a14; border:1px solid #a6ffd2; pointer-events:auto; font:inherit; font-weight:700; }
+.cosmos-links .flight-launch + a { background:#171526; color:#f2dbb2; border:1px solid #dcca9c66; }
+.flight-launch[hidden],.flight-boost[hidden],.flight-hud[hidden],.flight-compass[hidden] { display:none; }
+.cosmos.in-flight { min-height:100svh; }
+.cosmos.in-flight canvas { touch-action:none; }
+.cosmos.in-flight .cosmos-content,.cosmos.in-flight .cosmos-stops,.cosmos.in-flight .cosmos-arrival,.cosmos.in-flight .flight-guide { display:none; }
+.cosmos.in-flight::after { background:linear-gradient(0deg,#080812c9,transparent 27%); }
+.cosmos.in-flight .cosmos-buttons { justify-content:flex-end; }
+.cosmos.in-flight .cosmos-steering button { touch-action:none; border-color:#a6ffd24d; }
+.cosmos.in-flight .cosmos-steering .flight-boost { background:#9af5c5; color:#081a14; font-weight:750; }
+.flight-hud { position:absolute; inset:auto auto 1.6rem clamp(1.15rem,6vw,7rem); display:flex; gap:.9rem; align-items:flex-start; color:#e6fbef; }
+.flight-readout { background:#07111dea; border-left:2px solid #a6ffd2; padding:.8rem 1rem; }
+.flight-readout h2 { font-size:1.1rem; }
+.flight-count { color:#a6ffd2; font-size:1.75rem; font-variant-numeric:tabular-nums; margin:.12rem 0; }
+.flight-course { font-size:.8rem; margin:.12rem 0 .35rem; }
+.flight-readout time { font: .9rem monospace; color:#a6ffd2; display:inline-block; margin-right:.7rem; }
+.flight-readout button { min-height:38px; font-size:.78rem; background:#111a28; border-color:#a6ffd24d; }
+.flight-compass { display:grid; place-items:center; width:44px; height:44px; border:1px solid #a6ffd2; border-radius:50%; background:#07111d; }
+.flight-needle { display:block; color:#a6ffd2; font:1.3rem system-ui; }
+@media (max-width:760px) {
+  .flight-hud { bottom:8rem; }
+  .cosmos.in-flight { min-height:max(43rem,100svh); }
+}
