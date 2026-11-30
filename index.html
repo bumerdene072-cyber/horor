@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HORARY · Tarot</title>
+  <link rel="stylesheet" href="/site.css">
+  <script src="/site.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">HORARY</a>
+    <nav aria-label="Navigation">
+      <a href="#catalog" data-mn="Каталог">Catalogue</a>
+      <a href="#sources" data-mn="Эх сурвалж">Sources</a>
+    </nav>
+    <button id="language" type="button" aria-label="Change language">EN</button>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <p class="eyebrow">RIDER–WAITE–SMITH</p>
+      <h1 id="title" data-mn="Картын архив">The Tarot Archive</h1>
+      <p data-mn="Карт сугалж эргэцүүлээрэй. Карт бүрийн бүртгэлийг эх сурвалжтай нь үзнэ үү.">Draw cards for reflection and trace each catalogue entry to its source.</p>
+      <form id="draw">
+        <label for="spread" data-mn="Дэлгэлт">Spread</label>
+        <select id="spread" name="spread" required></select>
+        <label for="question" data-mn="Асуулт (заавал биш, серверт хадгалагдана)">Question (optional, stored on the server)</label>
+        <input id="question" name="question" maxlength="500" autocomplete="off">
+        <button class="primary" id="submit" disabled data-mn="Карт сугалах">Draw cards</button>
+      </form>
+      <p id="status" role="status"></p>
+      <div id="reading" class="grid"></div>
+    </section>
+    <section id="catalog">
+      <h2 data-mn="Картын каталог">Card catalogue</h2>
+      <p data-mn="78 картын нэрсийн бүртгэл. Картын зургуудын эрхийг хянаж буй.">Inventory of 78 cards. Artwork rights review is pending.</p>
+      <label for="filter" data-mn="Картын нэрээр хайх">Search by card name</label>
+      <input id="filter" type="search">
+      <div id="cards" class="grid"></div>
+    </section>
+    <section id="sources">
+      <h2 data-mn="Эх сурвалж">Sources</h2>
+      <ul id="bibliography"></ul>
+    </section>
+  </main>
+</body>
+</html>
