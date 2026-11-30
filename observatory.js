@@ -317,7 +317,9 @@ function universePage() {
   }
   const steering = node("div",null,{class:"cosmos-steering",role:"group",
     "aria-label":t("Flight controls","Нислэгийн удирдлага")});
-  steering.append(...movement,zoomOut,zoomIn,reset);
+  const boost = node("button",t("Boost","Хурд нэмэх"),{type:"button",class:"flight-boost"});
+  boost.hidden = true;
+  steering.append(...movement,boost,zoomOut,zoomIn,reset);
   controls.append(destinations,steering);
   const destination = node("a",null,{class:"cosmos-destination"});
   destination.hidden = true;
@@ -336,7 +338,10 @@ function universePage() {
   const primary = link("/horary",t("Ask a Horary question ↗","Хорар асуулт асуух ↗"));
   primary.className = "primary";
   const tools = node("div",null,{class:"cosmos-links"});
-  tools.append(primary);
+  const missionStart = node("button",t("Launch flight ↗","Нислэг эхлүүлэх ↗"),
+    {type:"button",class:"primary flight-launch"});
+  missionStart.hidden = true;
+  tools.append(missionStart,primary);
   const content = node("div",null,{class:"cosmos-content"});
   content.append(title,note,tools);
   const guide = node("p",t("Drag to look · WASD to fly","Чирж эргэн харна · WASD-аар ниснэ"),{class:"flight-guide"});
@@ -346,7 +351,20 @@ function universePage() {
   const objectTitle = node("h2","");
   const objectDescription = node("p","");
   arrival.append(objectTitle,objectDescription,destination);
-  section.append(canvas,content,controls,arrival,guide);
+  const missionExit = node("button",t("End flight","Нислэгээс гарах"),{type:"button"});
+  const mission = node("div",null,{class:"flight-hud"});
+  mission.hidden = true;
+  const objective = node("h2",t("Pass through the rings","Цагирагуудаар нисэж гарна уу"));
+  const progress = node("p","",{class:"flight-count"});
+  const guidance = node("p","",{class:"flight-course"});
+  const time = node("time","");
+  const arrow = node("span","↑",{class:"flight-needle","aria-hidden":"true"});
+  const compass = node("div",null,{class:"flight-compass"});
+  compass.append(arrow);
+  const readout = node("div",null,{class:"flight-readout"});
+  readout.append(objective,progress,guidance,time,missionExit);
+  mission.append(compass,readout);
+  section.append(canvas,content,controls,arrival,guide,mission);
   main.append(section);
   const directory = node("section",null,{class:"cosmos-directory"});
   directory.append(node("h2",t("Explore HORARY","HORARY-г судлах")));
@@ -365,13 +383,34 @@ function universePage() {
   main.append(directory);
   function fallback() {
     controls.hidden = true;
+    mission.hidden = true;
+    missionStart.hidden = true;
+    section.classList.remove("in-flight");
     guide.hidden = true;
     arrival.hidden = true;
     canvas.removeAttribute("tabindex");
     canvas.setAttribute("aria-hidden","true");
   }
   import("/universe.js").then(({startUniverse}) => startUniverse(canvas,{
-    stops,movement,zoomIn,zoomOut,reset,
+    stops,movement,zoomIn,zoomOut,reset,missionStart,missionExit,boost,
+    onMission: (count,distance,bearing,seconds,total) => {
+      const active = count>=0;
+      section.classList.toggle("in-flight",active);
+      mission.hidden = !active;
+      boost.hidden = !active || count===total;
+      if (!active) return;
+      const complete = count===total;
+      compass.hidden = complete;
+      objective.textContent = complete ? t("Flight complete","Нислэг дууслаа")
+        : t("Pass through the rings","Цагирагуудаар нисэж гарна уу");
+      progress.textContent = String(count).padStart(2,"0")+" / "+String(total).padStart(2,"0");
+      const side = bearing<0 ? t("left","зүүн") : t("right","баруун");
+      guidance.textContent = complete ? t("All rings reached","Бүх цагирагийг тууллаа")
+        : Math.abs(bearing)<12 ? t("Next ring straight ahead","Дараагийн цагираг урагш")
+        : t("Turn ","") + Math.abs(bearing)+"° "+side+t("","");
+      arrow.style.transform = "rotate("+bearing+"deg)";
+      time.textContent = String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");
+    },
     onLocation: (index) => {
       stops.forEach((button,i)=>button.setAttribute("aria-pressed",String(i===index)));
       arrival.hidden = index<0;
@@ -384,7 +423,7 @@ function universePage() {
         destination.textContent=action+" ↗";
       }
     },
-    ready: () => { controls.hidden = false; guide.hidden = false; },fallback,
+    ready: () => { controls.hidden = false; guide.hidden = false; missionStart.hidden = false; },fallback,
   })).catch(fallback);
 }
 
