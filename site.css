@@ -444,3 +444,8 @@ button:disabled { opacity: .65; cursor: wait; }
  .universe-page header nav { order:3;width:100%;margin:0; }
  .universe-page header #lang { margin-left:auto; }
 }
+
+@media(min-width:851px){
+  .temple-intro p:not(.temple-tagline){max-width:38ch;margin-bottom:.75rem;}
+  .temple-intro{z-index:1;}
+}
