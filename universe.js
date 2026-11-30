@@ -76,6 +76,65 @@ void body(vec3 center,float radius,float kind,vec3 ray,inout float depth,inout v
     }
   }
 }
+void brassRing(vec3 origin,vec3 ray,vec3 axis,float radius,float width,inout float depth,inout vec3 color) {
+  float denominator=dot(ray,axis);
+  if (abs(denominator)<.001) return;
+  float distance=-dot(origin,axis)/denominator;
+  if (distance<=0.0 || distance>=depth) return;
+  vec3 point=origin+ray*distance;
+  float radial=length(point);
+  float offset=(radial-radius)/width;
+  if (abs(offset)>1.0) return;
+  vec3 normal=normalize(point/radial*offset+axis*sqrt(max(0.0,1.0-offset*offset)));
+  vec3 tangent=normalize(cross(axis,vec3(0.0,0.0,1.0)));
+  float angle=atan(dot(point,cross(axis,tangent)),dot(point,tangent));
+  float tick=smoothstep(.83,.97,cos(angle*48.0))*step(abs(offset),.62);
+  vec3 light=normalize(vec3(-.35,.68,.63));
+  float sheen=pow(max(0.0,dot(normal,normalize(light-ray))),20.0);
+  color=vec3(.29,.16,.07)+vec3(.88,.64,.31)*(.64*sheen+.45*abs(dot(normal,light)));
+  color=mix(color,vec3(.28,.17,.10),tick*.65);
+  depth=distance;
+}
+void armillary(vec3 ray,inout float depth,inout vec3 color) {
+  vec3 center=vec3(-6.0,.65,-5.0);
+  vec3 origin=eye-center;
+  float along=dot(origin,ray);
+  if (along>=0.0 || along*along-dot(origin,origin)+3.1<0.0) return;
+  body(center,.32,2.0,ray,depth,color);
+  brassRing(origin,ray,normalize(vec3(.42,.88,.21)),1.52,.067,depth,color);
+  brassRing(origin,ray,normalize(vec3(.86,.22,.47)),1.29,.052,depth,color);
+  brassRing(origin,ray,normalize(vec3(-.24,.47,.85)),1.10,.045,depth,color);
+  brassRing(origin,ray,normalize(vec3(.21,.10,.98)),1.65,.026,depth,color);
+}
+void crystal(vec3 ray,inout float depth,inout vec3 color) {
+  vec3 origin=(eye-vec3(5.7,.5,-7.0))/vec3(.82,1.65,.82);
+  vec3 direction=ray/vec3(.82,1.65,.82);
+  float nearPlane=.001, farPlane=depth;
+  vec3 face=vec3(0.0);
+  for (int i=0;i<8;i++) {
+    float index=float(i);
+    vec3 side=2.0*vec3(mod(index,2.0),mod(floor(index/2.0),2.0),floor(index/4.0))-1.0;
+    float slope=dot(side,direction);
+    float bound=1.0-dot(side,origin);
+    if (abs(slope)<.001) {
+      if (bound<0.0) return;
+    } else {
+      float hit=bound/slope;
+      if (slope<0.0 && hit>nearPlane) { nearPlane=hit; face=side; }
+      if (slope>0.0) farPlane=min(farPlane,hit);
+    }
+  }
+  if (nearPlane>=farPlane || dot(face,face)<.1) return;
+  vec3 point=origin+direction*nearPlane;
+  vec3 normal=normalize(face/vec3(.82,1.65,.82));
+  float edge=1.0-smoothstep(.015,.075,min(abs(point.x),min(abs(point.y),abs(point.z))));
+  float diffuse=max(0.0,dot(normal,normalize(vec3(-.4,.7,.62))));
+  float rim=pow(1.0-max(0.0,dot(normal,-ray)),2.5);
+  float inlay=pow(max(0.0,1.0-abs(point.y)*3.8),3.0);
+  color=vec3(.09,.045,.21)+diffuse*vec3(.34,.23,.63)+rim*vec3(.24,.17,.41)
+      +edge*vec3(.54,.42,.82)+inlay*vec3(.29,.17,.09);
+  depth=nearPlane;
+}
 void main() {
   vec2 uv = (gl_FragCoord.xy-resolution*.5)/resolution.y;
   float width = resolution.x/resolution.y;
@@ -94,12 +153,16 @@ void main() {
   body(sun,1.65,2.0,ray,depth,color);
   body(vec3(-4.3,1.0,-12.0),1.24,1.0,ray,depth,color);
   body(vec3(0.0,0.0,-4.0),1.28,0.0,ray,depth,color);
+  armillary(ray,depth,color);
+  crystal(ray,depth,color);
   gl_FragColor = vec4(color,1.0);
 }
 `;
 
 export function startUniverse(canvas, { stops, movement, zoomIn, zoomOut, reset, onLocation, ready, fallback }) {
-  const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
+  const attributes = { alpha:false, antialias:false, powerPreference:"low-power" };
+  const modern = canvas.getContext("webgl2", attributes);
+  const gl = modern || canvas.getContext("webgl", attributes);
   if (!gl) { fallback(); return; }
   function shader(type, source) {
     const result = gl.createShader(type);
@@ -110,8 +173,12 @@ export function startUniverse(canvas, { stops, movement, zoomIn, zoomOut, reset,
   }
   try {
     const program = gl.createProgram();
-    gl.attachShader(program, shader(gl.VERTEX_SHADER, vertex));
-    gl.attachShader(program, shader(gl.FRAGMENT_SHADER, fragment));
+    const vertexCode = modern ? "#version 300 es\n"+vertex.replace("attribute","in") : vertex;
+    const fragmentCode = modern ? "#version 300 es\n"+fragment
+      .replace("precision mediump float;","precision highp float;\nout vec4 outputColor;")
+      .replace("gl_FragColor","outputColor") : fragment;
+    gl.attachShader(program, shader(gl.VERTEX_SHADER, vertexCode));
+    gl.attachShader(program, shader(gl.FRAGMENT_SHADER, fragmentCode));
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error("Shader linking failed");
     gl.useProgram(program);
@@ -123,13 +190,15 @@ export function startUniverse(canvas, { stops, movement, zoomIn, zoomOut, reset,
     gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
     const uniforms = Object.fromEntries(["resolution", "turn", "zoom", "eye"]
       .map((name) => [name, gl.getUniformLocation(program, name)]));
-    const startView = { x:0, y:0, z:1, azimuth:0, elevation:0, zoom:1 };
+    const startView = { x:-4.5, y:.12, z:.65, azimuth:-.24, elevation:.09, zoom:1 };
     const destinations = [
-      { ...startView, z:-.95 },
+      { ...startView, x:0,y:0,z:-.95,azimuth:0,elevation:0 },
       { ...startView, x:-3.1, y:.55, z:-8.2, azimuth:-.22, elevation:.08 },
       { ...startView, x:5.8, y:2.15, z:-19.2, azimuth:.20, elevation:.14 },
+      { ...startView, x:-5.7,y:.35,z:-1.7,azimuth:-.09,elevation:.08 },
+      { ...startView, x:5.4,y:.4,z:-3.6,azimuth:.09,elevation:.03 },
     ];
-    const bodies = [[0,0,-4,1.57],[-4.3,1,-12,1.75],[7,3,-23,2.0]];
+    const bodies = [[0,0,-4,1.57],[-4.3,1,-12,1.75],[7,3,-23,2.0],[-6,.65,-5,1.82],[5.7,.5,-7,1.5]];
     const pressed = new Map();
     const target = { ...startView };
     const view = { ...startView };
@@ -163,7 +232,11 @@ export function startUniverse(canvas, { stops, movement, zoomIn, zoomOut, reset,
         const distance = target[key]-view[key];
         view[key] += Math.abs(distance)<=.003 ? distance : distance*fraction;
       }
-      const nearest = bodies.findIndex(([x,y,z]) => Math.hypot(view.x-x,view.y-y,view.z-z)<4.2);
+      let nearest=-1, range=4.2;
+      bodies.forEach(([x,y,z], index) => {
+        const distance=Math.hypot(view.x-x,view.y-y,view.z-z);
+        if (distance<range) { nearest=index; range=distance; }
+      });
       if (nearest!==location) {
         location=nearest;
         onLocation(nearest);
