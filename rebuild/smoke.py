@@ -27,6 +27,9 @@ expected = {
     for c in catalogue["cards"]
 }
 assert len(expected) == 78 and expected == set(art)
+meanings = fetch("/tarot-waite.json")
+assert set(meanings) == expected
+assert all(value["upright"] and value["reversed"] for value in meanings.values())
 assert all(url.startswith("https://cdn.tarostarot.com/cards/") for url in art.values())
 spread = next(iter(catalogue["spreads"]))
 assert len(fetch("/api/readings", {"spread": spread})["cards"]) == len(catalogue["spreads"][spread])
@@ -35,4 +38,5 @@ chart = fetch("/api/staging/horary", {"question":"Staging smoke test","category"
 assert len(chart["planets"]) == 10
 assert [rule["house"] for rule in chart["rules"]] == [1,10]
 assert 0 <= chart["ascendant"] < 360
+assert isinstance(fetch("/api/research")["topics"], list)
 print("Staging HTML, Moon, Zodiac, all 78 Tarot identities, draw and chart passed.")
