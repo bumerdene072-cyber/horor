@@ -294,28 +294,36 @@ async function zodiacPage(section) {
 function universePage() {
   const section = node("section",null,{class:"cosmos"});
   const canvas = node("canvas",null,{tabindex:"0","aria-label":t(
-    "Stylized 3D scene. Use arrow keys to rotate the view.",
-    "Уран сайхны 3D дүрслэл. Суман товчоор эргүүлнэ.")});
-  const toggle = node("button",t("Switch Moon / Saturn","Сар / Санчир солих"),{"aria-pressed":"false"});
-  const zoomIn = node("button","+",{"aria-label":t("Zoom in","Ойртуулах")});
-  const zoomOut = node("button","−",{"aria-label":t("Zoom out","Холдуулах")});
-  const controls = node("div",null,{class:"cosmos-buttons"});
-  controls.append(toggle,zoomIn,zoomOut);
-  const primary = link("/birth-chart",t("Explore your chart","Төрөхийн зураглалаа үзэх"));
+    "3D universe. Drag or use arrow keys to rotate.",
+    "3D ертөнц. Чирэх эсвэл суман товчоор эргүүлнэ.")});
+  const stops = [t("Moon","Сар"),t("Saturn","Санчир"),t("Sun","Нар")].map((label,index) =>
+    node("button",label,{type:"button","aria-pressed":String(index===0)}));
+  const zoomIn = node("button","+",{type:"button","aria-label":t("Zoom in","Ойртуулах")});
+  const zoomOut = node("button","−",{type:"button","aria-label":t("Zoom out","Холдуулах")});
+  const reset = node("button",t("Reset view","Харагдац сэргээх"),{type:"button"});
+  const controls = node("div",null,{class:"cosmos-buttons","aria-label":t("Explore space","Сансраар аялах")});
+  controls.hidden = true;
+  controls.append(...stops,zoomIn,zoomOut,reset);
+  const title = node("h1","THE UNSEEN KNOWS.");
+  const note = node("p",t(
+    "Explore Tarot, Zodiac, Horary, astronomy and historical esoteric sources.",
+    "Таро, Зодиак, Хорар, одон орон ба түүхэн эзотерик мэдлэгийг судлаарай."));
+  const primary = link("/horary",t("Ask a Horary question","Хорар асуулт асуух"));
   primary.className = "primary";
-  const note = node("p",t("Interactive illustration · Positions and surface details are stylized.",
-    "Интерактив дүрслэл · Байрлал, гадаргууг уран сайхны аргаар дүрсэлсэн."));
-  section.append(canvas,node("h1",t("THE UNSEEN KNOWS.","ТАНЫ МЭДЭХИЙГ ХҮСЭЖ БУЙ ҮНЭН.")),
-    note,controls,primary);
+  const tools = node("div",null,{class:"cosmos-links"});
+  tools.append(primary,link("/birth-chart",t("Birth chart","Төрөхийн зураглал")),link("/tarot",word("tarot")));
+  const content = node("div",null,{class:"cosmos-content"});
+  content.append(node("p","HORARY.WORLD",{class:"eyebrow"}),title,note,tools,controls);
+  section.append(canvas,content);
   main.append(section);
   function fallback() {
     controls.hidden = true;
-    controls.style.display = "none";
     canvas.removeAttribute("tabindex");
-    note.textContent = t("3D is unavailable on this device. You can still explore the charts.",
-      "Энэ төхөөрөмжид 3D дүрслэл ажиллахгүй байна. Та зураглалаа тооцоолж болно.");
+    canvas.setAttribute("aria-hidden","true");
   }
-  import("/universe.js").then(({startUniverse}) => startUniverse(canvas,toggle,zoomIn,zoomOut,fallback)).catch(fallback);
+  import("/universe.js").then(({startUniverse}) => startUniverse(canvas,{
+    stops,zoomIn,zoomOut,reset,ready: () => { controls.hidden = false; },fallback,
+  })).catch(fallback);
 }
 
 document.documentElement.lang = language === MN ? "mn" : "en";
