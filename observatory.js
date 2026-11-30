@@ -294,16 +294,27 @@ async function zodiacPage(section) {
 function universePage() {
   const section = node("section",null,{class:"cosmos"});
   const canvas = node("canvas",null,{tabindex:"0","aria-label":t(
-    "3D universe. Drag or use arrow keys to rotate.",
-    "3D ертөнц. Чирэх эсвэл суман товчоор эргүүлнэ.")});
-  const stops = [t("Moon","Сар"),t("Saturn","Санчир"),t("Sun","Нар")].map((label,index) =>
-    node("button",label,{type:"button","aria-pressed":String(index===0)}));
+    "3D universe. Drag or use arrow keys to look around, and WASD to fly.",
+    "3D ертөнц. Чирэх эсвэл суман товчоор харж, WASD-аар ниснэ.")});
+  const stops = [t("Moon","Сар"),t("Saturn","Санчир"),t("Sun","Нар")].map((label) =>
+    node("button",label,{type:"button","aria-pressed":"false"}));
   const zoomIn = node("button","+",{type:"button","aria-label":t("Zoom in","Ойртуулах")});
   const zoomOut = node("button","−",{type:"button","aria-label":t("Zoom out","Холдуулах")});
   const reset = node("button",t("Reset view","Харагдац сэргээх"),{type:"button"});
   const controls = node("div",null,{class:"cosmos-buttons","aria-label":t("Explore space","Сансраар аялах")});
   controls.hidden = true;
-  controls.append(...stops,zoomIn,zoomOut,reset);
+  const movement = [
+    ["←",t("Fly left","Зүүн тийш нисэх")],["→",t("Fly right","Баруун тийш нисэх")],
+    ["↑",t("Fly forward","Урагш нисэх")],["↓",t("Fly back","Ухрах")],
+  ].map(([symbol,label])=>node("button",symbol,{type:"button","aria-label":label}));
+  controls.append(...stops,zoomIn,zoomOut,reset,...movement);
+  const destination = node("a",null,{class:"cosmos-destination"});
+  destination.hidden = true;
+  const portals = [
+    ["/moon",t("Explore lunar phases","Сарны мөчлөг үзэх")],
+    ["/horary",t("Open Horary","Хорар нээх")],
+    ["/birth-chart",t("Open birth chart","Төрөхийн зураглал нээх")],
+  ];
   const title = node("h1","THE UNSEEN KNOWS.");
   const note = node("p",t(
     "Explore Tarot, Zodiac, Horary, astronomy and historical esoteric sources.",
@@ -313,16 +324,26 @@ function universePage() {
   const tools = node("div",null,{class:"cosmos-links"});
   tools.append(primary,link("/birth-chart",t("Birth chart","Төрөхийн зураглал")),link("/tarot",word("tarot")));
   const content = node("div",null,{class:"cosmos-content"});
-  content.append(node("p","HORARY.WORLD",{class:"eyebrow"}),title,note,tools,controls);
+  content.append(node("p","HORARY.WORLD",{class:"eyebrow"}),title,note,tools,controls,destination);
   section.append(canvas,content);
   main.append(section);
   function fallback() {
     controls.hidden = true;
+    destination.hidden = true;
     canvas.removeAttribute("tabindex");
     canvas.setAttribute("aria-hidden","true");
   }
   import("/universe.js").then(({startUniverse}) => startUniverse(canvas,{
-    stops,zoomIn,zoomOut,reset,ready: () => { controls.hidden = false; },fallback,
+    stops,movement,zoomIn,zoomOut,reset,
+    onLocation: (index) => {
+      stops.forEach((button,i)=>button.setAttribute("aria-pressed",String(i===index)));
+      destination.hidden = index<0;
+      if (index>=0) {
+        destination.href=portals[index][0];
+        destination.textContent=portals[index][1]+" ↗";
+      }
+    },
+    ready: () => { controls.hidden = false; },fallback,
   })).catch(fallback);
 }
 
