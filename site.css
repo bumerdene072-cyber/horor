@@ -319,3 +319,33 @@ button:disabled { opacity: .65; cursor: wait; }
   :root { scroll-behavior:auto; }
   .cinema-backdrop { animation:none; }
 }
+
+.observatory-console{--console-accent:#d8bc8f;min-height:100svh;display:grid;padding:clamp(7.1rem,12vh,9rem) clamp(.8rem,4vw,4.8rem) 1.8rem;background:radial-gradient(ellipse at 73% 10%,#262335,#10121d 42%,#080812 76%)}
+.console-aperture{position:relative;display:grid;margin:auto;width:min(100%,94rem);border:1px solid #d8bc8f64;outline:1px solid #d8bc8f24;outline-offset:.43rem;background:#0b0a15;box-shadow:0 1.6rem 4rem #0007}
+.console-aperture::before{content:"";position:absolute;inset:.45rem;border:1px solid #ceab7230;pointer-events:none}
+.console-layout{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);align-items:center;gap:1rem;padding:clamp(1.3rem,3vw,3rem) clamp(1.1rem,5vw,5rem) 1.3rem}
+.console-introduction h1{font-size:clamp(3rem,6.5vw,8.1rem);line-height:.81;letter-spacing:-.08em;color:#faeedf;margin:0 0 clamp(1.35rem,3vw,2.8rem)}
+.console-introduction h1 span,.console-introduction h1 em{display:block}
+.console-introduction h1 em{font-weight:400;color:var(--console-accent);margin:.14em 0 0 .36em}
+.console-details h2{font-size:clamp(1.6rem,2.7vw,2.7rem);margin-bottom:.25rem}
+.console-details p{color:#c6bfd0;margin:.25rem 0 .8rem;font-size:.92rem;max-width:34ch}
+.console-action{background:var(--console-accent);color:#16121b;font-weight:650;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:.62rem 1rem}
+.console-flight{display:inline-flex;padding:.65rem 0;margin:.2rem 0 0;font-size:.82rem;color:#e3d2b8}
+.console-view{min-width:0}
+.console-view .chamber-visual{background:#0b0a15;border:0;box-shadow:none;border-radius:0}
+.console-view .chamber-visual canvas{height:clamp(17rem,32vw,29rem);mask-image:radial-gradient(ellipse at center,#000 49%,transparent 97%);animation:console-object-in .4s ease-out both}
+@keyframes console-object-in{from{opacity:.2;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.console-view .chamber-visual figcaption{background:transparent;border:0;justify-content:center;color:#c7bed7}
+.console-rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0 clamp(1.1rem,5vw,5rem) 1.35rem;gap:.4rem}
+.console-rail button{color:#e6dced;background:#13111d;border:1px solid #d8bc8f38;border-radius:0;display:flex;justify-content:center;align-items:center;gap:.52rem;min-width:0}
+.console-rail button span:first-child{color:var(--console-accent)}
+.console-rail button[aria-pressed=true]{background:#2d2531;border-color:#d8bc8f9b}
+.console-rail button:hover,.console-action:hover{filter:brightness(1.13)}
+@media(max-width:760px){
+  .observatory-console{padding-top:8.25rem}
+  .console-layout{grid-template-columns:1fr;padding:1.15rem 1.05rem .8rem}
+  .console-introduction h1{font-size:clamp(2.9rem,13vw,5.55rem);margin-bottom:1.3rem}
+  .console-view .chamber-visual canvas{height:clamp(13rem,62vw,23rem)}
+  .console-rail{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 1rem 1rem}
+}
+@media(prefers-reduced-motion:reduce){.console-view .chamber-visual canvas{animation:none}}
