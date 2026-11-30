@@ -349,3 +349,98 @@ button:disabled { opacity: .65; cursor: wait; }
   .console-rail{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 1rem 1rem}
 }
 @media(prefers-reduced-motion:reduce){.console-view .chamber-visual canvas{animation:none}}
+
+/* The celestial temple */
+.temple-hall {
+  position:relative; isolation:isolate; display:grid; align-content:start;
+  min-height:max(42rem,100svh); overflow:hidden; border:0;
+  padding:clamp(7rem,16svh,11rem) clamp(1rem,5.3vw,6rem) 3rem; background:#050509;
+}
+.temple-scenery {
+  position:absolute; inset:0; z-index:-3; background:#050509 url("/temple-stage.webp") center/100% 100%;
+  transition:transform .8s cubic-bezier(.22,.62,.23,1),filter .8s ease,opacity .8s ease;
+}
+.temple-hall::after {
+  content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background:linear-gradient(90deg,#050509db 0%,#05050980 22%,transparent 48%),
+    linear-gradient(0deg,#050509b0,transparent 20%);
+}
+.temple-hall[data-world]:not([data-world="all"]) .temple-scenery { transform:scale(1.10);filter:brightness(.56) saturate(.76); }
+.temple-intro { position:relative;max-width:25rem; }
+.temple-intro h1 { margin:0;color:#e6c99a;font-size:clamp(4rem,6.2vw,8rem);line-height:.83;letter-spacing:-.063em; }
+.temple-tagline { color:#e6c99a;letter-spacing:.23em;margin:.85rem 0 .9rem;font-size:clamp(.72rem,1.1vw,1.08rem); }
+.temple-intro p:not(.temple-tagline) { color:#e6dfe9;max-width:31ch;font-size:.91rem;margin:.4rem 0 1rem; }
+.temple-enter {
+  display:inline-flex;align-items:center;justify-content:center;min-height:46px;
+  padding:.5rem 1rem;border:1px solid #e6c99aac;border-radius:99rem;text-decoration:none;
+  background:#100c15f0;color:#ffe2b3;box-shadow:0 0 1.25rem #d39c5442,inset 0 0 .8rem #d39c5428;
+}
+.temple-enter:hover,.temple-select:hover { box-shadow:0 0 1.25rem #e9c0889e,inset 0 0 .8rem #d39c5442; }
+.temple-worlds {
+  position:absolute;left:3.3%;right:3.3%;bottom:20.5%;
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;align-items:end;
+}
+.temple-world { position:relative; min-width:0; text-align:center; }
+.temple-model .chamber-visual,.temple-inspector .chamber-visual { border:none;background:transparent;box-shadow:none;overflow:visible; }
+.temple-model canvas { height:clamp(9rem,15.5vw,16.5rem); filter:drop-shadow(0 0 1rem #c8a5ef50); }
+.temple-model figcaption { display:none; }
+.temple-select {
+  display:inline-flex;align-items:center;gap:.55rem;max-width:100%;
+  color:#f4edf8;background:linear-gradient(180deg,#19121ed9,#080711);
+  border:1px solid #d4af736e;border-radius:99rem;padding:.43rem .75rem;min-height:48px;
+  text-align:left;transition:box-shadow .22s,border-color .22s;
+}
+.temple-select strong,.temple-select small { display:block; }
+.temple-select strong { font-weight:500;letter-spacing:.11em;color:#f4edf8;font-size:.86rem; }
+.temple-select small { color:#d1c1d1;font-size:.68rem;margin-top:.14rem; }
+.temple-select > span:first-child { color:#e6c99a;font-size:1.3rem; }
+.temple-select > span:last-child { color:#e6c99a; }
+.temple-flight { position:absolute;right:5vw;bottom:2.7rem;color:#ebd5b4;text-decoration:none;text-shadow:0 0 .8rem #000;font-size:.82rem; }
+.temple-inspector {
+  color:#f4edf8;background:radial-gradient(ellipse at center,#281a3b,#0a0810 68%);
+  border:1px solid #c6a36a;border-radius:.4rem;padding:clamp(1rem,4vw,2.4rem);
+  width:min(91vw,57rem);max-height:90svh;box-shadow:0 1rem 5rem #0009;
+}
+.temple-inspector::backdrop { background:#050509b9; }
+.temple-inspector[open] { animation:temple-approach .42s ease-out both; }
+@keyframes temple-approach { from {opacity:0;transform:translateY(1rem) scale(.96)} to {opacity:1;transform:none} }
+.temple-inspector h2 { color:#e6c99a; }
+.temple-inspector canvas { height:clamp(14rem,47svh,30rem); }
+.temple-inspector-actions { display:flex;flex-wrap:wrap;align-items:center;gap:.55rem; }
+.temple-inspector-actions button { background:#1e1526;color:#f4edf8;border-color:#c6a36a63; }
+@media(max-width:850px){
+  .temple-hall {padding:8.25rem 1rem 3.4rem;min-height:100svh;gap:1.3rem;}
+  .temple-scenery {background-size:auto 36rem;background-position:center top;background-repeat:no-repeat;}
+  .temple-hall::after {background:linear-gradient(0deg,#050509 10%,#050509d6 45%,#05050938 82%);}
+  .temple-intro {max-width:100%;}
+  .temple-intro h1 {font-size:clamp(3.8rem,15vw,6rem);}
+  .temple-worlds {position:static;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem .44rem;}
+  .temple-world {border-bottom:1px solid #c6a36a36;padding:0 0 .55rem;}
+  .temple-model canvas {height:clamp(8rem,38vw,13rem);}
+  .temple-select {padding:.36rem .53rem;}
+  .temple-select strong {font-size:.73rem;}
+  .temple-select small {font-size:.62rem;}
+  .temple-flight {bottom:1.3rem;}
+}
+@media(prefers-reduced-motion:reduce){
+  .temple-inspector[open]{animation:none;}
+  .temple-scenery{transition:none;}
+}
+
+.research-desk { width:min(100% - 2.4rem,75rem);margin:2rem auto 4rem;padding:0 0 1.2rem;border-top:1px solid #c6a36a65; }
+.research-desk h2 { padding:1.4rem 0 .75rem;color:#efd6aa; }
+.research-desk details { border-bottom:1px solid #c6a36a3a;padding:1rem 0;color:#e6d9e7; }
+.research-desk summary { cursor:pointer;color:#efd6aa; }
+.research-desk p { max-width:72ch; }
+.historical-tarot-art { display:block;width:min(100%,8.7rem);height:auto;margin:0 auto .6rem;aspect-ratio:300/527;object-fit:contain; }
+.historical-tarot-art[hidden] { display:none; }
+.historical-tarot-art.is-reversed { transform:rotate(180deg); }
+
+.temple-hall.is-daylight .temple-scenery { filter:brightness(1.28) saturate(.80); }
+.temple-hall.is-daylight .temple-select { background:#1f1820; }
+.universe-page header .temple-nav-control { margin:0;padding:.36rem .65rem;font-size:.75rem; }
+@media(max-width:1050px) {
+ .universe-page header { gap:.45rem; }
+ .universe-page header nav { order:3;width:100%;margin:0; }
+ .universe-page header #lang { margin-left:auto; }
+}
