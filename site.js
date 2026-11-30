@@ -1,4 +1,4 @@
-import {chamber} from "/chamber.js";
+import {chamber, cinematicStage} from "/chamber.js";
 const el = (id) => document.getElementById(id);
 const localized = [...document.querySelectorAll("[data-mn]")];
 localized.forEach((node) => { node.dataset.en = node.textContent; });
@@ -109,9 +109,12 @@ el("draw").addEventListener("submit", async (event) => {
     render();
   }
 });
-chamber(el("tarot-visual"),{kind:"tarot",label:translate("3D Tarot deck","3D Тароны хөзөр"),
+const deckScene=chamber(el("tarot-visual"),{kind:"tarot",label:translate("3D Tarot deck","3D Тароны хөзөр"),
   drag:translate("Drag or use arrow keys to rotate","Чирж эсвэл суман товчоор эргүүлнэ"),
   resetLabel:translate("Reset view","Анхны харагдац")});
+cinematicStage(document.querySelector(".cinema-hero"),deckScene ? el("tarot-visual") : null,{
+  openLabel:translate("Inspect in 3D","3D-ээр судлах"),closeLabel:translate("Close 3D view","3D харагдацыг хаах"),
+});
 render();
 Promise.all([request("/api/catalog"), request("/api/sources")]).then(([data, bibliography]) => {
   catalog = data;
