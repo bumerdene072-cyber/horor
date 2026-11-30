@@ -1,4 +1,4 @@
-import {chamber} from "/chamber.js";
+import {chamber, cinematicStage} from "/chamber.js";
 const EN = 0, MN = 1;
 let language = localStorage.getItem("horary-lang") === "en" ? EN : MN;
 const terms = {
@@ -317,7 +317,18 @@ async function zodiacPage(section,scene) {
 }
 function universePage() {
   document.body.classList.add("universe-page");
-  const section = node("section",null,{class:"cosmos"});
+  const landing=node("section",null,{class:"cinema-hero cinema-entrance"});
+  const entrance=node("div",null,{class:"chamber-heading"});
+  const headline=node("h1","THE UNSEEN KNOWS.");
+  const intro=node("p",t("A night observatory for Tarot, Zodiac and Horary.",
+    "Таро, Зодиак, Хорарыг нэг дор судлах шөнийн ажиглалтын ордон."));
+  const launch=link("#flight-deck",t("Enter the universe ↓","Сансрын ертөнцөд нэвтрэх ↓"));
+  launch.className="cinema-primary";
+  entrance.append(headline,intro,launch);
+  landing.append(entrance);
+  cinematicStage(landing,null,{});
+  main.append(landing);
+  const section = node("section",null,{class:"cosmos",id:"flight-deck"});
   const canvas = node("canvas",null,{tabindex:"0","aria-label":t(
     "3D universe. Drag or use arrow keys to look around, and WASD to fly.",
     "3D ертөнц. Чирэх эсвэл суман товчоор харж, WASD-аар ниснэ.")});
@@ -354,8 +365,7 @@ function universePage() {
     ["/zodiac",t("Explore the zodiac","Зодиак судлах"),t("The armillary sphere","Армилляр хүрд"),t("Interlocking rings represent the celestial sphere. Explore the twelve signs.","Огтлолцсон цагирагууд тэнгэрийн бөмбөрцгийг дүрсэлнэ. Зурхайн 12 ордыг судлаарай.")],
     ["/tarot",t("Open Tarot","Таро нээх"),t("The Tarot crystal","Тароны талст"),t("Discover the 78-card Rider–Waite–Smith catalogue.","Райдер–Уэйт–Смитийн 78 картын бүртгэлийг үзээрэй.")],
   ];
-  const title = node("h1",null,{"aria-label":"THE UNSEEN KNOWS."});
-  title.append(node("span","THE UNSEEN"),node("em","KNOWS."));
+  const title = node("h2",t("The Universe","Сансрын ертөнц"),{class:"cosmos-title"});
   const note = node("p",t(
     "Explore Tarot, Zodiac, Horary, astronomy and historical esoteric sources.",
     "Таро, Зодиак, Хорар, одон орон ба түүхэн эзотерик мэдлэгийг судлаарай."));
@@ -471,14 +481,25 @@ if (route === "universe") universePage();
 else {
   document.body.classList.add("inner-observatory");
   const title=path[1] ? word(path[1]) : word(route);
-  const hero=node("section",null,{class:"chamber-hero","aria-labelledby":"chamber-heading"});
+  const hero=node("section",null,{class:"chamber-hero cinema-hero","aria-labelledby":"chamber-heading"});
   const heading=node("div",null,{class:"chamber-heading"});
-  heading.append(link("/",t("↗ Universe","↗ Сансар")),node("h1",title,{id:"chamber-heading"}));
+  const descriptions={
+    "birth-chart":t("The sky at the moment you were born.","Таны төрсөн мөчид тэнгэр ямар байсныг харна уу."),
+    compatibility:t("Explore where two charts meet.","Хоёр хүний тэнгэрийн зураглал хэрхэн огтлолцохыг судлаарай."),
+    horary:t("Cast a chart for the moment of a question.","Асуулт төрсөн мөчийн тэнгэрийн зураглалыг тооцоолоорой."),
+    moon:t("Follow the lunar cycle through its illuminated phases.","Сарны мөчлөгийг гэрэлтэх фаз бүрээр нь судлаарай."),
+    zodiac:t("Wander through the twelve divisions of the ecliptic.","Шар замын арван хоёр ордыг судлаарай."),
+  };
+  const action=link("#chamber-workspace",route==="zodiac" ? t("Explore the signs ↓","Орднуудаа үзэх ↓") :
+    route==="moon" ? t("View the calendar ↓","Хуанли харах ↓") : t("Open the calculator ↓","Тооцоолуур нээх ↓"));
+  action.className="cinema-primary";
+  heading.append(node("h1",title,{id:"chamber-heading"}),node("p",descriptions[route]),action);
   const visual=node("div",null,{class:"chamber-stage"});
   const scene=chamber(visual,sceneOptions(route,title));
   hero.append(heading,visual);
-  const section=node("section",null,{class:"chamber-content"});
+  const section=node("section",null,{class:"chamber-content",id:"chamber-workspace"});
   main.append(hero,section);
+  cinematicStage(hero,scene ? visual : null,{openLabel:t("Inspect in 3D","3D-ээр судлах"),closeLabel:t("Close 3D view","3D харагдацыг хаах")});
   if (route === "moon") moonPage(section,scene);
   else if (route === "zodiac") zodiacPage(section,scene);
   else chartPage(section);
