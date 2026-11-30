@@ -292,6 +292,7 @@ async function zodiacPage(section) {
   } catch (error) { output.textContent = message(error); }
 }
 function universePage() {
+  document.body.classList.add("universe-page");
   const section = node("section",null,{class:"cosmos"});
   const canvas = node("canvas",null,{tabindex:"0","aria-label":t(
     "3D universe. Drag or use arrow keys to look around, and WASD to fly.",
@@ -307,7 +308,17 @@ function universePage() {
     ["←",t("Fly left","Зүүн тийш нисэх")],["→",t("Fly right","Баруун тийш нисэх")],
     ["↑",t("Fly forward","Урагш нисэх")],["↓",t("Fly back","Ухрах")],
   ].map(([symbol,label])=>node("button",symbol,{type:"button","aria-label":label}));
-  controls.append(...stops,zoomIn,zoomOut,reset,...movement);
+  const destinations = node("div",null,{class:"cosmos-stops",role:"group",
+    "aria-label":t("Destinations","Аяллын цэгүүд")});
+  for (const [index,button] of stops.entries()) {
+    const symbol = node("span",["◐","♄","☉"][index],{"aria-hidden":"true"});
+    button.prepend(symbol);
+    destinations.append(button);
+  }
+  const steering = node("div",null,{class:"cosmos-steering",role:"group",
+    "aria-label":t("Flight controls","Нислэгийн удирдлага")});
+  steering.append(...movement,zoomOut,zoomIn,reset);
+  controls.append(destinations,steering);
   const destination = node("a",null,{class:"cosmos-destination"});
   destination.hidden = true;
   const portals = [
@@ -315,20 +326,41 @@ function universePage() {
     ["/horary",t("Open Horary","Хорар нээх")],
     ["/birth-chart",t("Open birth chart","Төрөхийн зураглал нээх")],
   ];
-  const title = node("h1","THE UNSEEN KNOWS.");
+  const title = node("h1",null,{"aria-label":"THE UNSEEN KNOWS."});
+  title.append(node("span","THE UNSEEN"),node("em","KNOWS."));
   const note = node("p",t(
     "Explore Tarot, Zodiac, Horary, astronomy and historical esoteric sources.",
     "Таро, Зодиак, Хорар, одон орон ба түүхэн эзотерик мэдлэгийг судлаарай."));
-  const primary = link("/horary",t("Ask a Horary question","Хорар асуулт асуух"));
+  const primary = link("/horary",t("Ask a Horary question ↗","Хорар асуулт асуух ↗"));
   primary.className = "primary";
   const tools = node("div",null,{class:"cosmos-links"});
-  tools.append(primary,link("/birth-chart",t("Birth chart","Төрөхийн зураглал")),link("/tarot",word("tarot")));
+  tools.append(primary);
   const content = node("div",null,{class:"cosmos-content"});
-  content.append(node("p","HORARY.WORLD",{class:"eyebrow"}),title,note,tools,controls,destination);
-  section.append(canvas,content);
+  content.append(title,note,tools);
+  const guide = node("p",t("Drag to look · WASD to fly","Чирж эргэн харна · WASD-аар ниснэ"),{class:"flight-guide"});
+  guide.hidden = true;
+  const arrival = node("div",null,{class:"cosmos-arrival","aria-live":"polite"});
+  arrival.append(destination);
+  section.append(canvas,content,controls,arrival,guide);
   main.append(section);
+  const directory = node("section",null,{class:"cosmos-directory"});
+  directory.append(node("h2",t("Explore HORARY","HORARY-г судлах")));
+  const grid = node("div",null,{class:"cosmos-directory-grid"});
+  for (const [path,symbol,heading,description] of [
+    ["/tarot","♢",word("tarot"),t("78 cards and historical sources","78 карт ба түүхэн эх сурвалж")],
+    ["/zodiac","✧",word("zodiac"),t("The twelve zodiac signs","Зурхайн 12 орд")],
+    ["/birth-chart","☉",word("birth-chart"),t("Planets, houses and aspects","Гараг, байшин ба аспект")],
+    ["/moon","◐",word("moon"),t("The lunar calendar","Сарны мөчлөгийн хуанли")],
+  ]) {
+    const item = link(path,"");
+    item.append(node("span",symbol,{"aria-hidden":"true"}),node("h3",heading),node("p",description));
+    grid.append(item);
+  }
+  directory.append(grid);
+  main.append(directory);
   function fallback() {
     controls.hidden = true;
+    guide.hidden = true;
     destination.hidden = true;
     canvas.removeAttribute("tabindex");
     canvas.setAttribute("aria-hidden","true");
@@ -343,7 +375,7 @@ function universePage() {
         destination.textContent=portals[index][1]+" ↗";
       }
     },
-    ready: () => { controls.hidden = false; },fallback,
+    ready: () => { controls.hidden = false; guide.hidden = false; },fallback,
   })).catch(fallback);
 }
 
