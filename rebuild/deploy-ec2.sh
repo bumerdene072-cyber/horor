@@ -56,7 +56,7 @@ Requires=horary-stage-api.service
 [Service]
 DynamicUser=yes
 WorkingDirectory=/opt/horary-staging/app/rebuild
-ExecStart=/usr/bin/node /opt/horary-staging/app/rebuild/node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4180 --strictPort
+ExecStart=/usr/bin/node /opt/horary-staging/app/rebuild/node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4180 --strictPort --configLoader native
 Restart=on-failure
 NoNewPrivileges=yes
 
