@@ -244,3 +244,78 @@ button:disabled { opacity: .65; cursor: wait; }
   .inner-observatory header nav { font-size:.78rem; }
 }
 @media (prefers-reduced-motion:reduce) { .tarot-chamber .revealed-card { animation:none; } }
+
+/* Cinematic observatory */
+:root { scroll-behavior:smooth; }
+.inner-observatory { background:#09090d; --gold:#dfc49c; }
+.inner-observatory header,.universe-page header {
+  background:#08080ddc; border-color:#b8976b37;
+}
+.inner-observatory main { width:100%; }
+.cinema-hero {
+  position:relative; display:grid; grid-template-columns:minmax(0,1fr); align-items:center;
+  isolation:isolate; overflow:hidden; min-height:clamp(32rem,82svh,66rem);
+  padding:clamp(5rem,12vw,10rem) clamp(1.25rem,7vw,9rem);
+  border-bottom:1px solid #cfaa7240;
+  background:#0a0a11;
+}
+.cinema-entrance { min-height:100svh; }
+.cinema-backdrop {
+  position:absolute; inset:0; z-index:-2;
+  background:#0b0b14 url("/observatory-stage.webp") 65% center/cover no-repeat;
+  animation:observatory-arrive 1.1s ease-out both;
+}
+.cinema-hero::after {
+  content:""; position:absolute; inset:0; pointer-events:none; z-index:-1;
+  background:linear-gradient(90deg,#09090ddd 0%,#09090d8c 34%,transparent 64%),
+    linear-gradient(0deg,#09090d 0%,transparent 32%);
+}
+@keyframes observatory-arrive {
+  from { opacity:.55; transform:scale(1.045); }
+  to { opacity:1; transform:scale(1); }
+}
+.cinema-hero .chamber-heading { max-width:34rem; }
+.cinema-hero h1 {
+  font-size:clamp(3.45rem,8vw,8.25rem); line-height:.83; letter-spacing:-.079em;
+  margin:0; max-width:10ch; overflow-wrap:normal; color:#fff2dc;
+  text-wrap:balance; text-shadow:0 .05em .22em #0009;
+}
+.cinema-entrance h1 { max-width:8ch; }
+.cinema-hero .chamber-heading p { font-size:clamp(1rem,1.4vw,1.2rem); color:#d6c7b9; max-width:29ch; margin:1.5rem 0 1.25rem; }
+.cinema-hero .chamber-heading .eyebrow { font-size:.72rem; color:var(--gold); margin:0 0 1.25rem; }
+.cinema-hero .cinema-primary,.cinema-inspect,.cinema-close {
+  display:inline-flex; align-items:center; justify-content:center; min-height:46px; font-size:.87rem;
+  padding:.64rem 1.06rem; margin:.4rem .55rem .1rem 0;
+  text-decoration:none; border-radius:.18rem; cursor:pointer; font-family:inherit;
+}
+.cinema-hero .cinema-primary { background:#e9cda0; color:#17100b; border:1px solid #e9cda0; font-weight:650; }
+.cinema-inspect,.cinema-close { background:#120e12dc; color:#f3dfc2; border:1px solid #e8c9987d; }
+.cinema-primary:hover { background:#ffdfaf; }
+.cinema-inspect:hover,.cinema-close:hover { background:#432f21; }
+.cinema-hero .chamber-stage[hidden],.cinema-hero .chamber-heading[hidden] { display:none; }
+.cinema-hero.is-inspecting { padding:2rem clamp(1.25rem,6vw,7rem); }
+.cinema-hero.is-inspecting .cinema-backdrop { opacity:.23; animation:none; }
+.cinema-hero .chamber-stage { width:min(100%,66rem); margin:auto; }
+.cinema-hero .chamber-stage .chamber-visual { border-color:#c8a47265; border-radius:.2rem; box-shadow:0 2rem 5rem #0009; }
+.cinema-hero .chamber-stage canvas { height:clamp(17rem,58svh,40rem); }
+.cinema-close { margin-top:.75rem; }
+.inner-observatory .chamber-content,.tarot-chamber #catalog,.tarot-chamber #sources {
+  width:min(100% - 2.4rem,75rem); margin:clamp(1rem,5vw,4rem) auto;
+}
+.inner-observatory .chamber-content {
+  background:linear-gradient(150deg,#16141a,#100f14);
+  border-radius:.2rem; border-color:#bda47e50;
+}
+#chamber-workspace,#read-tarot,#flight-deck { scroll-margin-top:1rem; }
+.cosmos-title { font-size:clamp(2.7rem,7vw,7.6rem); line-height:.88; letter-spacing:-.071em; color:#fbedd8; }
+@media (max-width:760px) {
+  .cinema-hero { min-height:32rem; align-items:end; padding:2rem 1.2rem; }
+  .cinema-entrance { min-height:100svh; padding-bottom:4rem; }
+  .cinema-hero h1 { font-size:clamp(3rem,12vw,5.3rem); }
+  .cinema-backdrop { background-position:64% 50%; }
+  .cinema-hero::after { background:linear-gradient(0deg,#09090d 0%,#09090dd1 36%,transparent 77%); }
+}
+@media (prefers-reduced-motion:reduce) {
+  :root { scroll-behavior:auto; }
+  .cinema-backdrop { animation:none; }
+}
