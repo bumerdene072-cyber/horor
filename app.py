@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
-from charts import chart, compatibility, horary, moon_calendar, zodiac
+from charts import chart, compatibility, horary, moon_at, moon_calendar, zodiac
 from payments import PRICES, PaymentUnavailable, purchased_report, start_checkout
 from report_pdf import render_pdf
 
@@ -29,6 +29,8 @@ STATIC.update({"/observatory.js": ("observatory.js", "text/javascript"),
 STATIC["/tarot"] = STATIC["/"]
 STATIC["/"] = STATIC["/universe"]
 CALCULATIONS = {"/api/chart": chart, "/api/compatibility": compatibility}
+if os.environ.get("HORARY_STAGE_RESEARCH") == "1":
+    CALCULATIONS["/api/staging/horary"] = horary
 MAX_BODY = 8192
 
 
@@ -152,6 +154,10 @@ class Handler(BaseHTTPRequestHandler):
             path = "/zodiac"
         if path == "/api/zodiac":
             self.json_reply(200, {"system": "traditional-western-tropical", "signs": zodiac()})
+            return
+        if path == "/api/moon/current":
+            utc_minute = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:00Z")
+            self.json_reply(200, moon_at(utc_minute))
             return
         if path == "/api/moon":
             try:
