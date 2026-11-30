@@ -17,6 +17,9 @@ def fetch(path, body=None):
 assert "Grand Celestial Observatory" in fetch("/")
 assert len(fetch("/api/zodiac")["signs"]) == 12
 assert len(fetch("/api/moon?month=2024-04")["events"]) == 4
+summary = fetch("/api/moon/current")
+assert 0 <= summary["illumination_percent"] <= 100
+assert 0 <= summary["age_days"] <= 33
 catalogue = fetch("/api/catalog")
 art = fetch("/tarot-art.json")
 expected = {
@@ -27,8 +30,9 @@ assert len(expected) == 78 and expected == set(art)
 assert all(url.startswith("https://cdn.tarostarot.com/cards/") for url in art.values())
 spread = next(iter(catalogue["spreads"]))
 assert len(fetch("/api/readings", {"spread": spread})["cards"]) == len(catalogue["spreads"][spread])
-chart = fetch("/api/chart", {"local":"2024-03-20T11:06:00","timezone":"Asia/Ulaanbaatar",
+chart = fetch("/api/staging/horary", {"question":"Staging smoke test","category":"career","local":"2024-03-20T11:06:00","timezone":"Asia/Ulaanbaatar",
         "latitude":47.918,"longitude":106.917})
 assert len(chart["planets"]) == 10
+assert [rule["house"] for rule in chart["rules"]] == [1,10]
 assert 0 <= chart["ascendant"] < 360
 print("Staging HTML, Moon, Zodiac, all 78 Tarot identities, draw and chart passed.")
