@@ -74,3 +74,7 @@ button:disabled { opacity: .65; cursor: wait; }
   .cosmos { min-height: max(39rem, 81svh); }
   .cosmos-content::before { background: linear-gradient(0deg,#080b12f2 22%,transparent); }
 }
+
+.cosmos-destination { display: inline-block; margin-top: .8rem; padding: .5rem 0; }
+.cosmos-destination[hidden] { display: none; }
+.cosmos-buttons button { touch-action: manipulation; }
