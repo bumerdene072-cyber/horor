@@ -1,11 +1,12 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, use, useEffect, useMemo, useRef } from "react";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { Clockwork, Meridian, Nebula, orbitPositions } from "./celestial";
 import { architecture, lunarAssets, tarotAtlas } from "./assets";
 import { CanvasTexture, Group, Mesh, PMREMGenerator, SRGBColorSpace, SphereGeometry, Vector3 } from "three";
 import { destinations, worlds, type Quality, type World } from "./worlds";
 
-const locations = {hall:[0,2.3,0],moon:[-7.5,1.8,4],zodiac:[-4.4,1.8,-4.6],tarot:[4.4,1.8,-4.6],horary:[7.5,1.8,4]} as const;
+const locations = {hall:[0,3.55,-2.9],moon:[-6.9,1.68,3.4],zodiac:[-2.45,1.68,5.0],tarot:[2.45,1.68,5.0],horary:[6.9,1.68,3.4]} as const;
 const glyphs = [..."♈♉♊♋♌♍♎♏♐♑♒♓"];
 const brass="#b99554";
 const anchors = Array.from({length:12},(_,i)=>i*Math.PI/6);
@@ -17,14 +18,18 @@ function FilmCamera({world, reduced}:{world:World,reduced:boolean}) {
   const cursor=useRef({yaw:0,pitch:.14,zoom:1,previous:null as null|[number,number]});
   useEffect(()=>{
     const element=gl.domElement;
+    let travel=0;
+    const suppressDragClick=(event:MouseEvent)=>{if(travel>7)event.stopImmediatePropagation();};
     const down=(event:PointerEvent)=>{
       if(!event.isPrimary||event.button!==0)return;
+      travel=0;
       cursor.current.previous=[event.clientX,event.clientY];
       element.setPointerCapture(event.pointerId);
     };
     const move=(event:PointerEvent)=>{
       const state=cursor.current;
       if(!state.previous)return;
+      travel+=Math.hypot(event.clientX-state.previous[0],event.clientY-state.previous[1]);
       state.yaw-=(event.clientX-state.previous[0])*.006;
       state.pitch=clamp(state.pitch+(event.clientY-state.previous[1])*.003,-.16,.66);
       state.previous=[event.clientX,event.clientY];
@@ -40,11 +45,13 @@ function FilmCamera({world, reduced}:{world:World,reduced:boolean}) {
     };
     element.tabIndex=0;
     element.setAttribute("aria-label","3D орчин. Суман товчоор эргүүлж, нэмэх хасахаар томруулна.");
+    element.addEventListener("click",suppressDragClick,true);
     element.addEventListener("pointerdown",down);
     element.addEventListener("pointermove",move);
     element.addEventListener("lostpointercapture",end);
     element.addEventListener("keydown",key);
     return ()=>{
+      element.removeEventListener("click",suppressDragClick,true);
       element.removeEventListener("pointerdown",down);element.removeEventListener("pointermove",move);
       element.removeEventListener("lostpointercapture",end);element.removeEventListener("keydown",key);
     };
@@ -55,8 +62,8 @@ function FilmCamera({world, reduced}:{world:World,reduced:boolean}) {
   useFrame((state,dt)=>{
     const point=locations[world], input=cursor.current;
     const radius=(world==="hall" ? 22 : 6.8)*input.zoom*(state.size.width<680 ? 1.19 : 1);
-    const yaw=input.yaw+.16, pitch=input.pitch;
-    center.set(point[0],point[1],point[2]);
+    const yaw=input.yaw+(world==="hall"?.025:.12), pitch=input.pitch;
+    center.set(point[0],world==="hall"?2.1:point[1],world==="hall"?1.4:point[2]);
     destination.set(point[0]+Math.sin(yaw)*radius,point[1]+2+pitch*radius,point[2]+Math.cos(yaw)*radius);
     const ease=reduced ? 1 : 1-Math.exp(-Math.min(dt,.09)*3.6);
     camera.position.lerp(destination,ease);
@@ -148,7 +155,7 @@ function LunarBody({animated, quality, phase}:{animated:boolean,quality:Quality,
   </group>;
 }
 
-function TarotFront({index}:{index:number}){
+function TarotFront({index,side=5}:{index:number;side?:number}){
   const atlas=use(tarotAtlas());
   const face=useMemo(()=>{
     const t=atlas.clone();
@@ -158,12 +165,13 @@ function TarotFront({index}:{index:number}){
     return t;
   },[atlas,index]);
   useEffect(()=>()=>face.dispose(),[face]);
-  return <meshStandardMaterial attach="material-5" map={face} roughness={.72} color="#ffffff"/>;
+  return <meshStandardMaterial attach={"material-"+side} map={face} roughness={.72} color="#ffffff"/>;
 }
 
 function TarotDeck({animated,ready,revealed,onPick,faces}:{animated:boolean,ready:boolean,revealed:number[],faces:number[],onPick:(index:number)=>void}) {
   const group=useRef<Group>(null);
   const cardMeshes=useRef<(Mesh|null)[]>([]);
+  const displayFaces=[17,2,19,18,11];
   const [face] = useMemo(()=>{
     const canvas=document.createElement("canvas");canvas.width=256;canvas.height=448;
     const ctx=canvas.getContext("2d")!;
@@ -189,7 +197,8 @@ function TarotDeck({animated,ready,revealed,onPick,faces}:{animated:boolean,read
       ref={mesh=>{cardMeshes.current[index]=mesh;}} rotation={[.02,0,-i*.22]} castShadow
       onClick={event=>{if(ready){event.stopPropagation();onPick(index);}}}>
       <boxGeometry args={[.82,1.45,.035]}/>
-      {[0,1,2,3,4,5].filter(side=>side!==5||!ready||!revealed.includes(index)||!(faces[index]>=0)).map(side=><meshStandardMaterial key={side} attach={"material-"+side} map={side>=4?face:null} color={side>=4?"#ffffff":"#d2ab69"} roughness={.62}/>)}
+      {[0,1,2,3,4,5].filter(side=>(ready||side!==4)&&(side!==5||!ready||!revealed.includes(index)||!(faces[index]>=0))).map(side=><meshStandardMaterial key={side} attach={"material-"+side} map={side>=4?face:null} color={side>=4?"#ffffff":"#d2ab69"} roughness={.62}/>)}
+      {!ready&&<Suspense fallback={<meshStandardMaterial attach="material-4" map={face} roughness={.62}/>}><TarotFront index={displayFaces[index]} side={4}/></Suspense>}
       {ready&&revealed.includes(index)&&faces[index]>=0&&
         <Suspense fallback={<meshStandardMaterial attach="material-5" map={face} roughness={.62}/>}><TarotFront index={faces[index]}/></Suspense>}
     </mesh>)}
@@ -253,17 +262,18 @@ export default function Scene({world,quality,reduced,phase,planets,onSelect,onSa
     <ambientLight intensity={world==="moon" && phase!==undefined ? .035 : .52} color="#c6bcff"/>
     <directionalLight position={[-6,9,5]} intensity={world==="moon" && phase!==undefined ? .075 : 2.5} color="#f8dfbd" castShadow={quality!=="performance"} shadow-mapSize={[1024,1024]}/>
     <pointLight position={[0,3.1,0]} color={worlds[world].accent} intensity={world==="moon" && phase!==undefined ? .3 : 54} distance={19}/>
-    <Stars quality={quality}/><Architecture/><Reflections quality={quality}/><FrameSample onSample={onSample}/>
-    <Plinth x={0} z={0} color={worlds.hall.accent}/>
-    <group position={locations.hall}><Armillary size={1.43} mode="hall" animated={!reduced}/></group>
+    <Nebula/><Stars quality={quality}/><group position={[0,-.12,-7]}><Architecture/></group><Meridian quality={quality}/><Reflections quality={quality}/><FrameSample onSample={onSample}/>
+    <Plinth x={0} z={locations.hall[2]} color={worlds.hall.accent}/>
+    <group position={locations.hall}><Armillary size={1.52} mode="hall" animated={!reduced}/></group>
     {destinations.map(key=><group key={key} onClick={event=>{event.stopPropagation();onSelect(key);}}>
       <Plinth x={locations[key][0]} z={locations[key][2]} color={worlds[key].accent}/>
       <group position={locations[key]}>
       {key==="moon"?<LunarBody animated={!reduced} quality={quality} phase={phase}/>:key==="tarot"?<TarotDeck animated={!reduced} ready={world==="tarot"&&selectionReady} revealed={revealed} onPick={onPick} faces={faces}/>:
-       <Armillary size={.77} mode={key} animated={!reduced}/>}
+       <Clockwork variant={key} motion={!reduced}/>}
+       {key==="zodiac"&&glyphs.map((glyph,i)=><Glyph key={glyph} glyph={glyph} position={orbitPositions(i,12,1.49)}/>)}
        {key==="horary"&&planets?.map(({body,longitude})=>{
         const angle=longitude*Math.PI/180;
-        return <Glyph key={body} glyph={body.slice(0,2)} position={[Math.cos(angle)*1.65,.34,Math.sin(angle)*1.65]}/>;
+        return <Glyph key={body} glyph={body.slice(0,2)} position={[Math.cos(angle)*1.55,Math.sin(angle)*1.55,.16]}/>;
       })}
       </group>
     </group>)}

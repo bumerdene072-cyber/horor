@@ -186,7 +186,6 @@ function App(){
   const initial=new URLSearchParams(location.search).get("world")||"hall";
   const [world,setWorld]=useState<World>(Object.hasOwn(worlds,initial)?initial as World:"hall");
   const [quality,setQuality]=useState<Quality>(matchMedia("(pointer: coarse)").matches?"performance":"balanced");
-  const [entered,setEntered]=useState(new URLSearchParams(location.search).has("world"));
   const [reduced,setReduced]=useState(match.matches);
   const [moonPhase,setMoonPhase]=useState<number>();
   const [computed,setComputed]=useState<Chart>();
@@ -217,20 +216,20 @@ function App(){
     return ()=>{motion.removeEventListener("change",change);window.removeEventListener("popstate",changeWorld);};
   },[]);
   function select(next:World) {
-    setEntered(true);
     if(next===world)return;
     setWorld(next);
     history.pushState(null,"","?world="+next);
   }
-  const entrance = !entered && world==="hall";
+  const entrance = world==="hall";
   return <>
    <div className={entrance?"viewport entrance":"viewport"}>
-    {entrance ? <picture className="entrance-image">
+    {entrance && <picture className="entrance-image">
       <source media="(max-width: 680px)" srcSet={observatoryMobile}/>
       <img src={observatory} alt="" fetchPriority="high"/>
-    </picture> : <div className="world-scene"><SceneBoundary><Suspense fallback={<p className="fallback">3D орчин ачаалж байна…</p>}>
+    </picture>}
+    <div className="world-scene"><SceneBoundary><Suspense fallback={<p className="fallback">3D орчин ачаалж байна…</p>}>
       <Scene world={world} quality={quality} reduced={reduced} phase={moonPhase} planets={computed?.planets} onSelect={select} onSample={sampling?collect:undefined} selectionReady={choices.length===3} revealed={revealed} onPick={pick} faces={faces}/>
-    </Suspense></SceneBoundary></div>}
+    </Suspense></SceneBoundary></div>
     <header className="observatory-header">
       <button className="brand" onClick={()=>select("hall")}><span aria-hidden="true">✧</span> HORARY</button>
       <div className="top-links">
@@ -245,11 +244,11 @@ function App(){
         <h1>Horary</h1>
         <p className="hero-tagline">Discover your destiny</p>
         <p>Сарны мөчлөг, 12 орд, түүхэн Таро болон Хорарын тэнгэрийн зураглалыг нэг орчноос судлаарай.</p>
-        <button className="primary" onClick={()=>select("hall")}><span aria-hidden="true">✧</span> Ажиглалтын ордонд орох <span aria-hidden="true">→</span></button>
+        <button className="primary" onClick={()=>select("moon")}><span aria-hidden="true">✧</span> Сарны тавцанд очих <span aria-hidden="true">→</span></button>
       </> : <>
         <h1>{worlds[world].label}</h1>
         <p>{worlds[world].detail}</p>
-        <a className="primary" href={world==="hall"?"#worlds":"#research"}>{world==="hall"?"Ертөнц сонгох":"Судлах"} <span aria-hidden="true">↓</span></a>
+        <a className="primary" href="#research">Судлах <span aria-hidden="true">↓</span></a>
       </>}
     </main>
     <nav id="worlds" className="world-nav" aria-label="Ертөнц сонгох">
@@ -264,7 +263,7 @@ function App(){
     <h2>{world==="hall"?"Судалгааны сан":worlds[world].label}</h2>
     <details className="record">
       <summary>Дүрслэлийн гүйцэтгэл хэмжих</summary>
-      <button disabled={sampling} onClick={()=>{setEntered(true);setReport(undefined);setSampling(true);document.querySelector(".viewport")?.scrollIntoView();}}>
+      <button disabled={sampling} onClick={()=>{setReport(undefined);setSampling(true);document.querySelector(".viewport")?.scrollIntoView();}}>
         {sampling?"180 кадр хэмжиж байна…":"Хэмжилт эхлүүлэх"}
       </button>
       {report&&<p role="status">{report.frames} кадр · {report.fps.toFixed(1)} FPS · p95 {report.p95.toFixed(1)} ms</p>}

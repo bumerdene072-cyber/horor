@@ -130,3 +130,12 @@ textarea {font:inherit;color:inherit;background:#1a1421;border:1px solid var(--l
   .world-nav small { font-size: .68rem; }
   .portal-arrow { display: none; }
 }
+
+.entrance .world-scene { z-index: -2; }
+.entrance-image { z-index: -3; }
+.entrance .world-scene .fallback { background: transparent; }
+.entrance .overlay h1 { font-size: clamp(3.6rem, 6.5vw, 7.5rem); }
+.entrance .overlay { margin-top: clamp(1.4rem, 4vh, 4rem); }
+@media (max-width: 680px) {
+  .entrance .overlay { margin-top: auto; padding-top: min(40vh, 17rem); }
+}
