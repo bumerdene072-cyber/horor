@@ -132,7 +132,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Security-Policy",
-                         "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+                         "default-src 'self'; img-src 'self' https://cdn.tarostarot.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
         for name, value in extra_headers:
             self.send_header(name, value)
         self.end_headers()
@@ -143,8 +143,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         url = urlsplit(self.path)
-        if url.path == "/observatory-stage.webp":
-            data = b64decode((ROOT / "observatory-stage.webp.b64").read_bytes())
+        if url.path in {"/observatory-stage.webp", "/temple-stage.webp"}:
+            data = b64decode((ROOT / (url.path[1:] + ".b64")).read_bytes())
             self.reply(200, data, "image/webp", cache="public, max-age=86400")
             return
         path = url.path
