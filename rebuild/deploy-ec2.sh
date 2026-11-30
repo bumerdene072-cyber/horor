@@ -37,6 +37,7 @@ StateDirectory=horary-stage
 WorkingDirectory=/opt/horary-staging/app
 Environment=HORARY_HOST=127.0.0.1
 Environment=PORT=8181
+Environment=HORARY_STAGE_RESEARCH=1
 Environment=HORARY_DB=/var/lib/horary-stage/staging.sqlite3
 Environment=PYTHONDONTWRITEBYTECODE=1
 ExecStart=/opt/horary/venv/bin/python /opt/horary-staging/app/app.py
