@@ -30,8 +30,11 @@ vec3 sky(vec2 uv) {
   vec2 farField = uv*56.0 + turn*4.0 + 17.0;
   vec2 farPoint = fract(farField)-.5;
   float distant = step(.96,hash(floor(farField))) * exp(-dot(farPoint,farPoint)*45.0);
-  return vec3(.018,.024,.046) + nebula*vec3(.071,.054,.108)
-       + star*vec3(.9,.85,.72) + distant*vec3(.33,.42,.63);
+  float band = exp(-abs(uv.y*.85+uv.x*.42-.04)*4.8);
+  float dust = noise(uv*vec2(10.0,21.0))+ .42*noise(uv*44.0);
+  vec3 clouds = mix(vec3(.085,.105,.26),vec3(.34,.105,.31),noise(uv*3.5));
+  return vec3(.012,.013,.032) + clouds*band*dust*.57 + nebula*vec3(.045,.04,.09)
+       + star*vec3(.89,.79,.67) + distant*vec3(.35,.43,.78);
 }
 void body(vec3 center,float radius,float kind,vec3 ray,inout float depth,inout vec3 color) {
   vec3 origin = eye-center;
@@ -45,12 +48,14 @@ void body(vec3 center,float radius,float kind,vec3 ray,inout float depth,inout v
       vec2 p = vec2(atan(normal.z,normal.x),asin(clamp(normal.y,-1.0,1.0)));
       float relief = noise(p*5.0)+.42*noise(p*21.0)+.17*noise(p*62.0);
       float diffuse = max(0.0,dot(normal,normalize(vec3(-.65,.50,.52))));
-      vec3 base = vec3(.72,.73,.77)*(.42+relief*.48)*(1.0-.30*smoothstep(.58,.82,noise(p*13.0)));
+      vec3 base = mix(vec3(.28,.27,.39),vec3(.89,.82,.70),clamp(relief*.74,.0,1.0))
+                *(1.0-.35*smoothstep(.57,.84,noise(p*13.0)));
       if (kind==1.0) {
         float bands = sin(p.y*31.0+noise(p*4.0)*2.0);
         base = mix(vec3(.43,.31,.21),vec3(.86,.73,.53),.59+.24*bands);
       }
-      color = base*(.07+pow(diffuse,.78)*1.21);
+      float rim = pow(1.0-max(0.0,dot(normal,-ray)),3.3);
+      color = base*(.065+pow(diffuse,.71)*1.39)+rim*vec3(.14,.17,.34)*(.36+diffuse*.55);
       if (kind==2.0) color = mix(vec3(.82,.24,.04),vec3(1.0,.90,.58),.12+.55*noise(p*28.0)+.22*noise(p*65.0));
     }
   }
@@ -74,12 +79,12 @@ void body(vec3 center,float radius,float kind,vec3 ray,inout float depth,inout v
 void main() {
   vec2 uv = (gl_FragCoord.xy-resolution*.5)/resolution.y;
   float width = resolution.x/resolution.y;
-  vec2 center = vec2(width>.92 ? width*.13 : 0.0,width>.92 ? .07 : .15);
+  vec2 center = vec2(width>.92 ? width*.185 : width*.12,width>.92 ? .06 : .22);
   vec3 forward = vec3(sin(turn.x)*cos(turn.y),sin(turn.y),-cos(turn.x)*cos(turn.y));
   vec3 right = vec3(cos(turn.x),0.0,sin(turn.x));
   vec3 up = cross(right,forward);
   vec2 p = (uv-center)*zoom;
-  vec3 ray = normalize(forward*1.36 + right*p.x + up*p.y);
+  vec3 ray = normalize(forward*1.67 + right*p.x + up*p.y);
   vec2 panorama = vec2(atan(ray.x,-ray.z),asin(clamp(ray.y,-1.0,1.0)));
   vec3 color = sky(panorama);
   vec3 sun = vec3(7.0,3.0,-23.0);
@@ -88,7 +93,7 @@ void main() {
   float depth = 95.0;
   body(sun,1.65,2.0,ray,depth,color);
   body(vec3(-4.3,1.0,-12.0),1.24,1.0,ray,depth,color);
-  body(vec3(0.0,0.0,-4.0),.92,0.0,ray,depth,color);
+  body(vec3(0.0,0.0,-4.0),1.28,0.0,ray,depth,color);
   gl_FragColor = vec4(color,1.0);
 }
 `;
@@ -124,7 +129,7 @@ export function startUniverse(canvas, { stops, movement, zoomIn, zoomOut, reset,
       { ...startView, x:-3.1, y:.55, z:-8.2, azimuth:-.22, elevation:.08 },
       { ...startView, x:5.8, y:2.15, z:-19.2, azimuth:.20, elevation:.14 },
     ];
-    const bodies = [[0,0,-4,1.23],[-4.3,1,-12,1.75],[7,3,-23,2.0]];
+    const bodies = [[0,0,-4,1.57],[-4.3,1,-12,1.75],[7,3,-23,2.0]];
     const pressed = new Map();
     const target = { ...startView };
     const view = { ...startView };
