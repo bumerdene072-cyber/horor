@@ -226,3 +226,24 @@ def compatibility(data):
         raise ValueError("invalid-chart")
     a, b = chart(data.get("a")), chart(data.get("b"))
     return {"a": a, "b": b, "aspects": aspects(a["planets"], b["planets"])}
+
+
+@lru_cache(maxsize=16)
+def moon_at(utc_minute):
+    """Lunar summary using a UTC minute to make caching deterministic."""
+    now = astro.Time.Parse(utc_minute)
+    light = astro.Illumination(astro.Body.Moon, now)
+    previous = astro.SearchMoonPhase(0, now, -33)
+    next_new = astro.SearchMoonPhase(0, now, 33)
+    next_full = astro.SearchMoonPhase(180, now, 33)
+    if previous is None or next_new is None or next_full is None:
+        raise ValueError("moon-phase-outside-range")
+    return {
+        "engine": ENGINE,
+        "utc": str(now),
+        "phase_longitude": astro.MoonPhase(now),
+        "illumination_percent": 100 * light.phase_fraction,
+        "age_days": now.ut - previous.ut,
+        "next_new_utc": str(next_new),
+        "next_full_utc": str(next_full),
+    }
