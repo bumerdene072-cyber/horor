@@ -390,7 +390,7 @@ function destinationConsole() {
     const open=node("button",null,{type:"button",class:"temple-select"});
     const labels=node("span");
     labels.append(node("strong",name),node("small",summary));
-    open.append(node("span",symbol,{"aria-hidden":"true"}),labels,node("span","↗",{"aria-hidden":"true"}));
+    open.append(node("span",symbol+"\uFE0E",{"aria-hidden":"true"}),labels,node("span","↗",{"aria-hidden":"true"}));
     station.append(preview,open);
     worlds.append(station);
     const options={...sceneOptions(kind,word(kind)),signs:kind==="zodiac" ? signs : []};
