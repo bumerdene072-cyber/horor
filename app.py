@@ -1,5 +1,6 @@
 """Run the HORARY catalogue and draw API with Python 3.12."""
 import json
+from base64 import b64decode
 import os
 import secrets
 import sqlite3
@@ -123,11 +124,11 @@ class Handler(BaseHTTPRequestHandler):
     server_version = "HORARY"
     sys_version = ""
 
-    def reply(self, status, body, content_type, extra_headers=()):
+    def reply(self, status, body, content_type, extra_headers=(), *, cache="no-store"):
         self.send_response(status)
-        self.send_header("Content-Type", content_type + "; charset=utf-8")
+        self.send_header("Content-Type", content_type if content_type.startswith("image/") else content_type + "; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", cache)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Security-Policy",
@@ -142,6 +143,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         url = urlsplit(self.path)
+        if url.path == "/observatory-stage.webp":
+            data = b64decode((ROOT / "observatory-stage.webp.b64").read_bytes())
+            self.reply(200, data, "image/webp", cache="public, max-age=86400")
+            return
         path = url.path
         if path.startswith("/zodiac/") and path.split("/")[-1] in {row["id"] for row in zodiac()}:
             path = "/zodiac"
