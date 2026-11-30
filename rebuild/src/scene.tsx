@@ -1,6 +1,8 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
-import { CanvasTexture, Color, Group, Mesh, SRGBColorSpace, SphereGeometry, Vector3 } from "three";
+import { Suspense, use, useEffect, useMemo, useRef } from "react";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { architecture, lunarAssets, tarotAtlas } from "./assets";
+import { CanvasTexture, Group, Mesh, PMREMGenerator, SRGBColorSpace, SphereGeometry, Vector3 } from "three";
 import { destinations, worlds, type Quality, type World } from "./worlds";
 
 const locations = {hall:[0,2.3,0],moon:[-7.5,1.8,4],zodiac:[-4.4,1.8,-4.6],tarot:[4.4,1.8,-4.6],horary:[7.5,1.8,4]} as const;
@@ -114,42 +116,54 @@ function Armillary({size,mode,animated}:{size:number,mode:"hall"|"zodiac"|"horar
 
 function LunarBody({animated, quality, phase}:{animated:boolean,quality:Quality,phase?:number}) {
   const ref=useRef<Mesh>(null);
+  const [elevation,texture]=use(lunarAssets);
   const geometry=useMemo(()=>{
-    const g=new SphereGeometry(1.17,quality==="performance"?36:68,quality==="performance"?22:44);
-    const position=g.getAttribute("position"), colors=[];
-    const point=new Vector3(),stone=new Color("#9eacc5"),dark=new Color("#373f54");
-    const craterVectors=Array.from({length:18},(_,i)=>new Vector3(Math.sin(i*3.4),Math.cos(i*7.3),Math.sin(i*2.77)).normalize());
-    for(let i=0;i<position.count;i++){
-      point.fromBufferAttribute(position,i).normalize();
-      let depression=0;
-      for(const crater of craterVectors){
-        const d=point.distanceTo(crater);
-        if(d<.25)depression+=.043*Math.exp(-d*d/.014)-.013*Math.exp(-((d-.15)**2)/.0025);
-      }
-      const variation=Math.sin(point.x*29+point.z*17)*Math.cos(point.y*28+point.z*32)*.025;
-      const c=stone.clone().lerp(dark,clamp(.31+depression*12+variation*7,0,.82));
-      colors.push(c.r,c.g,c.b);
-      point.multiplyScalar(1.17-depression+variation*.32);
+    const g=new SphereGeometry(1.17,quality==="performance"?64:144,quality==="performance"?32:72);
+    const position=g.getAttribute("position"), uv=g.getAttribute("uv");
+    const point=new Vector3();
+    const grid=(x:number,y:number)=>elevation.getUint16((y*360+(x+360)%360)*2,true);
+    for(let i=0;i<position.count;i++) {
+      const x=(uv.getX(i)%1)*360-.5;
+      const y=clamp((1-uv.getY(i))*180-.5,0,179);
+      const x0=Math.floor(x),y0=Math.floor(y),dx=x-x0,dy=y-y0;
+      const y1=Math.min(y0+1,179);
+      const upper=grid(x0,y0)*(1-dx)+grid(x0+1,y0)*dx;
+      const lower=grid(x0,y1)*(1-dx)+grid(x0+1,y1)*dx;
+      const radiusKm=1727.4+(upper*(1-dy)+lower*dy)*.0005;
+      point.fromBufferAttribute(position,i).normalize().multiplyScalar(1.17*radiusKm/1737.4);
       position.setXYZ(i,point.x,point.y,point.z);
     }
     g.computeVertexNormals();
-    return {geometry:g,colors:new Float32Array(colors)};
-  },[quality]);
-  useEffect(()=>()=>geometry.geometry.dispose(),[geometry]);
+    return g;
+  },[quality,elevation]);
+  useEffect(()=>()=>geometry.dispose(),[geometry]);
   useFrame((_,dt)=>{if(ref.current&&animated)ref.current.rotation.y+=dt*.13;});
   const angle=(phase??26)*Math.PI/180;
   return <group>
     <pointLight position={[Math.sin(angle)*3.7,.45,-Math.cos(angle)*3.7]} color="#f3e9d5" intensity={32} distance={6.6}/>
-    <mesh ref={ref} geometry={geometry.geometry} castShadow>
-      <bufferAttribute attach="geometry-attributes-color" args={[geometry.colors,3]}/>
-      <meshStandardMaterial vertexColors roughness={.93}/>
+    <mesh ref={ref} geometry={geometry} castShadow>
+      <meshStandardMaterial map={texture} roughness={.93}/>
     </mesh>
     <mesh rotation={[1.11,0,.35]}><torusGeometry args={[1.61,.012,8,84]}/><meshStandardMaterial color="#9497b6" metalness={.54} roughness={.35}/></mesh>
   </group>;
 }
 
-function TarotDeck({animated}:{animated:boolean}) {
+function TarotFront({index}:{index:number}){
+  const atlas=use(tarotAtlas());
+  const face=useMemo(()=>{
+    const t=atlas.clone();
+    t.offset.set((index%10+.028)/10,1-(Math.floor(index/10)+.972)/8);
+    t.repeat.set(.944/10,.944/8);
+    t.needsUpdate=true;
+    return t;
+  },[atlas,index]);
+  useEffect(()=>()=>face.dispose(),[face]);
+  return <meshStandardMaterial attach="material-5" map={face} roughness={.72} color="#ffffff"/>;
+}
+
+function TarotDeck({animated,ready,revealed,onPick,faces}:{animated:boolean,ready:boolean,revealed:number[],faces:number[],onPick:(index:number)=>void}) {
   const group=useRef<Group>(null);
+  const cardMeshes=useRef<(Mesh|null)[]>([]);
   const [face] = useMemo(()=>{
     const canvas=document.createElement("canvas");canvas.width=256;canvas.height=448;
     const ctx=canvas.getContext("2d")!;
@@ -162,11 +176,22 @@ function TarotDeck({animated}:{animated:boolean}) {
     const t=new CanvasTexture(canvas);t.colorSpace=SRGBColorSpace;return [t];
   },[]);
   useEffect(()=>()=>face.dispose(),[face]);
-  useFrame(({clock})=>{if(group.current&&animated)group.current.position.y=Math.sin(clock.elapsedTime*1.05)*.11;});
+  useFrame(({clock},dt)=>{
+    if(group.current&&animated)group.current.position.y=Math.sin(clock.elapsedTime*1.05)*.11;
+    for(const [index,mesh] of cardMeshes.current.entries()){
+      if(!mesh)continue;
+      const target=revealed.includes(index) ? Math.PI : 0;
+      mesh.rotation.y+=(target-mesh.rotation.y)*(animated ? 1-Math.exp(-dt*6) : 1);
+    }
+  });
   return <group ref={group}>
-    {[-2,-1,0,1,2].map(i=><mesh key={i} position={[i*.45,-Math.abs(i)*.09,-Math.abs(i)*.18]} rotation={[.02, i*.1,-i*.22]} castShadow>
+    {(ready?[-1,0,1]:[-2,-1,0,1,2]).map((i,index)=><mesh key={i} position={[i*.62,-Math.abs(i)*.09,-Math.abs(i)*.18]}
+      ref={mesh=>{cardMeshes.current[index]=mesh;}} rotation={[.02,0,-i*.22]} castShadow
+      onClick={event=>{if(ready){event.stopPropagation();onPick(index);}}}>
       <boxGeometry args={[.82,1.45,.035]}/>
-      {[0,1,2,3,4,5].map(side=><meshStandardMaterial key={side} attach={"material-"+side} map={side>=4?face:null} color={side>=4?"#ffffff":"#d2ab69"} roughness={.62}/>)}
+      {[0,1,2,3,4,5].filter(side=>side!==5||!ready||!revealed.includes(index)||!(faces[index]>=0)).map(side=><meshStandardMaterial key={side} attach={"material-"+side} map={side>=4?face:null} color={side>=4?"#ffffff":"#d2ab69"} roughness={.62}/>)}
+      {ready&&revealed.includes(index)&&faces[index]>=0&&
+        <Suspense fallback={<meshStandardMaterial attach="material-5" map={face} roughness={.62}/>}><TarotFront index={faces[index]}/></Suspense>}
     </mesh>)}
   </group>;
 }
@@ -179,25 +204,47 @@ function Plinth({x,z,color}:{x:number,z:number,color:string}) {
   </group>;
 }
 
-function Architecture({quality}:{quality:Quality}) {
-  return <group>
-    <mesh rotation={[-Math.PI/2,0,0]} receiveShadow><circleGeometry args={[17,72]}/><meshStandardMaterial color="#121018" metalness={.54} roughness={.34}/></mesh>
-    {[2,3.8,9.2,11.7,14.5].map(r=><mesh key={r} position={[0,.008,0]} rotation={[Math.PI/2,0,0]}>
-      <torusGeometry args={[r,.019,6,96]}/><meshStandardMaterial color="#a27442" metalness={.58} roughness={.35}/>
-    </mesh>)}
-    {anchors.map((a,i)=>{
-      const x=Math.sin(a)*13.8,z=Math.cos(a)*13.8;
-      return <group key={i} position={[x,0,z]}>
-        <mesh position={[0,.25,0]}><boxGeometry args={[1.15,.5,1.15]}/><meshStandardMaterial color="#31242b" roughness={.78}/></mesh>
-        <mesh position={[0,2.8,0]}><cylinderGeometry args={[.30,.48,5.3,8]}/><meshStandardMaterial color="#221b28" roughness={.51} metalness={.41}/></mesh>
-        <mesh position={[0,5.65,0]}><coneGeometry args={[.53,1.55,8]}/><meshStandardMaterial color="#685041" metalness={.66} roughness={.28}/></mesh>
-        {i%3===0 && quality!=="performance"&&<pointLight position={[0,3.5,0]} color="#bc98ff" intensity={10} distance={7}/>}
-      </group>;
-    })}
-  </group>;
+function Architecture() {
+  const {scene}=use(architecture);
+  useEffect(()=>{
+    scene.traverse(object=>{
+      if(object instanceof Mesh){object.receiveShadow=true;object.castShadow=true;}
+    });
+  },[scene]);
+  return <primitive object={scene}/>;
 }
 
-export default function Scene({world,quality,reduced,phase,planets,onSelect}:{world:World,quality:Quality,reduced:boolean,phase?:number,planets?:{body:string;longitude:number}[],onSelect:(world:World)=>void}) {
+function Reflections({quality}:{quality:Quality}) {
+  const {gl,scene}=useThree();
+  useEffect(()=>{
+    if(quality==="performance")return;
+    const room=new RoomEnvironment();
+    const pmrem=new PMREMGenerator(gl);
+    const environment=pmrem.fromScene(room,.07);
+    scene.environment=environment.texture;
+    scene.environmentIntensity=.58;
+    return ()=>{scene.environment=null;environment.dispose();room.dispose();pmrem.dispose();};
+  },[gl,scene,quality]);
+  return null;
+}
+
+export type FrameReport={frames:number;fps:number;p95:number};
+function FrameSample({onSample}:{onSample?: (value:FrameReport)=>void}) {
+  const samples=useRef<number[]>([]);
+  useEffect(()=>{samples.current=[];},[onSample]);
+  useFrame((_,delta)=>{
+    if(!onSample || document.hidden || samples.current.length>=180)return;
+    samples.current.push(delta*1000);
+    if(samples.current.length===180){
+      const frames=samples.current.length,times=[...samples.current].sort((a,b)=>a-b);
+      const total=times.reduce((sum,t)=>sum+t,0);
+      onSample({frames,fps:frames*1000/total,p95:times[Math.ceil(.95*frames)-1]});
+    }
+  });
+  return null;
+}
+
+export default function Scene({world,quality,reduced,phase,planets,onSelect,onSample,onPick,selectionReady,revealed,faces}:{world:World,quality:Quality,reduced:boolean,phase?:number,planets?:{body:string;longitude:number}[],onSelect:(world:World)=>void,onSample?:(value:FrameReport)=>void,onPick:(index:number)=>void,selectionReady:boolean,revealed:number[],faces:number[]}) {
   const dpr: [number,number]=quality==="performance"?[.75,1]:quality==="balanced"?[1,1.25]:[1,1.6];
   return <Canvas dpr={dpr} shadows={quality!=="performance"} camera={{position:[4,8,22],fov:48,near:.1,far:105}}
     gl={{antialias:quality!=="performance",powerPreference:quality==="cinematic"?"high-performance":"default"}}
@@ -206,13 +253,13 @@ export default function Scene({world,quality,reduced,phase,planets,onSelect}:{wo
     <ambientLight intensity={world==="moon" && phase!==undefined ? .035 : .52} color="#c6bcff"/>
     <directionalLight position={[-6,9,5]} intensity={world==="moon" && phase!==undefined ? .075 : 2.5} color="#f8dfbd" castShadow={quality!=="performance"} shadow-mapSize={[1024,1024]}/>
     <pointLight position={[0,3.1,0]} color={worlds[world].accent} intensity={world==="moon" && phase!==undefined ? .3 : 54} distance={19}/>
-    <Stars quality={quality}/><Architecture quality={quality}/>
+    <Stars quality={quality}/><Architecture/><Reflections quality={quality}/><FrameSample onSample={onSample}/>
     <Plinth x={0} z={0} color={worlds.hall.accent}/>
     <group position={locations.hall}><Armillary size={1.43} mode="hall" animated={!reduced}/></group>
     {destinations.map(key=><group key={key} onClick={event=>{event.stopPropagation();onSelect(key);}}>
       <Plinth x={locations[key][0]} z={locations[key][2]} color={worlds[key].accent}/>
       <group position={locations[key]}>
-      {key==="moon"?<LunarBody animated={!reduced} quality={quality} phase={phase}/>:key==="tarot"?<TarotDeck animated={!reduced}/>:
+      {key==="moon"?<LunarBody animated={!reduced} quality={quality} phase={phase}/>:key==="tarot"?<TarotDeck animated={!reduced} ready={world==="tarot"&&selectionReady} revealed={revealed} onPick={onPick} faces={faces}/>:
        <Armillary size={.77} mode={key} animated={!reduced}/>}
        {key==="horary"&&planets?.map(({body,longitude})=>{
         const angle=longitude*Math.PI/180;
