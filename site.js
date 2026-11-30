@@ -1,3 +1,4 @@
+import {chamber} from "/chamber.js";
 const el = (id) => document.getElementById(id);
 const localized = [...document.querySelectorAll("[data-mn]")];
 localized.forEach((node) => { node.dataset.en = node.textContent; });
@@ -73,7 +74,12 @@ function render() {
   }));
   if (previous) select.value = previous;
   el("submit").disabled = busy || !catalog;
-  el("reading").replaceChildren(...(reading?.cards ?? []).map((card) => cardElement(card, true)));
+  el("reading").replaceChildren(...(reading?.cards ?? []).map((card,index) => {
+    const panel=cardElement(card,true);
+    panel.classList.add("revealed-card");
+    panel.dataset.delay=String(Math.min(index,4));
+    return panel;
+  }));
   renderStatus();
   renderCards();
 }
@@ -103,6 +109,9 @@ el("draw").addEventListener("submit", async (event) => {
     render();
   }
 });
+chamber(el("tarot-visual"),{kind:"tarot",label:translate("3D Tarot deck","3D Тароны хөзөр"),
+  drag:translate("Drag or use arrow keys to rotate","Чирж эсвэл суман товчоор эргүүлнэ"),
+  resetLabel:translate("Reset view","Анхны харагдац")});
 render();
 Promise.all([request("/api/catalog"), request("/api/sources")]).then(([data, bibliography]) => {
   catalog = data;
