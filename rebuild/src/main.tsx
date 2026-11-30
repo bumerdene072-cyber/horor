@@ -1,7 +1,17 @@
+/// <reference types="vite/client" />
 import { Component, lazy, Suspense, useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { destinations, worlds, type Quality, type World } from "./worlds";
 import "./style.css";
+import observatory from "./observatory.webp";
+import observatoryMobile from "./observatory-mobile.webp";
+
+const portals = {
+  moon: { glyph: "☽", title: "Moon", description: "Сарны фаз" },
+  zodiac: { glyph: "♈", title: "Zodiac", description: "12 ордын судалгаа" },
+  tarot: { glyph: "♢", title: "Tarot", description: "78 картын сан" },
+  horary: { glyph: "✧", title: "Horary", description: "Асуултын зураглал" },
+};
 
 const Scene=lazy(()=>import("./scene"));
 const Admin=lazy(()=>import("./admin"));
@@ -176,6 +186,7 @@ function App(){
   const initial=new URLSearchParams(location.search).get("world")||"hall";
   const [world,setWorld]=useState<World>(Object.hasOwn(worlds,initial)?initial as World:"hall");
   const [quality,setQuality]=useState<Quality>(matchMedia("(pointer: coarse)").matches?"performance":"balanced");
+  const [entered,setEntered]=useState(new URLSearchParams(location.search).has("world"));
   const [reduced,setReduced]=useState(match.matches);
   const [moonPhase,setMoonPhase]=useState<number>();
   const [computed,setComputed]=useState<Chart>();
@@ -205,30 +216,55 @@ function App(){
     motion.addEventListener("change",change);window.addEventListener("popstate",changeWorld);
     return ()=>{motion.removeEventListener("change",change);window.removeEventListener("popstate",changeWorld);};
   },[]);
-  function select(next:World){if(next===world)return;setWorld(next);history.pushState(null,"","?world="+next);}
+  function select(next:World) {
+    setEntered(true);
+    if(next===world)return;
+    setWorld(next);
+    history.pushState(null,"","?world="+next);
+  }
+  const entrance = !entered && world==="hall";
   return <>
-   <div className="viewport">
-    <div className="world-scene"><SceneBoundary><Suspense fallback={<p className="fallback">3D орчин ачаалж байна…</p>}>
+   <div className={entrance?"viewport entrance":"viewport"}>
+    {entrance ? <picture className="entrance-image">
+      <source media="(max-width: 680px)" srcSet={observatoryMobile}/>
+      <img src={observatory} alt="" fetchPriority="high"/>
+    </picture> : <div className="world-scene"><SceneBoundary><Suspense fallback={<p className="fallback">3D орчин ачаалж байна…</p>}>
       <Scene world={world} quality={quality} reduced={reduced} phase={moonPhase} planets={computed?.planets} onSelect={select} onSample={sampling?collect:undefined} selectionReady={choices.length===3} revealed={revealed} onPick={pick} faces={faces}/>
-    </Suspense></SceneBoundary></div>
-    <header><button className="brand" onClick={()=>select("hall")}>◈ HORARY</button>
-      <label className="quality">Дүрслэл <select value={quality} onChange={e=>setQuality(e.target.value as Quality)}>
-      <option value="performance">Performance</option><option value="balanced">Balanced</option><option value="cinematic">Cinematic</option></select></label>
+    </Suspense></SceneBoundary></div>}
+    <header className="observatory-header">
+      <button className="brand" onClick={()=>select("hall")}><span aria-hidden="true">✧</span> HORARY</button>
+      <div className="top-links">
+        <a href="#research">Судалгааны сан</a>
+        <a href="/horary">Хорар тайлан</a>
+      </div>
+      {!entrance && <label className="quality">Дүрслэл <select value={quality} onChange={e=>setQuality(e.target.value as Quality)}>
+        <option value="performance">Performance</option><option value="balanced">Balanced</option><option value="cinematic">Cinematic</option></select></label>}
     </header>
     <main className="overlay">
-      <h1>{world==="hall"?"DISCOVER YOUR DESTINY.":worlds[world].label}</h1>
-      <p>{worlds[world].detail}</p>
-      <a className="primary" href={world==="hall"?"#worlds":"#research"}>{world==="hall"?"Ертөнц сонгох ↓":"Судлах ↓"}</a>
+      {entrance ? <>
+        <h1>Horary</h1>
+        <p className="hero-tagline">Discover your destiny</p>
+        <p>Сарны мөчлөг, 12 орд, түүхэн Таро болон Хорарын тэнгэрийн зураглалыг нэг орчноос судлаарай.</p>
+        <button className="primary" onClick={()=>select("hall")}><span aria-hidden="true">✧</span> Ажиглалтын ордонд орох <span aria-hidden="true">→</span></button>
+      </> : <>
+        <h1>{worlds[world].label}</h1>
+        <p>{worlds[world].detail}</p>
+        <a className="primary" href={world==="hall"?"#worlds":"#research"}>{world==="hall"?"Ертөнц сонгох":"Судлах"} <span aria-hidden="true">↓</span></a>
+      </>}
     </main>
-    <nav id="worlds" aria-label="Ертөнц сонгох">
-      {destinations.map(id=><button key={id} aria-pressed={id===world} onClick={()=>select(id)}>{worlds[id].label}</button>)}
+    <nav id="worlds" className="world-nav" aria-label="Ертөнц сонгох">
+      {destinations.map(id=><button key={id} aria-pressed={id===world} onClick={()=>select(id)}>
+        <span className="portal-glyph" aria-hidden="true">{portals[id].glyph}</span>
+        <span><strong>{portals[id].title}</strong><small>{portals[id].description}</small></span>
+        <span className="portal-arrow" aria-hidden="true">↗</span>
+      </button>)}
     </nav>
    </div>
    <section id="research" className="research">
     <h2>{world==="hall"?"Судалгааны сан":worlds[world].label}</h2>
     <details className="record">
       <summary>Дүрслэлийн гүйцэтгэл хэмжих</summary>
-      <button disabled={sampling} onClick={()=>{setReport(undefined);setSampling(true);document.querySelector(".viewport")?.scrollIntoView();}}>
+      <button disabled={sampling} onClick={()=>{setEntered(true);setReport(undefined);setSampling(true);document.querySelector(".viewport")?.scrollIntoView();}}>
         {sampling?"180 кадр хэмжиж байна…":"Хэмжилт эхлүүлэх"}
       </button>
       {report&&<p role="status">{report.frames} кадр · {report.fps.toFixed(1)} FPS · p95 {report.p95.toFixed(1)} ms</p>}

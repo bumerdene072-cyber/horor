@@ -43,3 +43,90 @@ button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:
 @media(prefers-reduced-motion:reduce){.tarot-fan figure{animation:none}}
 textarea {font:inherit;color:inherit;background:#1a1421;border:1px solid var(--line);padding:.6rem;min-width:min(24rem,90vw);}
 .record details {font-size:.86rem;overflow-wrap:anywhere;}
+
+/* Observatory entrance and navigation */
+.observatory-header {
+  position: relative;
+  z-index: 2;
+  padding: .65rem clamp(1rem, 4vw, 4rem);
+  background: linear-gradient(#07060ee8, #07060e20);
+}
+.brand {
+  padding-inline: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+}
+.brand span { font-size: 2rem; line-height: 1; }
+.top-links { display: flex; flex-wrap: wrap; gap: .6rem clamp(.75rem, 2.6vw, 2.5rem); }
+.top-links a { color: #f4edf8; text-decoration: none; font-size: .84rem; }
+.top-links a:hover { color: var(--gold); }
+.entrance-image { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
+.entrance-image img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+.entrance::after {
+  background: linear-gradient(90deg, #050509e8 0%, #050509a8 21%, transparent 55%),
+              linear-gradient(0deg, #050509 0%, transparent 26%);
+}
+.entrance .overlay { margin: clamp(2rem, 7vh, 7rem) clamp(1rem, 5.7vw, 7rem) auto; }
+.entrance .overlay h1 {
+  font-size: clamp(4rem, 8vw, 9rem);
+  line-height: .92;
+  text-transform: uppercase;
+  text-shadow: 0 .1em .4em #040206;
+}
+.overlay .hero-tagline {
+  max-width: none;
+  margin: 1rem 0;
+  color: #f0d7ae;
+  font: clamp(.78rem, 1.2vw, 1.1rem)/1.3 Georgia, serif;
+  letter-spacing: .23em;
+  text-transform: uppercase;
+}
+.overlay p { max-width: 33ch; line-height: 1.65; }
+.primary {
+  align-items: center;
+  gap: .7rem;
+  border-radius: 3rem;
+  background: #0b080dd9;
+  border-color: #ccb080a8;
+  box-shadow: inset 0 0 1rem #d1a3601c, 0 0 1.7rem #ffd26725;
+  padding: .7rem 1.1rem;
+}
+.primary:hover { background: #312137; }
+.world-nav {
+  width: min(86rem, 94%);
+  margin: 1.4rem auto clamp(1rem, 4.2vh, 3.5rem);
+  gap: clamp(.4rem, 1.5vw, 1.4rem);
+}
+.world-nav button {
+  display: flex;
+  align-items: center;
+  gap: clamp(.35rem, 1vw, 1rem);
+  text-align: start;
+  border-radius: 3rem;
+  background: linear-gradient(120deg, #160f1af2, #09080feb);
+  box-shadow: inset 0 0 1.5rem #c896561b, 0 .45rem 1rem #0009;
+  padding: .55rem clamp(.6rem, 1.1vw, 1.25rem);
+  transition: background .2s, border-color .2s;
+}
+.world-nav button:hover,.world-nav button[aria-pressed=true] { border-color: #edcfa0; background: #291c32; }
+.world-nav strong,.world-nav small { display: block; }
+.world-nav strong { font: 1.12rem Georgia, serif; text-transform: uppercase; color: #f3dab6; }
+.world-nav small { margin-top: .15rem; color: #ded1df; font-size: .73rem; }
+.portal-glyph { font: 1.8rem/1 Georgia, serif; color: var(--gold); }
+.portal-arrow { margin-inline-start: auto; color: #edcfa0; }
+@media (max-width:680px) {
+  .observatory-header { flex-wrap: wrap; }
+  .top-links { margin-inline-start: auto; }
+  .top-links a { font-size: .72rem; }
+  .entrance-image img { object-position: center 40%; }
+  .entrance::after { background: linear-gradient(0deg,#050509 0%, #050509ef 20%, #05050960 60%, transparent 80%); }
+  .entrance .overlay { margin: auto 1rem 0; padding-top: min(32vh, 14rem); }
+  .entrance .overlay h1 { font-size: clamp(3.4rem, 13vw, 5rem); }
+  .entrance .overlay p { margin-block: .6rem; font-size: .85rem; }
+  .entrance .overlay .hero-tagline { font-size: .72rem; }
+  .world-nav { margin-top: .9rem; }
+  .world-nav strong { font-size: .92rem; }
+  .world-nav small { font-size: .68rem; }
+  .portal-arrow { display: none; }
+}
