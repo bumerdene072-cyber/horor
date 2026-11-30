@@ -5,3 +5,10 @@
 - Tarot attribution and terms: https://tarostarot.com/tarot-card-data
 - Historical interpretation: https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3
 - Astronomy Engine is MIT licensed. The current build does not bundle Swiss Ephemeris.
+
+## Staging asset update
+
+- The original observatory GLB was modeled in Blender. `tools/model_observatory.py` reproduces it. Its named metallic/roughness materials and five merged meshes use Three.js procedural environment reflections.
+- Lunar albedo is a 1536 × 768 derivative of NASA SVS CGI Moon Kit 2025 LROC color. Elevation is the LOLA 4-pixels-per-degree half-meter grid resampled to 360 × 180. Both maps are centered on 0°; the height conversion uses 1727.4 km plus the stored value multiplied by 0.0005 km. The broadly accurate global surface is intended for inspection at a distance and does not have landing-scale resolution. https://svs.gsfc.nasa.gov/4720/
+- A same-origin low-resolution atlas was prepared from Taro’s Tarot’s WebP redistribution of the 1909 public-domain deck. The atlas is a reduced-size rearrangement of 78 scans; catalogue credits identify Pamela Colman Smith and Holly Voley. https://tarostarot.com/tarot-card-data
+- Historical meanings are extracted from StarTarot, *StarTarot English RWS Historical Meanings and Golden Dawn Correspondences*, v1.1.0, DOI 10.5281/zenodo.22917681, CC BY 4.0. The site renders Waite's English wording, including additional meanings where available, and distinguishes Golden Dawn correspondences. Data was reshaped to catalogue IDs. https://doi.org/10.5281/zenodo.22917681 · https://creativecommons.org/licenses/by/4.0/
