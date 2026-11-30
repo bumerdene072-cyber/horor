@@ -23,7 +23,8 @@ STATIC = {"/": ("index.html", "text/html"), "/site.css": ("site.css", "text/css"
 TOOLS_PAGES = {"/universe", "/zodiac", "/birth-chart", "/compatibility", "/horary", "/moon"}
 STATIC.update({path: ("observatory.html", "text/html") for path in TOOLS_PAGES})
 STATIC.update({"/observatory.js": ("observatory.js", "text/javascript"),
-               "/universe.js": ("universe.js", "text/javascript")})
+               "/universe.js": ("universe.js", "text/javascript"),
+               "/chamber.js": ("chamber.js", "text/javascript")})
 STATIC["/tarot"] = STATIC["/"]
 STATIC["/"] = STATIC["/universe"]
 CALCULATIONS = {"/api/chart": chart, "/api/compatibility": compatibility}
