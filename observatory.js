@@ -297,7 +297,7 @@ function universePage() {
   const canvas = node("canvas",null,{tabindex:"0","aria-label":t(
     "3D universe. Drag or use arrow keys to look around, and WASD to fly.",
     "3D ертөнц. Чирэх эсвэл суман товчоор харж, WASD-аар ниснэ.")});
-  const stops = [t("Moon","Сар"),t("Saturn","Санчир"),t("Sun","Нар")].map((label) =>
+  const stops = [t("Moon","Сар"),t("Saturn","Санчир"),t("Sun","Нар"),t("Zodiac sphere","Зодиак хүрд"),word("tarot")].map((label) =>
     node("button",label,{type:"button","aria-pressed":"false"}));
   const zoomIn = node("button","+",{type:"button","aria-label":t("Zoom in","Ойртуулах")});
   const zoomOut = node("button","−",{type:"button","aria-label":t("Zoom out","Холдуулах")});
@@ -311,7 +311,7 @@ function universePage() {
   const destinations = node("div",null,{class:"cosmos-stops",role:"group",
     "aria-label":t("Destinations","Аяллын цэгүүд")});
   for (const [index,button] of stops.entries()) {
-    const symbol = node("span",["◐","♄","☉"][index],{"aria-hidden":"true"});
+    const symbol = node("span",["◐","♄","☉","✧","♢"][index],{"aria-hidden":"true"});
     button.prepend(symbol);
     destinations.append(button);
   }
@@ -322,9 +322,11 @@ function universePage() {
   const destination = node("a",null,{class:"cosmos-destination"});
   destination.hidden = true;
   const portals = [
-    ["/moon",t("Explore lunar phases","Сарны мөчлөг үзэх")],
-    ["/horary",t("Open Horary","Хорар нээх")],
-    ["/birth-chart",t("Open birth chart","Төрөхийн зураглал нээх")],
+    ["/moon",t("Explore lunar phases","Сарны мөчлөг үзэх"),t("Moon","Сар"),t("Follow the lunar cycle and its four quarters.","Сарны мөчлөг болон дөрвөн үндсэн фазыг судлаарай.")],
+    ["/horary",t("Open Horary","Хорар нээх"),t("Saturn","Санчир"),t("Cast a chart for the moment of your question.","Асуулт төрсөн цаг мөчөөр Хорарын зураглал гаргаарай.")],
+    ["/birth-chart",t("Open birth chart","Төрөхийн зураглал нээх"),t("Sun","Нар"),t("Explore the planetary positions at your birth.","Төрөх үеийн гарагуудын байрлалыг тооцоолоорой.")],
+    ["/zodiac",t("Explore the zodiac","Зодиак судлах"),t("The armillary sphere","Армилляр хүрд"),t("Interlocking rings represent the celestial sphere. Explore the twelve signs.","Огтлолцсон цагирагууд тэнгэрийн бөмбөрцгийг дүрсэлнэ. Зурхайн 12 ордыг судлаарай.")],
+    ["/tarot",t("Open Tarot","Таро нээх"),t("The Tarot crystal","Тароны талст"),t("Discover the 78-card Rider–Waite–Smith catalogue.","Райдер–Уэйт–Смитийн 78 картын бүртгэлийг үзээрэй.")],
   ];
   const title = node("h1",null,{"aria-label":"THE UNSEEN KNOWS."});
   title.append(node("span","THE UNSEEN"),node("em","KNOWS."));
@@ -340,7 +342,10 @@ function universePage() {
   const guide = node("p",t("Drag to look · WASD to fly","Чирж эргэн харна · WASD-аар ниснэ"),{class:"flight-guide"});
   guide.hidden = true;
   const arrival = node("div",null,{class:"cosmos-arrival","aria-live":"polite"});
-  arrival.append(destination);
+  arrival.hidden = true;
+  const objectTitle = node("h2","");
+  const objectDescription = node("p","");
+  arrival.append(objectTitle,objectDescription,destination);
   section.append(canvas,content,controls,arrival,guide);
   main.append(section);
   const directory = node("section",null,{class:"cosmos-directory"});
@@ -361,7 +366,7 @@ function universePage() {
   function fallback() {
     controls.hidden = true;
     guide.hidden = true;
-    destination.hidden = true;
+    arrival.hidden = true;
     canvas.removeAttribute("tabindex");
     canvas.setAttribute("aria-hidden","true");
   }
@@ -369,10 +374,14 @@ function universePage() {
     stops,movement,zoomIn,zoomOut,reset,
     onLocation: (index) => {
       stops.forEach((button,i)=>button.setAttribute("aria-pressed",String(i===index)));
+      arrival.hidden = index<0;
       destination.hidden = index<0;
       if (index>=0) {
-        destination.href=portals[index][0];
-        destination.textContent=portals[index][1]+" ↗";
+        const [path,action,heading,description] = portals[index];
+        objectTitle.textContent = heading;
+        objectDescription.textContent = description;
+        destination.href=path;
+        destination.textContent=action+" ↗";
       }
     },
     ready: () => { controls.hidden = false; guide.hidden = false; },fallback,
