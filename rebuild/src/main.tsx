@@ -1,9 +1,10 @@
-import { Component, lazy, Suspense, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { Component, lazy, Suspense, useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { destinations, worlds, type Quality, type World } from "./worlds";
 import "./style.css";
 
 const Scene=lazy(()=>import("./scene"));
+const Admin=lazy(()=>import("./admin"));
 const signs=[..."♈♉♊♋♌♍♎♏♐♑♒♓"];
 const phaseNames=["Шинэ сар","Эхний дөрөвний нэг","Тэргэл сар","Сүүлийн дөрөвний нэг"];
 type Sign={id:string;symbol:string;from:number;to:number;modality:string;element:string;ruler:string};
@@ -13,6 +14,19 @@ type Card={id:string;name:string;arcana:string;suit?:string;rank?:number;card_nu
 type Chart={utc:string;ascendant:number;midheaven:number;rules?:{house:number;significator:string}[];aspects?:{a:string;b:string;aspect:string;orb:number;state?:string}[];planets:{body:string;longitude:number;house:number;retrograde:boolean}[]};
 type Catalogue={cards:Card[];spreads:Record<string,[string,string][]>};
 type Artwork=Record<string,string>;
+type Meaning={upright:string;reversed:string;section:string;additionalUpright?:string;additionalReversed?:string;additionalSection?:string;correspondence?:string};
+type FrameReport={frames:number;fps:number;p95:number};
+const tarotKey=(card:Card)=>card.arcana==="major"?"major:"+card.card_number:card.suit?.toLowerCase()+":"+card.rank;
+function CardMeaning({value}:{value?:Meaning}) {
+  if(!value)return null;
+  return <details><summary>Уэйтийн тайлал (англи эх)</summary>
+    <p><strong>Босоо:</strong> {value.upright}</p><p><strong>Урвуу:</strong> {value.reversed}</p>
+    {value.additionalUpright && <p><strong>Нэмэлт босоо:</strong> {value.additionalUpright}</p>}
+    {value.additionalReversed && <p><strong>Нэмэлт урвуу:</strong> {value.additionalReversed}</p>}
+    {value.correspondence && <p>Golden Dawn · {value.correspondence}</p>}
+    <a href="https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3">{value.section}</a>
+  </details>;
+}
 
 class SceneBoundary extends Component<{children:ReactNode},{failed:boolean}> {
   state={failed:false};
@@ -71,14 +85,16 @@ function ZodiacResearch(){
     {sign&&<div className="record"><h3>{sign.symbol} {sign.id}</h3><p>{sign.from}°–{sign.to}° · {sign.element} · {sign.modality}</p><p>Уламжлалт захирагч: {sign.ruler}</p></div>}
     <a href="https://wellcomecollection.org/works/s7z7c46y">William Lilly · Christian Astrology</a></>;
 }
-function TarotResearch(){
+function TarotResearch({prepare,choices,revealed,pick,preparing,error3d}:{
+  prepare:()=>void;choices:Card[];revealed:number[];pick:(i:number)=>void;preparing:boolean;error3d:string;
+}){
   const {value,error,retry}=useLoad<Catalogue>("/api/catalog");
   const {value:art}=useLoad<Artwork>("/tarot-art.json");
+  const {value:meanings,error:meaningError,retry:retryMeaning}=useLoad<Record<string,Meaning>>("/tarot-waite.json");
   const [shown,setShown]=useState<Card[]>([]),[filter,setFilter]=useState(""),[status,setStatus]=useState(""),[busy,setBusy]=useState(false);
   const spreads=Object.entries(value?.spreads||{});
   function image(card:Card){
-    const key=card.arcana==="major"?"major:"+card.card_number:card.suit?.toLowerCase()+":"+card.rank;
-    return art?.[key];
+    return art?.[tarotKey(card)];
   }
   async function draw(event:FormEvent<HTMLFormElement>){
     event.preventDefault();if(busy)return;
@@ -90,6 +106,15 @@ function TarotResearch(){
     }catch(e){setStatus((e as Error).message);}finally{setBusy(false);}
   }
   return <><ReadState waiting={!value} error={error} retry={retry}/>
+    <ReadState waiting={!meanings} error={meaningError} retry={retryMeaning}/>
+    <section className="record" aria-label="3D карт сонгох">
+      <button disabled={preparing} onClick={prepare}>3D сонголт эхлүүлэх</button>
+      {error3d&&<p role="alert">{error3d}</p>}
+      {choices.length>0&&<p>3D орчин дахь гурван хөзрөөс сонгоно уу. Доорх товчоор мөн сонгож болно.</p>}
+      {choices.map((card,index)=>revealed.includes(index)
+        ? <div key={card.id}><strong>{card.name}</strong><CardMeaning value={meanings?.[tarotKey(card)]}/></div>
+        : <button key={card.id} onClick={()=>pick(index)}>Карт {index+1} нээх</button>)}
+    </section>
     <form onSubmit={draw}>
       <label>Дэлгэлт<select name="spread" disabled={!value}>{spreads.map(([key])=><option key={key} value={key}>{key}</option>)}</select></label>
       <button disabled={!value||busy}>Карт сугалах</button>
@@ -97,13 +122,13 @@ function TarotResearch(){
     {status&&<p role="alert">{status}</p>}
     <div className="tarot-fan">{shown.map(card=><figure key={card.id}>
       {image(card)&&<img src={image(card)} alt={card.name} className={card.orientation==="reversed"?"reversed":""} width="300" height="527"/>}
-      <figcaption>{card.name} · {card.orientation==="reversed"?"урвуу":"босоо"}</figcaption>
+      <figcaption>{card.name} · {card.orientation==="reversed"?"урвуу":"босоо"}</figcaption><CardMeaning value={meanings?.[tarotKey(card)]}/>
     </figure>)}</div>
     <label>78 картаас хайх<input type="search" value={filter} onChange={e=>setFilter(e.target.value)}/></label>
     <ul className="tarot-fan">{value?.cards.filter(card=>card.name.toLowerCase().includes(filter.toLowerCase())).map(card=><li key={card.id}>
-      {image(card)&&<img src={image(card)} alt={card.name} loading="lazy" width="300" height="527"/>}<span>{card.name}</span>
+      {image(card)&&<img src={image(card)} alt={card.name} loading="lazy" width="300" height="527"/>}<span>{card.name}</span><CardMeaning value={meanings?.[tarotKey(card)]}/>
     </li>)}</ul>
-    <p><a href="https://tarostarot.com/tarot-card-data">1909 RWS дүрслэл · Taro’s Tarot / Holly Voley</a> · <a href="https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3">Уэйтийн түүхэн тайлал</a></p>
+    <p><a href="https://doi.org/10.5281/zenodo.22917681">StarTarot v1.1.0 · CC BY 4.0 · түүхэн тайллын өгөгдөл</a><br/><a href="https://tarostarot.com/tarot-card-data">1909 RWS дүрслэл · Taro’s Tarot / Holly Voley</a> · <a href="https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3">Уэйтийн түүхэн тайлал</a></p>
     </>;
 }
 function HoraryResearch({onChart}:{onChart:(chart:Chart)=>void}){
@@ -137,6 +162,15 @@ function HoraryResearch({onChart}:{onChart:(chart:Chart)=>void}){
     <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine · аргачлал</a>
   </>;
 }
+function PublishedTopics({category}:{category:World}) {
+  const {value}=useLoad<{topics:{slug:string;category:string;title:string;body:string;source:string;published_at:string}[]}>("/api/research");
+  const list=value?.topics.filter(topic=>topic.category===category);
+  if(!list?.length)return null;
+  return <section><h2>Нийтэлсэн судалгаа</h2>{list.map(topic=><article className="record" key={topic.slug}>
+    <h3>{topic.title}</h3><p>{topic.body}</p><p><a href={topic.source}>Эх сурвалж</a> · <time>{topic.published_at}</time></p>
+  </article>)}</section>;
+}
+
 function App(){
   const match=matchMedia("(prefers-reduced-motion: reduce)");
   const initial=new URLSearchParams(location.search).get("world")||"hall";
@@ -145,6 +179,25 @@ function App(){
   const [reduced,setReduced]=useState(match.matches);
   const [moonPhase,setMoonPhase]=useState<number>();
   const [computed,setComputed]=useState<Chart>();
+  const [choices,setChoices]=useState<Card[]>([]);
+  const [revealed,setRevealed]=useState<number[]>([]);
+  const [preparing,setPreparing]=useState(false),[error3d,setError3d]=useState("");
+  const [sampling,setSampling]=useState(false),[report,setReport]=useState<FrameReport>();
+  const collect=useCallback((value:FrameReport)=>{setReport(value);setSampling(false);},[]);
+  const artwork=useLoad<Artwork>("/tarot-art.json");
+  const faces=choices.map(card=>Object.keys(artwork.value||{}).indexOf(tarotKey(card)));
+  function pick(index:number) {
+    if(choices[index])setRevealed(prior=>prior.includes(index)?prior:[...prior,index]);
+  }
+  async function prepare() {
+    if(preparing)return;
+    setPreparing(true);setError3d("");
+    try{
+      const {cards}=await post<{cards:Card[]}>("/api/readings",{spread:"three"});
+      setRevealed([]);setChoices(cards);
+      document.querySelector(".viewport")?.scrollIntoView();
+    }catch(error){setError3d((error as Error).message);}finally{setPreparing(false);}
+  }
   useEffect(()=>{
     const motion=matchMedia("(prefers-reduced-motion: reduce)");
     const change=()=>setReduced(motion.matches);
@@ -156,7 +209,7 @@ function App(){
   return <>
    <div className="viewport">
     <div className="world-scene"><SceneBoundary><Suspense fallback={<p className="fallback">3D орчин ачаалж байна…</p>}>
-      <Scene world={world} quality={quality} reduced={reduced} phase={moonPhase} planets={computed?.planets} onSelect={select}/>
+      <Scene world={world} quality={quality} reduced={reduced} phase={moonPhase} planets={computed?.planets} onSelect={select} onSample={sampling?collect:undefined} selectionReady={choices.length===3} revealed={revealed} onPick={pick} faces={faces}/>
     </Suspense></SceneBoundary></div>
     <header><button className="brand" onClick={()=>select("hall")}>◈ HORARY</button>
       <label className="quality">Дүрслэл <select value={quality} onChange={e=>setQuality(e.target.value as Quality)}>
@@ -173,9 +226,17 @@ function App(){
    </div>
    <section id="research" className="research">
     <h2>{world==="hall"?"Судалгааны сан":worlds[world].label}</h2>
-    {world==="moon"?<MoonResearch onPhase={phase=>{setMoonPhase(phase);document.querySelector(".viewport")?.scrollIntoView();}}/>:world==="zodiac"?<ZodiacResearch/>:world==="tarot"?<TarotResearch/>:world==="horary"?<HoraryResearch onChart={setComputed}/>:
+    <details className="record">
+      <summary>Дүрслэлийн гүйцэтгэл хэмжих</summary>
+      <button disabled={sampling} onClick={()=>{setReport(undefined);setSampling(true);document.querySelector(".viewport")?.scrollIntoView();}}>
+        {sampling?"180 кадр хэмжиж байна…":"Хэмжилт эхлүүлэх"}
+      </button>
+      {report&&<p role="status">{report.frames} кадр · {report.fps.toFixed(1)} FPS · p95 {report.p95.toFixed(1)} ms</p>}
+    </details>
+    {world==="moon"?<MoonResearch onPhase={phase=>{setMoonPhase(phase);document.querySelector(".viewport")?.scrollIntoView();}}/>:world==="zodiac"?<ZodiacResearch/>:world==="tarot"?<TarotResearch prepare={prepare} choices={choices} revealed={revealed} pick={pick} preparing={preparing} error3d={error3d}/>:world==="horary"?<HoraryResearch onChart={setComputed}/>:
       <div className="signs">{destinations.map(id=><button key={id} onClick={()=>select(id)}>{worlds[id].label} ↗</button>)}</div>}
+    <PublishedTopics category={world}/>
    </section>
   </>;
 }
-createRoot(document.getElementById("root")!).render(<App/>);
+createRoot(document.getElementById("root")!).render(location.pathname==="/admin"?<Suspense fallback={<p>Ачаалж байна…</p>}><Admin/></Suspense>:<App/>);
