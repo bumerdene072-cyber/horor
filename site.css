@@ -58,3 +58,19 @@ button:disabled { opacity: .65; cursor: wait; }
   .observatory header button { margin-left: auto; }
   .cosmos { padding: 1rem; }
 }
+
+
+.cosmos { min-height: min(86svh, 52rem); border: 1px solid #2b2b3e; border-radius: 1rem; }
+.cosmos-content { position: relative; width: fit-content; max-width: 100%; }
+.cosmos-content::before { content: ""; position: absolute; z-index: -1; inset: -3rem; pointer-events: none; background: radial-gradient(ellipse at left, #080b12d9, transparent 72%); }
+.cosmos .eyebrow { margin: 0 0 .65rem; }
+.cosmos h1 { line-height: .98; font-size: clamp(2.65rem, 8vw, 6.5rem); }
+.cosmos-links { display: flex; align-items: center; gap: .6rem 1rem; flex-wrap: wrap; }
+.cosmos-buttons { margin-top: .95rem; }
+.cosmos-buttons[hidden] { display: none; }
+.cosmos-buttons button { font-size: .83rem; background: #0c101be8; }
+.cosmos-buttons [aria-pressed="true"] { color: #111018; background: var(--gold); border-color: var(--gold); }
+@media (max-width: 640px) {
+  .cosmos { min-height: max(39rem, 81svh); }
+  .cosmos-content::before { background: linear-gradient(0deg,#080b12f2 22%,transparent); }
+}
