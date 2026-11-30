@@ -1,0 +1,704 @@
+{
+  "major:0": {
+    "upright": "Folly, mania, extravagance, intoxication, delirium, frenzy, bewrayment.",
+    "reversed": "Negligence, absence, distribution, carelessness, apathy, nullity, vanity.",
+    "section": "Part III §3",
+    "additionalUpright": null,
+    "additionalReversed": null,
+    "additionalSection": null,
+    "correspondence": "Air"
+  },
+  "major:1": {
+    "upright": "Skill, diplomacy, address, subtlety; sickness, pain, loss, disaster, snares of enemies; self-confidence, will; the Querent, if male.",
+    "reversed": "Physician, Magus, mental disease, disgrace, disquiet.",
+    "section": "Part III §3",
+    "additionalUpright": null,
+    "additionalReversed": null,
+    "additionalSection": null,
+    "correspondence": "Mercury"
+  },
+  "major:2": {
+    "upright": "Secrets, mystery, the future as yet unrevealed; the woman who interests the Querent, if male; the Querent herself, if female; silence, tenacity; mystery, wisdom, science.",
+    "reversed": "Passion, moral or physical ardour, conceit, surface knowledge.",
+    "section": "Part III §3",
+    "additionalUpright": null,
+    "additionalReversed": null,
+    "additionalSection": null,
+    "correspondence": "Moon"
+  },
+  "major:3": {
+    "upright": "Fruitfulness, action, initiative, length of days; the unknown, clandestine; also difficulty, doubt, ignorance.",
+    "reversed": "Light, truth, the unravelling of involved matters, public rejoicings; according to another reading, vacillation.",
+    "section": "Part III §3",
+    "additionalUpright": null,
+    "additionalReversed": null,
+    "additionalSection": null,
+    "correspondence": "Venus"
+  },
+  "major:4": {
+    "upright": "Stability, power, protection, realization; a great person; aid, reason, conviction; also authority and will.",
+    "reversed": "Benevolence, compassion, credit; also confusion to enemies, obstruction, immaturity.",
+    "section": "Part III §3",
+    "additionalUpright": null,
+    "additionalReversed": null,
+    "additionalSection": null,
+    "correspondence": "Aries"
+  },
+  "major:5": {
+    "upright": "Marriage, alliance, captivity, servitude; by another account, mercy and goodness; inspiration; the man to whom the Querent has recourse.",
+    "reversed": "Society, good understanding, concord, over-kindness, weakness.",
+    "section": "Part III §3",
+    "additionalUpright": null,
+    "additionalReversed": null,
+    "additionalSection": null,
+    "correspondence": "Taurus"
+  },
+  "major:6": {
+    "upright": "Attraction, love, beauty, trials overcome.",
+    "reversed": "Failure, foolish designs. Another account speaks of marriage frustrated and contrarieties of all kinds.",
+    "section": "Part III §3",
+    "additionalUpright": null,
+    "additionalReversed": null,
+    "additionalSection": null,
+    "correspondence": "Gemini"
+  },
+  "major:7": {
+    "upright": "Succour, providence; also war, triumph, presumption, vengeance, trouble.",
+    "reversed": "Riot, quarrel, dispute, litigation, defeat.",
+    "section": "Part III §3",
+    "additionalUpright": null,
+    "additionalReversed": null,
+    "additionalSection": null,
+    "correspondence": "Cancer"
+  },
+  "major:8": {
+    "upright": "Power, energy, action, courage, magnanimity; also complete success and honours.",
+    "reversed": "Despotism, abuse of power, weakness, discord, sometimes even disgrace.",
+    "section": "Part III §3",
+    "additionalUpright": null,
+    "additionalReversed": null,
+    "additionalSection": null,
+    "correspondence": "Leo"
+  },
+  "major:9": {
+    "upright": "Prudence, circumspection; also and especially treason, dissimulation, roguery, corruption.",
+    "reversed": "Concealment, disguise, policy, fear, unreasoned caution.",
+    "section": "Part III §3",
+    "additionalUpright": null,
+    "additionalReversed": null,
+    "additionalSection": null,
+    "correspondence": "Virgo"
+  },
+  "major:10": {
+    "upright": "Destiny, fortune, success, elevation, luck, felicity.",
+    "reversed": "Increase, abundance, superfluity.",
+    "section": "Part III §3",
+    "additionalUpright": null,
+    "additionalReversed": null,
+    "additionalSection": null,
+    "correspondence": "Jupiter"
+  },
+  "major:11": {
+    "upright": "Equity, rightness, probity, executive; triumph of the deserving side in law.",
+    "reversed": "Law in all its departments, legal complications, bigotry, bias, excessive severity.",
+    "section": "Part III §3",
+    "additionalUpright": null,
+    "additionalReversed": null,
+    "additionalSection": null,
+    "correspondence": "Libra"
+  },
+  "major:12": {
+    "upright": "Wisdom, circumspection, discernment, trials, sacrifice, intuition, divination, prophecy.",
+    "reversed": "Selfishness, the crowd, body politic.",
+    "section": "Part III §3",
+    "additionalUpright": null,
+    "additionalReversed": null,
+    "additionalSection": null,
+    "correspondence": "Water"
+  },
+  "major:13": {
+    "upright": "End, mortality, destruction, corruption; also, for a man, the loss of a benefactor; for a woman, many contrarieties; for a maid, failure of marriage projects.",
+    "reversed": "Inertia, sleep, lethargy, petrifaction, somnambulism; hope destroyed.",
+    "section": "Part III §3",
+    "additionalUpright": null,
+    "additionalReversed": null,
+    "additionalSection": null,
+    "correspondence": "Scorpio"
+  },
+  "major:14": {
+    "upright": "Economy, moderation, frugality, management, accommodation.",
+    "reversed": "Things connected with churches, religions, sects, the priesthood, sometimes even the priest who will marry the Querent; also disunion, unfortunate combinations, competing interests.",
+    "section": "Part III §3",
+    "additionalUpright": null,
+    "additionalReversed": null,
+    "additionalSection": null,
+    "correspondence": "Sagittarius"
+  },
+  "major:15": {
+    "upright": "Ravage, violence, vehemence, extraordinary efforts, force, fatality; that which is predestined but is not for this reason evil.",
+    "reversed": "Evil fatality, weakness, pettiness, blindness.",
+    "section": "Part III §3",
+    "additionalUpright": null,
+    "additionalReversed": null,
+    "additionalSection": null,
+    "correspondence": "Capricorn"
+  },
+  "major:16": {
+    "upright": "Misery, distress, indigence, adversity, calamity, disgrace, deception, ruin. It is a card in particular of unforeseen catastrophe.",
+    "reversed": "According to one account, the same in a lesser degree; also oppression, imprisonment, tyranny.",
+    "section": "Part III §3",
+    "additionalUpright": null,
+    "additionalReversed": null,
+    "additionalSection": null,
+    "correspondence": "Mars"
+  },
+  "major:17": {
+    "upright": "Loss, theft, privation, abandonment; another reading says—hope and bright prospects,",
+    "reversed": "Arrogance, haughtiness, impotence.",
+    "section": "Part III §3",
+    "additionalUpright": null,
+    "additionalReversed": null,
+    "additionalSection": null,
+    "correspondence": "Aquarius"
+  },
+  "major:18": {
+    "upright": "Hidden enemies, danger, calumny, darkness, terror, deception, occult forces, error.",
+    "reversed": "Instability, inconstancy, silence, lesser degrees of deception and error.",
+    "section": "Part III §3",
+    "additionalUpright": null,
+    "additionalReversed": null,
+    "additionalSection": null,
+    "correspondence": "Pisces"
+  },
+  "major:19": {
+    "upright": "Material happiness, fortunate marriage, contentment.",
+    "reversed": "The same in a lesser sense.",
+    "section": "Part III §3",
+    "additionalUpright": null,
+    "additionalReversed": null,
+    "additionalSection": null,
+    "correspondence": "Sun"
+  },
+  "major:20": {
+    "upright": "Change of position, renewal, outcome. Another account specifies total loss though lawsuit.",
+    "reversed": "Weakness, pusillanimity, simplicity; also deliberation, decision, sentence.",
+    "section": "Part III §3",
+    "additionalUpright": null,
+    "additionalReversed": null,
+    "additionalSection": null,
+    "correspondence": "Fire"
+  },
+  "major:21": {
+    "upright": "Assured success, recompense, voyage, route, emigration, flight, change of place.",
+    "reversed": "Inertia, fixity, stagnation, permanence.",
+    "section": "Part III §3",
+    "additionalUpright": null,
+    "additionalReversed": null,
+    "additionalSection": null,
+    "correspondence": "Saturn"
+  },
+  "wands:1": {
+    "upright": "Creation, invention, enterprise, the powers which result in these; principle, beginning, source; birth, family, origin, and in a sense the virility which is behind them; the starting point of enterprises; according to another account, money, fortune, inheritance.",
+    "reversed": "Fall, decadence, ruin, perdition, to perish; also a certain clouded joy.",
+    "section": "Part III §2",
+    "additionalUpright": "Calamities of all kinds.",
+    "additionalReversed": "A sign of birth.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Root of Fire"
+  },
+  "wands:2": {
+    "upright": "Between the alternative readings there is no marriage possible; on the one hand, riches, fortune, magnificence; on the other, physical suffering, disease, chagrin, sadness, mortification. The design gives one suggestion; here is a lord overlooking his dominion and alternately contemplating a globe; it looks like the malady, the mortification, the sadness of Alexander amidst the grandeur of this world's wealth.",
+    "reversed": "Surprise, wonder, enchantment, emotion, trouble, fear.",
+    "section": "Part III §2",
+    "additionalUpright": "A young lady may expect trivial disappointments.",
+    "additionalReversed": null,
+    "additionalSection": "Part III §4",
+    "correspondence": "Mars in Aries"
+  },
+  "wands:3": {
+    "upright": "He symbolizes established strength, enterprise, effort, trade, commerce, discovery; those are his ships, bearing his merchandise, which are sailing over the sea. The card also signifies able co-operation in business, as if the successful merchant prince were looking from his side towards yours with a view to help you.",
+    "reversed": "The end of troubles, suspension or cessation of adversity, toil and disappointment.",
+    "section": "Part III §2",
+    "additionalUpright": "A very good card; collaboration will favour enterprise.",
+    "additionalReversed": null,
+    "additionalSection": "Part III §4",
+    "correspondence": "Sun in Aries"
+  },
+  "wands:4": {
+    "upright": "They are for once almost on the surface—country life, haven of refuge, a species of domestic harvest-home, repose, concord, harmony, prosperity, peace, and the perfected work of these.",
+    "reversed": "The meaning remains unaltered; it is prosperity, increase, felicity, beauty, embellishment.",
+    "section": "Part III §2",
+    "additionalUpright": "Unexpected good fortune.",
+    "additionalReversed": "A married woman will have beautiful children.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Venus in Aries"
+  },
+  "wands:5": {
+    "upright": "Imitation, as, for example, sham fight, but also the strenuous competition and struggle of the search after riches and fortune. In this sense it connects with the battle of life. Hence some attributions say that it is a card of gold, gain, opulence.",
+    "reversed": "Litigation, disputes, trickery, contradiction.",
+    "section": "Part III §2",
+    "additionalUpright": "Success in financial speculation.",
+    "additionalReversed": "Quarrels may be turned to advantage.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Saturn in Leo"
+  },
+  "wands:6": {
+    "upright": "The card has been so designed that it can cover several significations; on the surface, it is a victor triumphing, but it is also great news, such as might be carried in state by the King's courier; it is expectation crowned with its own desire, the crown of hope, and so forth.",
+    "reversed": "Apprehension, fear, as of a victorious enemy at the gate; treachery, disloyalty, as of gates being opened to the enemy; also indefinite delay.",
+    "section": "Part III §2",
+    "additionalUpright": "Servants may lose the confidence of their masters; a young lady may be betrayed by a friend.",
+    "additionalReversed": "Fulfilment of deferred hope.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Jupiter in Leo"
+  },
+  "wands:7": {
+    "upright": "It is a card of valour, for, on the surface, six are attacking one, who has, however, the vantage position. On the intellectual plane, it signifies discussion, wordy strife; in business—negotiations, war of trade, barter, competition. It is further a card of success, for the combatant is on the top and his enemies may be unable to reach him.",
+    "reversed": "Perplexity, embarrassments, anxiety. It is also a caution against indecision.",
+    "section": "Part III §2",
+    "additionalUpright": "A dark child.",
+    "additionalReversed": null,
+    "additionalSection": "Part III §4",
+    "correspondence": "Mars in Leo"
+  },
+  "wands:8": {
+    "upright": "Activity in undertakings, the path of such activity, swiftness, as that of an express messenger; great haste, great hope, speed towards an end which promises assured felicity; generally, that which is on the move; also the arrows of love.",
+    "reversed": "Arrows of jealousy, internal dispute, stingings of conscience, quarrels; and domestic disputes for persons who are married.",
+    "section": "Part III §2",
+    "additionalUpright": "Domestic disputes for a married person.",
+    "additionalReversed": null,
+    "additionalSection": "Part III §4",
+    "correspondence": "Mercury in Sagittarius"
+  },
+  "wands:9": {
+    "upright": "The card signifies strength in opposition. If attacked, the person will meet an onslaught boldly; and his build shews that he may prove a formidable antagonist. With this main significance there are all its possible adjuncts—delay, suspension, adjournment.",
+    "reversed": "Obstacles, adversity, calamity.",
+    "section": "Part III §2",
+    "additionalUpright": "Generally speaking, a bad card.",
+    "additionalReversed": null,
+    "additionalSection": "Part III §4",
+    "correspondence": "Moon in Sagittarius"
+  },
+  "wands:10": {
+    "upright": "A card of many significances, and some of the readings cannot be harmonized. I set aside that which connects it with honour and good faith. The chief meaning is oppression simply, but it is also fortune, gain, any kind of success, and then it is the oppression of these things. It is also a card of false-seeming, disguise, perfidy. The place which the figure is approaching may suffer from the rods that he carries. Success is stultified if the Nine of Swords follows, and if it is a question of a lawsuit, there will be certain loss.",
+    "reversed": "Contrarieties, difficulties, intrigues, and their analogies.",
+    "section": "Part III §2",
+    "additionalUpright": "Difficulties and contradictions, if near a good card.",
+    "additionalReversed": null,
+    "additionalSection": "Part III §4",
+    "correspondence": "Saturn in Sagittarius"
+  },
+  "wands:11": {
+    "upright": "Dark young man, faithful, a lover, an envoy, a postman. Beside a man, he will bear favourable testimony concerning him. A dangerous rival, if followed by the Page of Cups. Has the chief qualities of his suit. He may signify family intelligence.",
+    "reversed": "Anecdotes, announcements, evil news. Also indecision and the instability which accompanies it.",
+    "section": "Part III §2",
+    "additionalUpright": "Young man of family in search of young lady.",
+    "additionalReversed": "Bad news.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Earth of Fire"
+  },
+  "wands:12": {
+    "upright": "Departure, absence, flight, emigration. A dark young man, friendly. Change of residence.",
+    "reversed": "Rupture, division, interruption, discord.",
+    "section": "Part III §2",
+    "additionalUpright": "A bad card; according to some readings, alienation.",
+    "additionalReversed": "For a woman, marriage, but probably frustrated.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Fire of Fire"
+  },
+  "wands:13": {
+    "upright": "A dark woman, countrywoman, friendly, chaste, loving, honourable. If the card beside her signifies a man, she is well disposed towards him; if a woman, she is interested in the Querent. Also, love of money, or a certain success in business.",
+    "reversed": "Good, economical, obliging, serviceable. Signifies also—but in certain positions and in the neighbourhood of other cards tending in such directions—opposition, jealousy, even deceit and infidelity.",
+    "section": "Part III §2",
+    "additionalUpright": "A good harvest, which may be taken in several senses.",
+    "additionalReversed": "Good-will towards the Querent, but without the opportunity to exercise it.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Water of Fire"
+  },
+  "wands:14": {
+    "upright": "Dark man, friendly, countryman, generally married, honest and conscientious. The card always signifies honesty, and may mean news concerning an unexpected heritage to fall in before very long.",
+    "reversed": "Good, but severe; austere, yet tolerant.",
+    "section": "Part III §2",
+    "additionalUpright": "Generally favourable; may signify a good marriage.",
+    "additionalReversed": "Advice that should be followed.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Air of Fire"
+  },
+  "cups:1": {
+    "upright": "House of the true heart, joy, content, abode, nourishment, abundance, fertility; Holy Table, felicity hereof.",
+    "reversed": "House of the false heart, mutation, instability, revolution.",
+    "section": "Part III §2",
+    "additionalUpright": "Inflexible will, unalterable law.",
+    "additionalReversed": "Unexpected change of position.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Root of Water"
+  },
+  "cups:2": {
+    "upright": "Love, passion, friendship, affinity, union, concord, sympathy, the interrelation of the sexes, and—as a suggestion apart from all offices of divination—that desire which is not in Nature, but by which Nature is sanctified.",
+    "reversed": "Passion.",
+    "section": "Part III §2",
+    "additionalUpright": "Favourable in things of pleasure and business, as well as love; also wealth and honour.",
+    "additionalReversed": "Passion.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Venus in Cancer"
+  },
+  "cups:3": {
+    "upright": "The conclusion of any matter in plenty, perfection and merriment; happy issue, victory, fulfilment, solace, healing.",
+    "reversed": "Expedition, dispatch, achievement, end. It signifies also the side of excess in physical enjoyment, and the pleasures of the senses.",
+    "section": "Part III §2",
+    "additionalUpright": "Unexpected advancement for a military man.",
+    "additionalReversed": "Consolation, cure, end of the business.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Mercury in Cancer"
+  },
+  "cups:4": {
+    "upright": "Weariness, disgust, aversion, imaginary vexations, as if the wine of this world had caused satiety only; another wine, as if a fairy gift, is now offered the wastrel, but he sees no consolation therein. This is also a card of blended pleasure.",
+    "reversed": "Novelty, presage, new instruction, new relations.",
+    "section": "Part III §2",
+    "additionalUpright": "Contrarieties.",
+    "additionalReversed": "Presentiment.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Moon in Cancer"
+  },
+  "cups:5": {
+    "upright": "It is a card of loss, but something remains over; three have been taken, but two are left; it is a card of inheritance, patrimony, transmission, but not corresponding to expectations; with some interpreters it is a card of marriage, but not without bitterness or frustration.",
+    "reversed": "News, alliances, affinity, consanguinity, ancestry, return, false projects.",
+    "section": "Part III §2",
+    "additionalUpright": "Generally favourable; a happy marriage; also patrimony, legacies, gifts, success in enterprise.",
+    "additionalReversed": "Return of some relative who has not been seen for long.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Mars in Scorpio"
+  },
+  "cups:6": {
+    "upright": "A card of the past and of memories, looking back, as—for example—on childhood; happiness, enjoyment, but coming rather from the past; things that have vanished. Another reading reverses this, giving new relations, new knowledge, new environment, and then the children are disporting in an unfamiliar precinct.",
+    "reversed": "The future, renewal, that which will come to pass presently.",
+    "section": "Part III §2",
+    "additionalUpright": "Pleasant memories.",
+    "additionalReversed": "Inheritance to fall in quickly.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Sun in Scorpio"
+  },
+  "cups:7": {
+    "upright": "Fairy favours, images of reflection, sentiment, imagination, things seen in the glass of contemplation; some attainment in these degrees, but nothing permanent or substantial is suggested.",
+    "reversed": "Desire, will, determination, project.",
+    "section": "Part III §2",
+    "additionalUpright": "Fair child; idea, design, resolve, movement.",
+    "additionalReversed": "Success, if accompanied by the Three of Cups.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Venus in Scorpio"
+  },
+  "cups:8": {
+    "upright": "The card speaks for itself on the surface, but other readings are entirely antithetical—giving joy, mildness, timidity, honour, modesty. In practice, it is usually found that the card shews the decline of a matter, or that a matter which has been thought to be important is really of slight consequence—either for good or evil.",
+    "reversed": "Great joy, happiness, feasting.",
+    "section": "Part III §2",
+    "additionalUpright": "Marriage with a fair woman.",
+    "additionalReversed": "Perfect satisfaction.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Saturn in Pisces"
+  },
+  "cups:9": {
+    "upright": "Concord, contentment, physical bien-être; also victory, success, advantage; satisfaction for the Querent or person for whom the consultation is made.",
+    "reversed": "Truth, loyalty, liberty; but the readings vary and include mistakes, imperfections, etc.",
+    "section": "Part III §2",
+    "additionalUpright": "Of good augury for military men.",
+    "additionalReversed": "Good business.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Jupiter in Pisces"
+  },
+  "cups:10": {
+    "upright": "Contentment, repose of the entire heart; the perfection of that state; also perfection of human love and friendship; if with several picture-cards, a person who is taking charge of the Querent's interests; also the town, village or country inhabited by the Querent.",
+    "reversed": "Repose of the false heart, indignation, violence.",
+    "section": "Part III §2",
+    "additionalUpright": "For a male Querent, a good marriage and one beyond his expectations.",
+    "additionalReversed": "Sorrow; also a serious quarrel.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Mars in Pisces"
+  },
+  "cups:11": {
+    "upright": "Fair young man, one impelled to render service and with whom the Querent will be connected; a studious youth; news, message; application, reflection, meditation; also these things directed to business.",
+    "reversed": "Taste, inclination, attachment, seduction, deception, artifice.",
+    "section": "Part III §2",
+    "additionalUpright": "Good augury; also a young man who is unfortunate in love.",
+    "additionalReversed": "Obstacles of all kinds.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Earth of Water"
+  },
+  "cups:12": {
+    "upright": "Arrival, approach—sometimes that of a messenger; advances, proposition, demeanour, invitation, incitement.",
+    "reversed": "Trickery, artifice, subtlety, swindling, duplicity, fraud.",
+    "section": "Part III §2",
+    "additionalUpright": "A visit from a friend, who will bring unexpected money to the Querent.",
+    "additionalReversed": "Irregularity.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Fire of Water"
+  },
+  "cups:13": {
+    "upright": "Good, fair woman; honest, devoted woman, who will do service to the Querent; loving intelligence, and hence the gift of vision; success, happiness, pleasure; also wisdom, virtue; a perfect spouse and a good mother.",
+    "reversed": "The accounts vary; good woman; otherwise, distinguished woman but one not to be trusted; perverse woman; vice, dishonour, depravity.",
+    "section": "Part III §2",
+    "additionalUpright": "Sometimes denotes a woman of equivocal character.",
+    "additionalReversed": "A rich marriage for a man and a distinguished one for a woman.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Water of Water"
+  },
+  "cups:14": {
+    "upright": "Fair man, man of business, law, or divinity; responsible, disposed to oblige the Querent; also equity, art and science, including those who profess science, law and art; creative intelligence.",
+    "reversed": "Dishonest, double-dealing man; roguery, exaction, injustice, vice, scandal, pillage, considerable loss.",
+    "section": "Part III §2",
+    "additionalUpright": "Beware of ill-will on the part of a man of position, and of hypocrisy pretending to help.",
+    "additionalReversed": "Loss.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Air of Water"
+  },
+  "swords:1": {
+    "upright": "Triumph, the excessive degree in everything, conquest, triumph of force. It is a card of great force, in love as well as in hatred. The crown may carry a much higher significance than comes usually within the sphere of fortune-telling.",
+    "reversed": "The same, but the results are disastrous; another account says—conception, childbirth, augmentation, multiplicity.",
+    "section": "Part III §2",
+    "additionalUpright": "Great prosperity or great misery.",
+    "additionalReversed": "Marriage broken off, for a woman, through her own imprudence.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Root of Air"
+  },
+  "swords:2": {
+    "upright": "Conformity and the equipoise which it suggests, courage, friendship, concord in a state of arms; another reading gives tenderness, affection, intimacy. The suggestion of harmony and other favourable readings must be considered in a qualified manner, as Swords generally are not symbolical of beneficent forces in human affairs.",
+    "reversed": "Imposture, falsehood, duplicity, disloyalty.",
+    "section": "Part III §2",
+    "additionalUpright": "Gifts for a lady, influential protection for a man in search of help.",
+    "additionalReversed": "Dealings with rogues.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Moon in Libra"
+  },
+  "swords:3": {
+    "upright": "Removal, absence, delay, division, rupture, dispersion, and all that the design signifies naturally, being too simple and obvious to call for specific enumeration.",
+    "reversed": "Mental alienation, error, loss, distraction, disorder, confusion.",
+    "section": "Part III §2",
+    "additionalUpright": "For a woman, the flight of her lover.",
+    "additionalReversed": "A meeting with one whom the Querent has compromised; also a nun.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Saturn in Libra"
+  },
+  "swords:4": {
+    "upright": "Vigilance, retreat, solitude, hermit's repose, exile, tomb and coffin. It is these last that have suggested the design.",
+    "reversed": "Wise administration, circumspection, economy, avarice, precaution, testament.",
+    "section": "Part III §2",
+    "additionalUpright": "A bad card, but if reversed a qualified success may be expected by wise administration of affairs.",
+    "additionalReversed": "A certain success following wise administration.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Jupiter in Libra"
+  },
+  "swords:5": {
+    "upright": "Degradation, destruction, revocation, infamy, dishonour, loss, with the variants and analogues of these.",
+    "reversed": "The same; burial and obsequies.",
+    "section": "Part III §2",
+    "additionalUpright": "An attack on the fortune of the Querent.",
+    "additionalReversed": "A sign of sorrow and mourning.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Venus in Aquarius"
+  },
+  "swords:6": {
+    "upright": "Journey by water, route, way, envoy, commissionary, expedient.",
+    "reversed": "Declaration, confession, publicity; one account says that it is a proposal of love.",
+    "section": "Part III §2",
+    "additionalUpright": "The voyage will be pleasant.",
+    "additionalReversed": "Unfavourable issue of lawsuit.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Mercury in Aquarius"
+  },
+  "swords:7": {
+    "upright": "Design, attempt, wish, hope, confidence; also quarrelling, a plan that may fail, annoyance. The design is uncertain in its import, because the significations are widely at variance with each other.",
+    "reversed": "Good advice, counsel, instruction, slander, babbling.",
+    "section": "Part III §2",
+    "additionalUpright": "Dark girl; a good card; it promises a country life after a competence has been secured.",
+    "additionalReversed": "Good advice, probably neglected.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Moon in Aquarius"
+  },
+  "swords:8": {
+    "upright": "Bad news, violent chagrin, crisis, censure, power in trammels, conflict, calumny; also sickness.",
+    "reversed": "Disquiet, difficulty, opposition, accident, treachery; what is unforeseen; fatality.",
+    "section": "Part III §2",
+    "additionalUpright": "For a woman, scandal spread in her respect.",
+    "additionalReversed": "Departure of a relative.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Jupiter in Gemini"
+  },
+  "swords:9": {
+    "upright": "Death, failure, miscarriage, delay, deception, disappointment, despair.",
+    "reversed": "Imprisonment, suspicion, doubt, reasonable fear, shame.",
+    "section": "Part III §2",
+    "additionalUpright": "An ecclesiastic, a priest; generally, a card of bad omen.",
+    "additionalReversed": "Good ground for suspicion against a doubtful person.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Mars in Gemini"
+  },
+  "swords:10": {
+    "upright": "Whatsoever is intimated by the design; also pain, affliction, tears, sadness, desolation. It is not especially a card of violent death.",
+    "reversed": "Advantage, profit, success, favour, but none of these are permanent; also power and authority.",
+    "section": "Part III §2",
+    "additionalUpright": "Followed by Ace and King, imprisonment; for girl or wife, treason on the part of friends.",
+    "additionalReversed": "Victory and consequent fortune for a soldier in war.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Sun in Gemini"
+  },
+  "swords:11": {
+    "upright": "Authority, overseeing, secret service, vigilance, spying, examination, and the qualities thereto belonging.",
+    "reversed": "More evil side of these qualities; what is unforeseen, unprepared state; sickness is also intimated.",
+    "section": "Part III §2",
+    "additionalUpright": "An indiscreet person will pry into the Querent's secrets.",
+    "additionalReversed": "Astonishing news.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Earth of Air"
+  },
+  "swords:12": {
+    "upright": "Skill, bravery, capacity, defence, address, enmity, wrath, war, destruction, opposition, resistance, ruin. There is therefore a sense in which the card signifies death, but it carries this meaning only in its proximity to other cards of fatality.",
+    "reversed": "Imprudence, incapacity, extravagance.",
+    "section": "Part III §2",
+    "additionalUpright": "A soldier, man of arms, satellite, stipendiary; heroic action predicted for soldier.",
+    "additionalReversed": "Dispute with an imbecile person; for a woman, struggle with a rival, who will be conquered.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Fire of Air"
+  },
+  "swords:13": {
+    "upright": "Widowhood, female sadness and embarrassment, absence, sterility, mourning, privation, separation.",
+    "reversed": "Malice, bigotry, artifice, prudery, bale, deceit.",
+    "section": "Part III §2",
+    "additionalUpright": "A widow.",
+    "additionalReversed": "A bad woman, with ill-will towards the Querent.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Water of Air"
+  },
+  "swords:14": {
+    "upright": "Whatsoever arises out of the idea of judgment and all its connexions—power, command, authority, militant intelligence, law, offices of the crown, and so forth.",
+    "reversed": "Cruelty, perversity, barbarity, perfidy, evil intention.",
+    "section": "Part III §2",
+    "additionalUpright": "A lawyer, senator, doctor.",
+    "additionalReversed": "A bad man; also a caution to put an end to a ruinous lawsuit.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Air of Air"
+  },
+  "pentacles:1": {
+    "upright": "Perfect contentment, felicity, ecstasy; also speedy intelligence; gold.",
+    "reversed": "The evil side of wealth, bad intelligence; also great riches. In any case it shews prosperity, comfortable material conditions, but whether these are of advantage to the possessor will depend on whether the card is reversed or not.",
+    "section": "Part III §2",
+    "additionalUpright": "The most favourable of all cards.",
+    "additionalReversed": "A share in the finding of treasure.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Root of Earth"
+  },
+  "pentacles:2": {
+    "upright": "On the one hand it is represented as a card of gaiety, recreation and its connexions, which is the subject of the design; but it is read also as news and messages in writing, as obstacles, agitation, trouble, embroilment.",
+    "reversed": "Enforced gaiety, simulated enjoyment, literal sense, handwriting, composition, letters of exchange.",
+    "section": "Part III §2",
+    "additionalUpright": "Troubles are more imaginary than real.",
+    "additionalReversed": "Bad omen, ignorance, injustice.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Jupiter in Capricorn"
+  },
+  "pentacles:3": {
+    "upright": "Métier, trade, skilled labour; usually, however, regarded as a card of nobility, aristocracy, renown, glory.",
+    "reversed": "Mediocrity, in work and otherwise, puerility, pettiness, weakness.",
+    "section": "Part III §2",
+    "additionalUpright": "If for a man, celebrity for his eldest son.",
+    "additionalReversed": "Depends on neighbouring cards.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Mars in Capricorn"
+  },
+  "pentacles:4": {
+    "upright": "The surety of possessions, cleaving to that which one has, gift, legacy, inheritance.",
+    "reversed": "Suspense, delay, opposition.",
+    "section": "Part III §2",
+    "additionalUpright": "For a bachelor, pleasant news from a lady.",
+    "additionalReversed": "Observation, hindrances.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Sun in Capricorn"
+  },
+  "pentacles:5": {
+    "upright": "The card foretells material trouble above all, whether in the form illustrated—that is, destitution—or otherwise. For some cartomancists, it is a card of love and lovers—wife, husband, friend, mistress; also concordance, affinities. These alternatives cannot be harmonized.",
+    "reversed": "Disorder, chaos, ruin, discord, profligacy.",
+    "section": "Part III §2",
+    "additionalUpright": "Conquest of fortune by reason.",
+    "additionalReversed": "Troubles in love.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Mercury in Taurus"
+  },
+  "pentacles:6": {
+    "upright": "Presents, gifts, gratification; another account says attention, vigilance; now is the accepted time, present prosperity, etc.",
+    "reversed": "Desire, cupidity, envy, jealousy, illusion.",
+    "section": "Part III §2",
+    "additionalUpright": "The present must not be relied on.",
+    "additionalReversed": "A check on the Querent's ambition.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Moon in Taurus"
+  },
+  "pentacles:7": {
+    "upright": "These are exceedingly contradictory; in the main, it is a card of money, business, barter; but one reading gives altercation, quarrel—and another innocence, ingenuity, purgation.",
+    "reversed": "Cause for anxiety regarding money which it may be proposed to lend.",
+    "section": "Part III §2",
+    "additionalUpright": "Improved position for a lady's future husband.",
+    "additionalReversed": "Impatience, apprehension, suspicion.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Saturn in Taurus"
+  },
+  "pentacles:8": {
+    "upright": "Work, employment, commission, craftsmanship, skill in craft and business, perhaps in the preparatory stage.",
+    "reversed": "Voided ambition, vanity, cupidity, exaction, usury. It may also signify the possession of skill, in the sense of the ingenious mind turned to cunning and intrigue.",
+    "section": "Part III §2",
+    "additionalUpright": "A young man in business who has relations with the Querent; a dark girl.",
+    "additionalReversed": "The Querent will be compromised in a matter of money-lending.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Sun in Virgo"
+  },
+  "pentacles:9": {
+    "upright": "Prudence, safety, success, accomplishment, certitude, discernment.",
+    "reversed": "Roguery, deception, voided project, bad faith.",
+    "section": "Part III §2",
+    "additionalUpright": "Prompt fulfilment of what is presaged by neighbouring cards.",
+    "additionalReversed": "Vain hopes.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Venus in Virgo"
+  },
+  "pentacles:10": {
+    "upright": "Gain, riches; family matters, archives, extraction, the abode of a family.",
+    "reversed": "Chance, fatality, loss, robbery, games of hazard; sometimes gift, dowry, pension.",
+    "section": "Part III §2",
+    "additionalUpright": "Represents house or dwelling, and derives its value from other cards.",
+    "additionalReversed": "An occasion which may be fortunate or otherwise.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Mercury in Virgo"
+  },
+  "pentacles:11": {
+    "upright": "Application, study, scholarship, reflection; another reading says news, messages and the bringer thereof; also rule, management.",
+    "reversed": "Prodigality, dissipation, liberality, luxury; unfavourable news.",
+    "section": "Part III §2",
+    "additionalUpright": "A dark youth; a young officer or soldier; a child.",
+    "additionalReversed": "Sometimes degradation and sometimes pillage.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Earth of Earth"
+  },
+  "pentacles:12": {
+    "upright": "Utility, serviceableness, interest, responsibility, rectitude—all on the normal and external plane.",
+    "reversed": "inertia, idleness, repose of that kind, stagnation; also placidity, discouragement, carelessness.",
+    "section": "Part III §2",
+    "additionalUpright": "An useful man; useful discoveries.",
+    "additionalReversed": "A brave man out of employment.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Fire of Earth"
+  },
+  "pentacles:13": {
+    "upright": "Opulence, generosity, magnificence, security, liberty.",
+    "reversed": "Evil, suspicion, suspense, fear, mistrust.",
+    "section": "Part III §2",
+    "additionalUpright": "Dark woman; presents from a rich relative; rich and happy marriage for a young man.",
+    "additionalReversed": "An illness.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Water of Earth"
+  },
+  "pentacles:14": {
+    "upright": "Valour, realizing intelligence, business and normal intellectual aptitude, sometimes mathematical gifts and attainments of this kind; success in these paths.",
+    "reversed": "Vice, weakness, ugliness, perversity, corruption, peril.",
+    "section": "Part III §2",
+    "additionalUpright": "A rather dark man, a merchant, master, professor.",
+    "additionalReversed": "An old and vicious man.",
+    "additionalSection": "Part III §4",
+    "correspondence": "Air of Earth"
+  }
+}
