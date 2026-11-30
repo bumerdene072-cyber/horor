@@ -11,6 +11,8 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
+import cms
+
 from charts import chart, compatibility, horary, moon_at, moon_calendar, zodiac
 from payments import PRICES, PaymentUnavailable, purchased_report, start_checkout
 from report_pdf import render_pdf
@@ -150,6 +152,19 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(200, data, "image/webp", cache="public, max-age=86400")
             return
         path = url.path
+        if cms.enabled() and path in {"/api/research", "/api/staging/admin/research"}:
+            admin = path.endswith("/admin/research")
+            if admin and not cms.authorized(self.headers.get("Authorization", "")):
+                self.json_reply(401, {"error": "unauthorized"})
+                return
+            with closing(connect(self.server.db_path)) as db:
+                if admin:
+                    drafts = rows(db, "SELECT * FROM research_drafts ORDER BY slug")
+                    audit = rows(db, "SELECT slug, version, action, at FROM research_audit ORDER BY id DESC LIMIT 30")
+                    self.json_reply(200, {"topics": drafts, "audit": audit})
+                else:
+                    self.json_reply(200, {"topics": rows(db, "SELECT * FROM research_public ORDER BY slug")})
+            return
         if path.startswith("/zodiac/") and path.split("/")[-1] in {row["id"] for row in zodiac()}:
             path = "/zodiac"
         if path == "/api/zodiac":
@@ -207,8 +222,12 @@ class Handler(BaseHTTPRequestHandler):
                 self.json_reply(404, {"error": "not-found"})
 
     def do_POST(self):
-        if self.path not in {"/api/readings", "/api/horary", "/api/checkout"} and self.path not in CALCULATIONS:
+        admin = cms.enabled() and self.path == "/api/staging/admin/research"
+        if not admin and self.path not in {"/api/readings", "/api/horary", "/api/checkout"} and self.path not in CALCULATIONS:
             self.json_reply(404, {"error": "not-found"})
+            return
+        if admin and not cms.authorized(self.headers.get("Authorization", "")):
+            self.json_reply(401, {"error": "unauthorized"})
             return
         if self.headers.get_content_type() != "application/json":
             self.json_reply(415, {"error": "json-required"})
@@ -223,6 +242,10 @@ class Handler(BaseHTTPRequestHandler):
             self.json_reply(400, {"error": "invalid-json"})
             return
         try:
+            if admin:
+                with closing(connect(self.server.db_path)) as db:
+                    self.json_reply(200, cms.record(db, payload))
+                return
             if self.path == "/api/horary":
                 report = horary(payload)
                 self.json_reply(200, {key: report[key] for key in ("ascendant", "ascendant_sign", "utc")}
@@ -238,6 +261,9 @@ class Handler(BaseHTTPRequestHandler):
                 return
             with closing(connect(self.server.db_path)) as db:
                 result = draw(db, payload)
+        except cms.Conflict:
+            self.json_reply(409, {"error": "version-conflict"})
+            return
         except ValueError as error:
             self.json_reply(400, {"error": str(error)})
             return
@@ -250,6 +276,9 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     db_path = Path(os.environ.get("HORARY_DB", str(DEFAULT_DB)))
     initialize(db_path)
+    if cms.enabled():
+        with closing(connect(db_path)) as db:
+            cms.initialize(db)
     address = (os.environ.get("HORARY_HOST", "127.0.0.1"), int(os.environ.get("PORT", "8080")))
     with ThreadingHTTPServer(address, Handler) as server:
         server.db_path = db_path
