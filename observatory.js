@@ -315,19 +315,61 @@ async function zodiacPage(section,scene) {
     output.append(node("p",t("Traditional Western · Tropical","Өрнийн уламжлалт · Тропик")),grid);
   } catch (error) { output.textContent = message(error); }
 }
+function destinationConsole() {
+  const landing=node("section",null,{class:"observatory-console","aria-labelledby":"console-heading"});
+  const aperture=node("div",null,{class:"console-aperture"});
+  const intro=node("div",null,{class:"console-introduction"});
+  const heading=node("h1",null,{id:"console-heading","aria-label":"THE UNSEEN KNOWS."});
+  heading.append(node("span","THE UNSEEN"),node("em","KNOWS."));
+  const details=node("div",null,{class:"console-details","aria-live":"polite"});
+  const title=node("h2","");
+  const description=node("p","");
+  const action=link("/moon","");
+  action.className="console-action";
+  details.append(title,description,action);
+  const flight=link("#flight-deck",t("Start a flight ↓","Сансраар нисэх ↓"));
+  flight.className="console-flight";
+  intro.append(heading,details,flight);
+  const visuals=node("div",null,{class:"console-view"});
+  const layout=node("div",null,{class:"console-layout"});
+  layout.append(intro,visuals);
+  const rail=node("div",null,{class:"console-rail",role:"group","aria-label":t("Choose a destination","Аяллын цэг сонгох")});
+  aperture.append(layout,rail);
+  landing.append(aperture);
+  main.append(landing);
+  const stations=[
+    ["moon","◐",t("The four phases of the lunar cycle.","Сарны мөчлөгийн дөрвөн үндсэн фаз."),t("Open lunar calendar ↗","Сарны хуанли нээх ↗")],
+    ["zodiac","✧",t("Twelve signs around the ecliptic.","Шар замын дагуух зурхайн 12 орд."),t("Explore the signs ↗","Орднуудыг судлах ↗")],
+    ["tarot","♢",t("The 78 cards of the Rider–Waite–Smith deck.","Райдер–Уэйт–Смитийн 78 хөзөр."),t("Open Tarot ↗","Таро нээх ↗")],
+    ["horary","✦",t("Cast a chart for the moment of a question.","Асуулт төрсөн мөчийн тэнгэрийн зураглал."),t("Open Horary ↗","Хорар нээх ↗")],
+  ];
+  let active=-1, model;
+  const buttons=stations.map(([kind,symbol],index)=>{
+    const button=node("button",null,{type:"button","aria-pressed":"false"});
+    button.append(node("span",symbol,{"aria-hidden":"true"}),node("span",word(kind)));
+    button.addEventListener("click",()=>select(index));
+    return button;
+  });
+  rail.append(...buttons);
+  function select(index) {
+    if(active===index)return;
+    active=index;
+    const [kind,,summary,cta]=stations[index];
+    buttons.forEach((button,i)=>button.setAttribute("aria-pressed",String(i===index)));
+    title.textContent=word(kind);
+    description.textContent=summary;
+    action.href="/"+kind;
+    action.textContent=cta;
+    model?.destroy();
+    const signs=kind==="zodiac" ? [..."♈♉♊♋♌♍♎♏♐♑♒♓"].map(symbol=>({symbol})) : [];
+    model=chamber(visuals,{...sceneOptions(kind,word(kind)),signs});
+  }
+  select(0);
+}
+
 function universePage() {
   document.body.classList.add("universe-page");
-  const landing=node("section",null,{class:"cinema-hero cinema-entrance"});
-  const entrance=node("div",null,{class:"chamber-heading"});
-  const headline=node("h1","THE UNSEEN KNOWS.");
-  const intro=node("p",t("A night observatory for Tarot, Zodiac and Horary.",
-    "Таро, Зодиак, Хорарыг нэг дор судлах шөнийн ажиглалтын ордон."));
-  const launch=link("#flight-deck",t("Enter the universe ↓","Сансрын ертөнцөд нэвтрэх ↓"));
-  launch.className="cinema-primary";
-  entrance.append(headline,intro,launch);
-  landing.append(entrance);
-  cinematicStage(landing,null,{});
-  main.append(landing);
+  destinationConsole();
   const section = node("section",null,{class:"cosmos",id:"flight-deck"});
   const canvas = node("canvas",null,{tabindex:"0","aria-label":t(
     "3D universe. Drag or use arrow keys to look around, and WASD to fly.",
