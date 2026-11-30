@@ -10,6 +10,9 @@ uniform vec2 resolution;
 uniform vec2 turn;
 uniform float zoom;
 uniform vec3 eye;
+uniform vec4 beacon;
+uniform vec2 flight;
+uniform float clock;
 
 float hash(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * .1031);
@@ -135,10 +138,38 @@ void crystal(vec3 ray,inout float depth,inout vec3 color) {
       +edge*vec3(.54,.42,.82)+inlay*vec3(.29,.17,.09);
   depth=nearPlane;
 }
+void checkpoint(vec3 ray,inout float depth,inout vec3 color) {
+  vec3 shift=eye-beacon.xyz;
+  if (beacon.w<.5 || abs(ray.z)<.001) return;
+  float travel=-shift.z/ray.z;
+  if (travel<0.0 || travel>depth) return;
+  vec2 point=(shift+ray*travel).xy;
+  float radius=length(point);
+  float ripple=sin(clock*4.0-atan(point.y,point.x)*5.0)*.018;
+  float ring=exp(-abs(radius-1.0-ripple)*31.0);
+  float halo=exp(-abs(radius-1.0)*7.0)*.28;
+  color+=vec3(.27,.99,.72)*(ring*.9+halo);
+  if (abs(radius-1.0)<.045) depth=travel;
+}
+float silhouette(vec2 q,vec2 v) {
+  return 1.0-smoothstep(.98,1.03,abs(q.x)/v.x+abs(q.y)/v.y);
+}
+vec3 cockpit(vec2 uv,vec3 color) {
+  vec2 point=uv-vec2(0.0,-.32);
+  point.x += point.y*flight.x*.56;
+  float wing=silhouette(point-vec2(0.0,-.03),vec2(.135,.045));
+  float fuselage=silhouette(point,vec2(.036,.087));
+  float windshield=silhouette(point-vec2(0.0,.014),vec2(.018,.032));
+  float glow=exp(-length((point-vec2(0,-.08))*vec2(14.0,8.0))*12.0);
+  color=mix(color,vec3(.19,.24,.31)+abs(point.x)*1.9,wing);
+  color=mix(color,vec3(.71,.76,.80),fuselage*.92);
+  color=mix(color,vec3(.13,.81,.65),windshield*.94);
+  return color+glow*vec3(.19,.97,.72)*(.7+flight.y);
+}
 void main() {
   vec2 uv = (gl_FragCoord.xy-resolution*.5)/resolution.y;
   float width = resolution.x/resolution.y;
-  vec2 center = vec2(width>.92 ? width*.185 : width*.12,width>.92 ? .06 : .22);
+  vec2 center = beacon.w>.5 ? vec2(0.0,.05) : vec2(width>.92 ? width*.185 : width*.12,width>.92 ? .06 : .22);
   vec3 forward = vec3(sin(turn.x)*cos(turn.y),sin(turn.y),-cos(turn.x)*cos(turn.y));
   vec3 right = vec3(cos(turn.x),0.0,sin(turn.x));
   vec3 up = cross(right,forward);
@@ -155,11 +186,21 @@ void main() {
   body(vec3(0.0,0.0,-4.0),1.28,0.0,ray,depth,color);
   armillary(ray,depth,color);
   crystal(ray,depth,color);
+  checkpoint(ray,depth,color);
+  if (beacon.w>.5) {
+    vec2 surge=uv-vec2(0,.05);
+    float radius=length(surge);
+    float angle=atan(surge.y,surge.x);
+    float streak=pow(max(0.0,sin(angle*51.0)),28.0);
+    float wave=smoothstep(.4,.98,fract(radius*3.6-clock*2.0+sin(angle*29.0)));
+    color+=vec3(.16,.52,.43)*streak*wave*smoothstep(.22,.54,radius)*flight.y;
+    color=cockpit(uv,color);
+  }
   gl_FragColor = vec4(color,1.0);
 }
 `;
 
-export function startUniverse(canvas, { stops, movement, zoomIn, zoomOut, reset, onLocation, ready, fallback }) {
+export function startUniverse(canvas, { stops, movement, zoomIn, zoomOut, reset, missionStart, missionExit, boost, onMission, onLocation, ready, fallback }) {
   const attributes = { alpha:false, antialias:false, powerPreference:"low-power" };
   const modern = canvas.getContext("webgl2", attributes);
   const gl = modern || canvas.getContext("webgl", attributes);
@@ -188,7 +229,7 @@ export function startUniverse(canvas, { stops, movement, zoomIn, zoomOut, reset,
     const position = gl.getAttribLocation(program, "vertex");
     gl.enableVertexAttribArray(position);
     gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-    const uniforms = Object.fromEntries(["resolution", "turn", "zoom", "eye"]
+    const uniforms = Object.fromEntries(["resolution", "turn", "zoom", "eye", "beacon", "flight", "clock"]
       .map((name) => [name, gl.getUniformLocation(program, name)]));
     const startView = { x:-4.5, y:.12, z:.65, azimuth:-.24, elevation:.09, zoom:1 };
     const destinations = [
@@ -199,6 +240,10 @@ export function startUniverse(canvas, { stops, movement, zoomIn, zoomOut, reset,
       { ...startView, x:5.4,y:.4,z:-3.6,azimuth:.09,elevation:.03 },
     ];
     const bodies = [[0,0,-4,1.57],[-4.3,1,-12,1.75],[7,3,-23,2.0],[-6,.65,-5,1.82],[5.7,.5,-7,1.5]];
+    const course = [[-4.5,.12,-2.1],[-3.1,.12,-6.0],[-.5,.12,-9.15],[2.4,.12,-13.1],
+      [3.6,.12,-17.5],[5.3,.12,-22.5]];
+    const missionView = { ...startView, azimuth:0,elevation:0,zoom:1 };
+    let stage=-1, gameTime=0, missionTime=0, boostHeld=false, bank=0, previousHud="";
     const pressed = new Map();
     const target = { ...startView };
     const view = { ...startView };
@@ -215,15 +260,19 @@ export function startUniverse(canvas, { stops, movement, zoomIn, zoomOut, reset,
       if (!visible || document.hidden) return;
       const delta = lastFrame ? timestamp-lastFrame : 16.7;
       const moving = pressed.size > 0;
+      const active = stage>=0 && stage<course.length;
+      if (active) { gameTime+=Math.min(delta,50); missionTime+=Math.min(delta,100); }
       if (moving) {
         const vectors = [...pressed.values()];
         const x = vectors.reduce((sum,entry) => sum+entry[0],0);
         const z = vectors.reduce((sum,entry) => sum+entry[1],0);
-        const distance = 5*Math.min(delta,50)/1000 / Math.max(1,Math.hypot(x,z));
+        const distance = (active && boostHeld ? 8 : 4.6)*Math.min(delta,50)/1000 / Math.max(1,Math.hypot(x,z));
         translate(x*distance,z*distance);
+        bank+=(Math.max(-1,Math.min(1,x))-bank)*.16;
       }
+      if (!moving) bank*=.84;
       const settling = Object.keys(view).some(key => Math.abs(target[key]-view[key])>.003);
-      if (lastFrame && (settling || moving) && delta>24 && delta<120) {
+      if (lastFrame && (settling || moving || active) && delta>24 && delta<120) {
         if (++slowFrames>=6) { budget=Math.max(180000,budget*.75); slowFrames=0; }
       }
       lastFrame = timestamp;
@@ -232,12 +281,31 @@ export function startUniverse(canvas, { stops, movement, zoomIn, zoomOut, reset,
         const distance = target[key]-view[key];
         view[key] += Math.abs(distance)<=.003 ? distance : distance*fraction;
       }
+      if (active) {
+        let goal=course[stage];
+        let distance=Math.hypot(view.x-goal[0],view.z-goal[2]);
+        if (distance<1.03) {
+          stage++;
+          goal=course[stage];
+          if (goal) distance=Math.hypot(view.x-goal[0],view.z-goal[2]);
+        }
+        if (goal) {
+          const heading=Math.atan2(goal[0]-view.x,view.z-goal[2])-view.azimuth;
+          const bearing=Math.atan2(Math.sin(heading),Math.cos(heading));
+          const hud=[stage,Math.round(distance),Math.round(bearing*180/Math.PI),Math.floor(missionTime/1000)];
+          if (hud.join()!==previousHud) { previousHud=hud.join(); onMission(...hud,course.length); }
+        } else {
+          pressed.clear();
+          boostHeld=false;
+          onMission(stage,0,0,Math.floor(missionTime/1000),course.length);
+        }
+      }
       let nearest=-1, range=4.2;
       bodies.forEach(([x,y,z], index) => {
         const distance=Math.hypot(view.x-x,view.y-y,view.z-z);
         if (distance<range) { nearest=index; range=distance; }
       });
-      if (nearest!==location) {
+      if (stage<0 && nearest!==location) {
         location=nearest;
         onLocation(nearest);
       }
@@ -255,8 +323,12 @@ export function startUniverse(canvas, { stops, movement, zoomIn, zoomOut, reset,
       gl.uniform2f(uniforms.turn, view.azimuth, view.elevation);
       gl.uniform1f(uniforms.zoom, view.zoom);
       gl.uniform3f(uniforms.eye,view.x,view.y,view.z);
+      const beacon=course[stage];
+      gl.uniform4f(uniforms.beacon,...(beacon || [0,0,0]),beacon ? 1 : 0);
+      gl.uniform2f(uniforms.flight,motion.matches ? 0 : bank,boostHeld ? 1 : 0);
+      gl.uniform1f(uniforms.clock,motion.matches ? 0 : gameTime/1000);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      if (moving || (!motion.matches && settling)) schedule();
+      if (moving || (!motion.matches && settling) || (beacon && !motion.matches)) schedule();
       else lastFrame = 0;
     }
     new ResizeObserver(schedule).observe(canvas);
@@ -267,7 +339,7 @@ export function startUniverse(canvas, { stops, movement, zoomIn, zoomOut, reset,
       schedule();
     }).observe(canvas);
     document.addEventListener("visibilitychange", () => { pressed.clear(); lastFrame = 0; schedule(); });
-    window.addEventListener("blur", () => pressed.clear());
+    window.addEventListener("blur", () => { pressed.clear(); boostHeld=false; });
     motion.addEventListener("change", schedule);
     canvas.addEventListener("webglcontextlost", () => {
       cancelAnimationFrame(frame);
@@ -302,11 +374,20 @@ export function startUniverse(canvas, { stops, movement, zoomIn, zoomOut, reset,
     const directions = {a:[-1,0],d:[1,0],w:[0,1],s:[0,-1]};
     canvas.addEventListener("keydown",event => {
       const key=event.key.toLowerCase();
-      if (Object.hasOwn(look,event.key)) { event.preventDefault(); rotate(...look[event.key]); }
+      if (event.key==="Shift") boostHeld=true;
+      if (event.key==="Escape" && stage>=0) endMission();
+      if (Object.hasOwn(look,event.key)) {
+        event.preventDefault();
+        if (stage>=0) {
+          const arrowDirection={ArrowLeft:directions.a,ArrowRight:directions.d,ArrowUp:directions.w,ArrowDown:directions.s};
+          pressed.set(key,arrowDirection[event.key]);
+          schedule();
+        } else rotate(...look[event.key]);
+      }
       if (Object.hasOwn(directions,key)) { event.preventDefault(); pressed.set(key,directions[key]); schedule(); }
     });
-    canvas.addEventListener("keyup",event => pressed.delete(event.key.toLowerCase()));
-    canvas.addEventListener("blur",() => pressed.clear());
+    canvas.addEventListener("keyup",event => { pressed.delete(event.key.toLowerCase()); if (event.key==="Shift") boostHeld=false; });
+    canvas.addEventListener("blur",() => { pressed.clear(); boostHeld=false; });
     movement.forEach((button,index) => {
       const direction=Object.values(directions)[index];
       button.addEventListener("pointerdown",event => {
@@ -321,6 +402,35 @@ export function startUniverse(canvas, { stops, movement, zoomIn, zoomOut, reset,
         if (event.detail===0) { translate(direction[0]*.55,direction[1]*.55); schedule(); }
       });
     });
+    function startMission() {
+      pressed.clear();
+      boostHeld=false;
+      previousHud="";
+      stage=0;
+      gameTime=0;
+      missionTime=0;
+      Object.assign(view,missionView);
+      Object.assign(target,missionView);
+      onLocation(-1);
+      onMission(0,3,0,0,course.length);
+      canvas.focus({preventScroll:true});
+      schedule();
+    }
+    function endMission() {
+      stage=-1;
+      location=-2;
+      pressed.clear();
+      boostHeld=false;
+      onMission(-1,0,0,0,course.length);
+      Object.assign(target,startView);
+      schedule();
+    }
+    missionStart.addEventListener("click",startMission);
+    missionExit.addEventListener("click",endMission);
+    boost.addEventListener("pointerdown",event => { boost.setPointerCapture(event.pointerId); boostHeld=true; schedule(); });
+    for (const type of ["lostpointercapture","pointercancel","pointerup"]) {
+      boost.addEventListener(type,() => { boostHeld=false; });
+    }
     stops.forEach((button,index) => button.addEventListener("click",() => {
       pressed.clear();
       Object.assign(target,destinations[index]);
@@ -332,7 +442,7 @@ export function startUniverse(canvas, { stops, movement, zoomIn, zoomOut, reset,
     }
     zoomIn.addEventListener("click", () => adjustZoom(-.15));
     zoomOut.addEventListener("click", () => adjustZoom(.15));
-    reset.addEventListener("click", () => { pressed.clear(); Object.assign(target,startView); schedule(); });
+    reset.addEventListener("click", () => { if (stage>=0) { startMission(); return; } pressed.clear(); Object.assign(target,startView); schedule(); });
     ready();
     schedule();
   } catch { fallback(); }
