@@ -1,0 +1,275 @@
+const EN = 0, MN = 1;
+let language = localStorage.getItem("horary-lang") === "en" ? EN : MN;
+const terms = {
+  universe: ["Universe", "Сансар"], zodiac: ["Zodiac", "Зодиак"], tarot: ["Tarot", "Таро"],
+  "birth-chart": ["Birth chart", "Төрөхийн зураглал"], compatibility: ["Synastry", "Хосын зураглал"],
+  horary: ["Horary", "Хорар"], moon: ["Moon", "Сар"],
+  aries: ["Aries","Хонь"], taurus: ["Taurus","Үхэр"], gemini: ["Gemini","Ихэр"], cancer: ["Cancer","Мэлхий"],
+  leo: ["Leo","Арслан"], virgo: ["Virgo","Охин"], libra: ["Libra","Жинлүүр"], scorpio: ["Scorpio","Хилэнц"],
+  sagittarius: ["Sagittarius","Нум"], capricorn: ["Capricorn","Матар"], aquarius: ["Aquarius","Хумх"], pisces: ["Pisces","Загас"],
+  Sun: ["Sun","Нар"], Moon: ["Moon","Сар"], Mercury: ["Mercury","Буд"], Venus: ["Venus","Сугар"],
+  Mars: ["Mars","Ангараг"], Jupiter: ["Jupiter","Бархасбадь"], Saturn: ["Saturn","Санчир"],
+  Uranus: ["Uranus","Тэнгэрийн ван"], Neptune: ["Neptune","Далайн ван"], Pluto: ["Pluto","Дэлхий ван"],
+  fire: ["Fire","Гал"], earth: ["Earth","Шороо"], air: ["Air","Агаар"], water: ["Water","Ус"],
+  cardinal: ["Cardinal","Эхлүүлэгч"], fixed: ["Fixed","Тогтмол"], mutable: ["Mutable","Хувьсамтгай"],
+  domicile: ["Domicile","Өөрийн орд"], detriment: ["Detriment","Эсрэг орд"],
+  exaltation: ["Exaltation","Өргөмжлөл"], fall: ["Fall","Уналт"],
+  cazimi: ["Cazimi","Нарны төвд"], combust: ["Combust","Наранд шатсан"],
+  "under-beams": ["Under the beams","Нарны туяан дор"],
+  conjunction: ["Conjunction","Нийлэлт"], sextile: ["Sextile","Секстиль"], square: ["Square","Квадрат"],
+  trine: ["Trine","Трин"], opposition: ["Opposition","Эсрэгцэл"],
+};
+const t = (en, mn) => [en, mn][language];
+const word = (id) => terms[id]?.[language] ?? id;
+const path = location.pathname.split("/").filter(Boolean);
+const route = path[0] || "universe";
+const main = document.getElementById("content");
+
+function node(tag, text, attrs = {}) {
+  const element = document.createElement(tag);
+  if (text != null) element.textContent = text;
+  for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+  return element;
+}
+function link(url, text) { return node("a", text, {href: url}); }
+function field(parent, name, label, attrs = {}, initial = "") {
+  const input = node("input", null, {name, id: name, required: "", ...attrs});
+  input.value = initial;
+  parent.append(node("label", label, {for: name}), input);
+}
+function list(parent, entries) {
+  const ul = node("ul", null, {class: "result-list"});
+  ul.append(...entries.map((entry) => node("li", entry)));
+  parent.append(ul);
+}
+async function api(url, data) {
+  const response = await fetch(url, data ? {
+    method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(data),
+  } : {});
+  const value = await response.json();
+  if (!response.ok) throw new Error(value.error);
+  return value;
+}
+function message(error) {
+  if (error.message === "ambiguous-or-missing-local-time") return t(
+    "This local time is ambiguous or does not exist due to a time-zone change.",
+    "Цагийн бүсийн шилжилтээс болж энэ цаг давхардсан эсвэл байхгүй байна.");
+  return t("Check your inputs and try again.", "Утгуудаа шалгаад дахин оролдоно уу.");
+}
+function asyncForm(form, output, action) {
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = form.querySelector("button");
+    button.disabled = true;
+    output.textContent = t("Calculating…", "Тооцоолж байна…");
+    try {
+      await action(Object.fromEntries(new FormData(form)));
+    } catch (error) {
+      output.textContent = message(error);
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+function resultContainer(section) {
+  const result = node("div", null, {class: "results", "aria-live": "polite"});
+  section.append(result);
+  return result;
+}
+function chartInputs(form, prefix, title) {
+  const group = node("fieldset");
+  group.append(node("legend", title));
+  field(group, prefix+"local", t("Local date and time", "Орон нутгийн огноо, цаг"), {type: "datetime-local", step: "1"});
+  field(group, prefix+"timezone", t("IANA time zone", "IANA цагийн бүс"), {maxlength: "80"}, "Asia/Ulaanbaatar");
+  field(group, prefix+"latitude", t("Latitude", "Өргөрөг"), {type: "number", min: "-89.9", max: "89.9", step: "any"}, "47.918");
+  field(group, prefix+"longitude", t("Longitude", "Уртраг"), {type: "number", min: "-180", max: "180", step: "any"}, "106.917");
+  form.append(group);
+}
+function chartInput(data, prefix = "") {
+  const local = data[prefix+"local"];
+  return {local: local.length === 16 ? local+":00" : local, timezone: data[prefix+"timezone"],
+    latitude: Number(data[prefix+"latitude"]), longitude: Number(data[prefix+"longitude"])};
+}
+const angle = (n) => n.toFixed(2) + "°";
+function svg(tag, attributes, text) {
+  const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key,value] of Object.entries(attributes)) element.setAttribute(key, value);
+  if (text) element.textContent = text;
+  return element;
+}
+function wheel(data) {
+  const image = svg("svg", {viewBox: "0 0 360 360", class: "chart-wheel", role: "img",
+    "aria-label": t("Calculated chart wheel", "Тооцоолсон зураглалын тойрог")});
+  const point = (degree, radius) => {
+    const theta = (degree-data.ascendant)*Math.PI/180;
+    return [180-radius*Math.cos(theta), 180+radius*Math.sin(theta)];
+  };
+  for (const r of [162, 139, 57]) image.append(svg("circle", {cx: 180, cy: 180, r, fill: "none"}));
+  data.houses.forEach((degree, index) => {
+    const [x1,y1] = point(degree,57), [x2,y2] = point(degree,162);
+    const [x,y] = point(degree+15,150);
+    image.append(svg("line",{x1,y1,x2,y2}),svg("text",{x,y},String(index+1)));
+  });
+  data.planets.forEach((planet) => {
+    const [cx,cy] = point(planet.longitude,120);
+    const dot = svg("circle", {cx,cy,r:4,class:"planet-dot"});
+    dot.append(svg("title", {}, word(planet.body)+" "+angle(planet.longitude)));
+    image.append(dot);
+  });
+  return image;
+}
+function showAspects(output, aspects) {
+  output.append(node("h3", t("Aspects", "Аспектууд")));
+  if (!aspects.length) output.append(node("p", t("No aspects within 6°.", "6°-ын дотор аспект алга.")));
+  else list(output, aspects.map((a) => {
+    const state = {applying:t("applying","ойртож буй"), separating:t("separating","холдож буй"), exact:t("exact","яг")};
+    return word(a.a)+" · "+word(a.b)+" · "+word(a.aspect)+" · "+angle(a.orb)
+      +(a.state ? " · "+state[a.state] : "");
+  }));
+}
+function showChart(output, data) {
+  output.append(node("p", t("Tropical zodiac · Equal houses", "Тропик зодиак · Тэнцүү ордны систем")+" · "+data.utc),
+    node("p", t("Ascendant", "Асцендент")+" "+word(data.ascendant_sign)+" "+angle(data.ascendant)
+      +" · MC "+angle(data.midheaven)+" · "+t("Moon elongation","Сарны элонгаци")+" "+angle(data.moon_elongation)),
+    wheel(data));
+  list(output, data.planets.map((p) => word(p.body)+" · "+word(p.sign)+" · "+angle(p.longitude)
+    +" · "+t("House","Орд")+" "+p.house+(p.retrograde ? " · R" : "")));
+}
+function chartPage(section) {
+  const form = node("form");
+  if (route === "compatibility") {
+    chartInputs(form,"a_",t("Person A","А хүн"));
+    chartInputs(form,"b_",t("Person B","Б хүн"));
+  } else chartInputs(form,"",t("Time and location","Цаг ба байршил"));
+  if (route === "horary") {
+    field(form,"question",t("Question","Асуулт"),{maxlength:"500"});
+    const select = node("select",null,{name:"category",id:"category"});
+    for (const [id,en,mn] of [["general","General","Ерөнхий"],["relationship","Relationship","Харилцаа"],["career","Career","Ажил"],["money","Money","Мөнгө"],["property","Property","Үл хөдлөх"],["travel","Travel","Аялал"],["education","Education","Боловсрол"]]) {
+      select.append(node("option",t(en,mn),{value:id}));
+    }
+    form.append(node("label",t("Topic","Сэдэв"),{for:"category"}),select);
+  }
+  form.append(node("button",t("Calculate","Тооцоолох"),{class:"primary"}));
+  section.append(form);
+  const output = resultContainer(section);
+  asyncForm(form,output,async (fields) => {
+    const input = route === "compatibility" ? {a:chartInput(fields,"a_"),b:chartInput(fields,"b_")} : chartInput(fields);
+    if (route === "horary") Object.assign(input,{category:fields.category,question:fields.question});
+    const result = await api("/api/"+(route === "birth-chart" ? "chart" : route),input);
+    output.replaceChildren();
+    if (route === "compatibility") {
+      output.append(node("h2",t("Person A","А хүн")));
+      showChart(output,result.a);
+      output.append(node("h2",t("Person B","Б хүн")));
+      showChart(output,result.b);
+    } else showChart(output,result);
+    showAspects(output,result.aspects);
+    if (result.rules) {
+      output.append(node("h3",t("Traditional significators","Уламжлалт сигнификатор")),node("p",result.question));
+      list(output,result.rules.map((rule) => t("House","Орд")+" "+rule.house+" · "+word(rule.sign)+" → "+word(rule.significator)));
+      output.append(node("h3",t("Planetary conditions","Гарагийн төлөв")));
+      list(output,result.conditions.map((entry) => {
+        const flags = ["domicile","detriment","exaltation","fall"].filter((key) => entry[key]);
+        if (entry.solar_condition) flags.push(entry.solar_condition);
+        return word(entry.body)+" · "+(flags.map(word).join(" · ") || "—");
+      }));
+      output.append(node("h3",t("Domicile reception","Өөрийн ордоор хүлээн авах")));
+      list(output,result.receptions.map((entry) => word(entry.host)+" ← "+word(entry.guest)));
+      output.append(node("p",t("Equal-house adaptation. The report applies selected traditional rules.",
+        "Тэнцүү ордны хувилбар. Тайланд уламжлалт дүрмүүдээс сонгон хэрэглэсэн.")),
+        link("/tarot#lilly-1647","William Lilly · Christian Astrology"));
+    }
+    output.append(link("/tarot#astronomy-engine","Astronomy Engine 2.1.19"));
+  });
+}
+function moonPage(section) {
+  const form = node("form");
+  field(form,"month",t("Month (UTC)","Сар (UTC)"),{type:"month",min:"1900-01",max:"2100-12"},
+    new Date().toISOString().slice(0,7));
+  form.append(node("button",t("View lunar phases","Сарны мөчлөг харах"),{class:"primary"}));
+  section.append(form);
+  const output = resultContainer(section);
+  asyncForm(form,output,async ({month}) => {
+    const data = await api("/api/moon?month="+encodeURIComponent(month));
+    const phases = [t("New Moon","Шинэ сар"),t("First quarter","Эхний дөрөвний нэг"),
+      t("Full Moon","Тэргэл сар"),t("Last quarter","Сүүлийн дөрөвний нэг")];
+    output.replaceChildren();
+    list(output,data.events.map((event) => phases[event.quarter]+" · "+event.utc));
+    output.append(link("/tarot#astronomy-engine","Astronomy Engine 2.1.19"));
+  });
+  form.requestSubmit();
+}
+async function zodiacPage(section) {
+  const output = resultContainer(section);
+  try {
+    const data = await api("/api/zodiac");
+    const grid = node("div",null,{class:"grid"});
+    const cards = path[1] ? data.signs.filter((entry) => entry.id === path[1]) : data.signs;
+    for (const entry of cards) {
+      const card = node("article",null,{class:"card"});
+      const title = node("h3");
+      title.append(link("/zodiac/"+entry.id,entry.symbol+" "+word(entry.id)));
+      card.append(title,node("p",entry.from+"° ≤ λ < "+entry.to+"°"),
+        node("p",word(entry.element)+" · "+word(entry.modality)),
+        node("p",t("Traditional ruler","Уламжлалт захирагч")+" · "+word(entry.ruler)),
+        node("p",["exaltation","detriment","fall"].filter((key) => entry[key])
+          .map((key) => word(key)+" · "+word(entry[key])).join(" / ")),
+        link("/tarot#lilly-1647",t("Source","Эх сурвалж")));
+      grid.append(card);
+    }
+    if (path[1]) output.append(link("/zodiac",t("All signs","Бүх орд")));
+    output.append(node("p",t("Traditional Western · Tropical","Өрнийн уламжлалт · Тропик")),grid);
+  } catch (error) { output.textContent = message(error); }
+}
+function universePage() {
+  const section = node("section",null,{class:"cosmos"});
+  const canvas = node("canvas",null,{tabindex:"0","aria-label":t(
+    "Stylized 3D scene. Use arrow keys to rotate the view.",
+    "Уран сайхны 3D дүрслэл. Суман товчоор эргүүлнэ.")});
+  const toggle = node("button",t("Switch Moon / Saturn","Сар / Санчир солих"),{"aria-pressed":"false"});
+  const zoomIn = node("button","+",{"aria-label":t("Zoom in","Ойртуулах")});
+  const zoomOut = node("button","−",{"aria-label":t("Zoom out","Холдуулах")});
+  const controls = node("div",null,{class:"cosmos-buttons"});
+  controls.append(toggle,zoomIn,zoomOut);
+  const primary = link("/birth-chart",t("Explore your chart","Төрөхийн зураглалаа үзэх"));
+  primary.className = "primary";
+  const note = node("p",t("Interactive illustration · Positions and surface details are stylized.",
+    "Интерактив дүрслэл · Байрлал, гадаргууг уран сайхны аргаар дүрсэлсэн."));
+  section.append(canvas,node("h1",t("THE UNSEEN KNOWS.","ТАНЫ МЭДЭХИЙГ ХҮСЭЖ БУЙ ҮНЭН.")),
+    note,controls,primary);
+  main.append(section);
+  function fallback() {
+    controls.hidden = true;
+    controls.style.display = "none";
+    canvas.removeAttribute("tabindex");
+    note.textContent = t("3D is unavailable on this device. You can still explore the charts.",
+      "Энэ төхөөрөмжид 3D дүрслэл ажиллахгүй байна. Та зураглалаа тооцоолж болно.");
+  }
+  import("/universe.js").then(({startUniverse}) => startUniverse(canvas,toggle,zoomIn,zoomOut,fallback)).catch(fallback);
+}
+
+document.documentElement.lang = language === MN ? "mn" : "en";
+const lang = document.getElementById("lang");
+lang.textContent = t("МН","EN");
+lang.setAttribute("aria-label",t("Монгол хэл рүү шилжих","Switch to English"));
+lang.addEventListener("click",() => {
+  localStorage.setItem("horary-lang",language === MN ? "en" : "mn");
+  location.reload();
+});
+const navigation = document.getElementById("navigation");
+for (const page of ["universe","zodiac","tarot","birth-chart","compatibility","horary","moon"]) {
+  const item = link("/"+page,word(page));
+  if (page === route) item.setAttribute("aria-current","page");
+  navigation.append(item);
+}
+document.getElementById("evidence").textContent = t("Sources","Эх сурвалж");
+document.title = "HORARY · "+word(route);
+if (route === "universe") universePage();
+else {
+  const section = node("section");
+  section.append(node("h1",path[1] ? word(path[1]) : word(route)));
+  main.append(section);
+  if (route === "moon") moonPage(section);
+  else if (route === "zodiac") zodiacPage(section);
+  else chartPage(section);
+}

@@ -72,6 +72,27 @@ class ApiTests(unittest.TestCase):
                     self.assertEqual(db.execute("SELECT question FROM readings WHERE id = ?",
                                                 (result["id"],)).fetchone()[0], "Ямар сонголт байна?")
 
+    def test_observatory_routes_and_calculators(self):
+        for path in ("/", "/universe", "/tarot", "/moon", "/zodiac", "/zodiac/aries",
+                     "/birth-chart", "/compatibility", "/horary"):
+            with urlopen(f"http://127.0.0.1:{self.server.server_port}{path}", timeout=5) as page:
+                self.assertEqual(page.status, 200)
+                self.assertIn(b"HORARY", page.read())
+        data = {"local":"2024-04-09T02:21:00", "timezone":"Asia/Ulaanbaatar",
+                "latitude":47.918, "longitude":106.917}
+        status, result = self.api("/api/chart", data)
+        self.assertEqual(status, 200)
+        self.assertEqual(len(result["planets"]), 10)
+        self.assertEqual(len(self.api("/api/zodiac")[1]["signs"]), 12)
+        self.assertEqual(len(self.api("/api/moon?month=2024-04")[1]["events"]), 4)
+        self.assertEqual(self.api("/api/compatibility", {"a":data,"b":data})[0], 200)
+        _, horary = self.api("/api/horary", dict(data, category="career", question="What matters?"))
+        self.assertEqual([rule["house"] for rule in horary["rules"]], [1,10])
+        self.assertEqual(len(horary["conditions"]), 7)
+        with self.assertRaises(HTTPError) as error:
+            self.api("/api/chart", dict(data, timezone="invalid"))
+        self.assertEqual(error.exception.code, 400)
+
     def test_invalid_draws(self):
         for payload in ([], {"spread": []}, {"spread": "single", "deck": "visconti-sforza"},
                         {"spread": "single", "question": "x" * 501}):

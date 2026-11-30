@@ -1,38 +1,60 @@
 # HORARY
 
-HORARY is a bilingual Tarot catalogue and reading service for symbolic reflection. This initial release implements the Tarot catalogue, draw workflow and source registry.
+Bilingual cosmic observatory and source-linked astrology and Tarot tools.
 
 ## Run locally
 
-Use Python 3.12 or later. There are no third-party runtime dependencies.
+Use Python 3.12 or later with the IANA time zone database installed.
 
-```bash
-python3 -m unittest -v
-python3 app.py
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m unittest -v
+python app.py
 ```
 
-Open http://127.0.0.1:8080. Set `PORT` or `HORARY_HOST` to change the listen address and `HORARY_DB` to place the SQLite database on a persistent volume. The default database is `var/horary.sqlite3`.
+Open http://127.0.0.1:8080. The app serves its own assets. Set `PORT` and `HORARY_HOST` to configure the listener and `HORARY_DB` to put SQLite on a persistent volume. The default is `var/horary.sqlite3`. For incremental deploys, snapshot the database before rollout and use a persistent volume with backups. Use SQLite's backup API or a consistent volume snapshot.
 
-The bundled server is for development. Before public deployment, use a production-serving adapter with request limits, TLS, access logging that excludes question contents, and an explicit data retention policy. Questions are optional and are stored verbatim in SQLite. There is no public history endpoint. Back up SQLite via its backup API or a consistent volume snapshot.
+The bundled HTTP server is for development and internal review. Production release needs a production-serving adapter, TLS, request and concurrency limits, retention policy, and operational monitoring. Chart requests remain transient. Optional Tarot questions are stored verbatim in SQLite and have no public history endpoint.
 
-## Dataset and citations
+## Application routes
+
+| Route | Function |
+| --- | --- |
+| `/`, `/universe` | Interactive WebGL Moon and Saturn illustration with rotation, zoom, keyboard controls, and a reduced-motion path |
+| `/tarot` | Searchable catalogue, seven server-side spreads, approved interpretations, and source registry |
+| `/zodiac`, `/zodiac/:sign` | Twelve traditional Western tropical signs and dignity metadata |
+| `/birth-chart` | Planetary longitudes, latitudes, speed, chart angles, equal houses, and aspects |
+| `/compatibility` | Two calculated charts and cross-chart aspects |
+| `/horary` | Equal-house adaptation with selected significators, dignities, solar conditions, and domicile reception |
+| `/moon` | UTC dates for the four primary lunar phases in a selected month |
+
+## Calculation methodology
+
+- `POST /api/chart`, `POST /api/horary`, and `POST /api/compatibility` take local wall time with seconds, an IANA zone, latitude, and east-positive longitude. Ambiguous and nonexistent wall times are rejected, and accepted timestamps preserve the original value plus UTC. Supported input years are 1900–2100.
+- The pinned [Astronomy Engine 2.1.19](https://github.com/cosinekitty/astronomy/tree/v2.1.19) dependency provides aberration-corrected geocentric vectors and ecliptic-of-date angles. It is MIT licensed. The repository does not redistribute Swiss Ephemeris or install it. Position and lunar-month results use bounded in-process caches.
+- Ascendant is the eastern intersection of the horizon and true ecliptic of date. Midheaven is the upper meridian intersection. The first house starts at the Ascendant and subsequent cusps increment by 30°. MC need not coincide with the tenth cusp. The 6° aspect tolerance is a project convention. The applying/separating label checks local relative motion over one minute and does not predict perfection.
+- Traditional rulerships and selected conditions reference [William Lilly, Christian Astrology (1647), Book I](https://wellcomecollection.org/works/mgg37ncu), especially pp. 104 and 113. Category-to-house mapping is an editorial configuration. The report does not calculate void of course, translation, collection, prohibition, or radicality.
+- `GET /api/moon?month=YYYY-MM` returns primary phases in UTC. Acceptance fixtures compare to the [USNO 2024 equinox](https://aa.usno.navy.mil/calculated/seasons?year=2024) and [USNO lunar phases](https://aa.usno.navy.mil/calculated/moon/phases?date=2024-03-23&format=p&nump=5&submit=Get+Data). These fixtures do not independently certify every planetary position or chart angle.
+- The landing scene uses original procedural GLSL materials and an illustrative camera. Its object positions and textures are artistic. The chart wheel uses calculated data.
+
+## Dataset inventory and artwork rights
 
 | Data | Coverage | Source |
 | --- | --- | --- |
 | Rider–Waite–Smith | 78 catalogue identities, 22 majors and 56 minors | [Waite, The Pictorial Key to the Tarot, Parts II–III](https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot) |
-| Traditional meanings | Three cards, two orientations, English and Mongolian. Each is an original, selective paraphrase. | [Waite, Part III §3, p. 283](https://en.wikisource.org/wiki/Page:The_Pictorial_Key_to_the_Tarot.pdf/296) |
+| Traditional meanings | Three cards, two orientations, English and Mongolian. Original selective paraphrases. | [Waite, Part III §3, p. 283](https://en.wikisource.org/wiki/Page:The_Pictorial_Key_to_the_Tarot.pdf/296) |
+| Marseille | Reference to Jean Noblet's deck | [Bibliothèque nationale de France](https://catalogue.bnf.fr/ark:/12148/cb43634904c) |
 | Visconti–Sforza | Collection reference for MS M.630.1–35 | [The Morgan Library & Museum](https://www.themorgan.org/manuscript/158525) |
-| Horary primary reference | Bibliographic entry | [Lilly, Christian Astrology, 1647](https://wellcomecollection.org/works/mgg37ncu) |
-| Ephemeris reference | Bibliographic entry | [NASA JPL Horizons](https://ssd.jpl.nasa.gov/horizons/app.html) |
+| Zodiac | 12 sign sectors with traditional rulers, elements, modalities, and selected dignities | [Lilly, Christian Astrology](https://wellcomecollection.org/works/mgg37ncu) |
 
-Source metadata is available at `/api/sources`. The catalogue includes original-language identity labels, canonical major numbers (Strength VIII, Justice XI), and minor suit plus rank. The UI and selected interpretations support MN and EN. Artwork rights status is pending review. No image files or third-party ephemeris libraries ship with the application. Source links do not grant republication rights.
+Sources are available at `/api/sources`. Artwork rights remain pending review. The release includes no historical card image reproductions. Source links do not grant republication rights.
 
-## Draw methodology
+`POST /api/readings` samples distinct cards with the operating system random generator and assigns each card an independent 50% chance of reversal. The draw is persisted in one transaction with UTC timestamp, question, versions, positions, and orientations. The result includes only approved meanings. Spread positions are editorial layouts.
 
-`POST /api/readings` accepts JSON with `spread`, an optional `question` of up to 500 characters and an optional `deck` (currently `rws`). The server samples distinct IDs using the operating system random generator. Each card independently receives a 50% chance of reversal. A transaction records the question, UTC timestamp, dataset and interpretation versions, card IDs, positions and orientations. The API returns only approved interpretations for the selected orientation and version. Positions use editorial layouts, including the Celtic Cross variant in this release.
+## Validation and outstanding scope
 
-## Validation and open work
+Python tests check the HTTP routes, draw storage, invalid inputs, inventory, artwork constraint, IANA zone handling, aspect behavior, and USNO reference fixtures. GitHub Actions is configured to install the pinned dependency, run the tests and check the JavaScript syntax.
 
-The automated integration tests start the HTTP server with a temporary database. They verify all seven spreads, draw persistence, source links, the 78-card inventory, suit ranks, key numbering, bilingual interpretation records, invalid requests and the artwork publication constraint.
-
-Artwork provenance and clearance by image, comprehensive card meanings and translations, Marseille and item-level Visconti catalogues, Zodiac data, an independently validated ephemeris and Horary engine, full 3D, AI interpretation and the auditable admin CMS are pending. No planetary positions or chart judgments are produced. An ephemeris library selection and distribution review will be required before adding the calculation service.
+Outstanding work includes per-image clearance and full Tarot texts, item-level historical decks, sidereal tracks and further chart benchmark fixtures, full Horary rule coverage, 3D chart and Tarot scenes, daily forecasts, AI, research CMS, accounts, subscriptions, payment and production rollout. The Python/SQLite and native WebGL architecture is retained for this increment. Next.js, React Three Fiber and PostgreSQL migration remain outstanding.

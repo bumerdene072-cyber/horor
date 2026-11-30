@@ -8,7 +8,7 @@ const labels = {
   relationship: ["Relationship", "Харилцаа"], career: ["Career", "Ажил мэргэжил"],
   decision: ["Decision", "Шийдвэр"],
 };
-let locale = "mn";
+let locale = localStorage.getItem("horary-lang") === "en" ? "en" : "mn";
 let catalog;
 let sourceMap = new Map();
 let reading;
@@ -79,6 +79,7 @@ function render() {
 }
 el("language").addEventListener("click", () => {
   locale = translate("mn", "en");
+  localStorage.setItem("horary-lang", locale);
   render();
 });
 el("filter").addEventListener("input", renderCards);

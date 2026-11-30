@@ -7,7 +7,10 @@ from contextlib import closing
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
+
+from charts import chart, compatibility, horary, moon_calendar, zodiac
 
 from catalog import ACCESSED, DECKS, INTERPRETATIONS, SOURCES, SPREADS, VERSION, card_rows
 
@@ -15,6 +18,13 @@ ROOT = Path(__file__).resolve().parent
 DEFAULT_DB = ROOT / "var" / "horary.sqlite3"
 STATIC = {"/": ("index.html", "text/html"), "/site.css": ("site.css", "text/css"),
           "/site.js": ("site.js", "text/javascript")}
+TOOLS_PAGES = {"/universe", "/zodiac", "/birth-chart", "/compatibility", "/horary", "/moon"}
+STATIC.update({path: ("observatory.html", "text/html") for path in TOOLS_PAGES})
+STATIC.update({"/observatory.js": ("observatory.js", "text/javascript"),
+               "/universe.js": ("universe.js", "text/javascript")})
+STATIC["/tarot"] = STATIC["/"]
+STATIC["/"] = STATIC["/universe"]
+CALCULATIONS = {"/api/chart": chart, "/api/horary": horary, "/api/compatibility": compatibility}
 MAX_BODY = 8192
 
 
@@ -126,7 +136,22 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(status, json.dumps(data, ensure_ascii=False).encode(), "application/json")
 
     def do_GET(self):
-        path = self.path.split("?", 1)[0]
+        url = urlsplit(self.path)
+        path = url.path
+        if path.startswith("/zodiac/") and path.split("/")[-1] in {row["id"] for row in zodiac()}:
+            path = "/zodiac"
+        if path == "/api/zodiac":
+            self.json_reply(200, {"system": "traditional-western-tropical", "signs": zodiac()})
+            return
+        if path == "/api/moon":
+            try:
+                month = parse_qs(url.query, max_num_fields=8).get("month", [""])[0]
+                result = moon_calendar(month)
+            except ValueError as error:
+                self.json_reply(400, {"error": str(error)})
+                return
+            self.json_reply(200, result)
+            return
         if path in STATIC:
             filename, content_type = STATIC[path]
             self.reply(200, (ROOT / filename).read_bytes(), content_type)
@@ -146,7 +171,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.json_reply(404, {"error": "not-found"})
 
     def do_POST(self):
-        if self.path != "/api/readings":
+        if self.path != "/api/readings" and self.path not in CALCULATIONS:
             self.json_reply(404, {"error": "not-found"})
             return
         if self.headers.get_content_type() != "application/json":
@@ -162,6 +187,9 @@ class Handler(BaseHTTPRequestHandler):
             self.json_reply(400, {"error": "invalid-json"})
             return
         try:
+            if self.path in CALCULATIONS:
+                self.json_reply(200, CALCULATIONS[self.path](payload))
+                return
             with closing(connect(self.server.db_path)) as db:
                 result = draw(db, payload)
         except ValueError as error:

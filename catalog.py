@@ -4,6 +4,8 @@ VERSION = "2026.11.30.1"
 ACCESSED = "2026-11-30"
 
 SOURCES = [
+    ("bnf-noblet", "Jeu de tarot à enseignes italiennes dit tarot Noblet", "Jean Noblet", "ca. 1659", "Bibliothèque nationale de France", "https://catalogue.bnf.fr/ark:/12148/cb43634904c", "collection catalogue", "Bibliographic record", "source-checked"),
+    ("astronomy-engine", "Astronomy Engine 2.1.19", "Don Cross", None, "Astronomy Engine", "https://github.com/cosinekitty/astronomy/tree/v2.1.19", "technical reference", "Python API, angle and phase computation", "source-checked"),
     ("waite-1922-p283", "The Greater Arcana and Their Divinatory Meanings", "Arthur Edward Waite", "1922", "Wikisource", "https://en.wikisource.org/wiki/Page:The_Pictorial_Key_to_the_Tarot.pdf/296", "primary", "Part III, section 3, p. 283", "source-checked"),
     ("waite-1922", "The Pictorial Key to the Tarot", "Arthur Edward Waite", "1922 reprint, first published 1910", "Wikisource", "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot", "primary", "Parts II–III", "source-checked"),
     ("morgan-m630", "Visconti-Sforza Tarot Cards, MS M.630.1–35", "The Morgan Library & Museum", None, "The Morgan Library & Museum", "https://www.themorgan.org/manuscript/158525", "collection catalogue", "Curatorial comments", "source-checked"),
@@ -12,6 +14,7 @@ SOURCES = [
 ]
 DECKS = [
     ("rws", "Rider–Waite–Smith", "Pamela Colman Smith", "William Rider & Son", "waite-1922", "complete-inventory", 78),
+    ("marseille-noblet", "Tarot de Marseille · Jean Noblet", "Jean Noblet", None, "bnf-noblet", "collection-reference", None),
     ("visconti-sforza", "Visconti–Sforza · MS M.630", None, None, "morgan-m630", "collection-reference", None),
 ]
 MAJORS = (

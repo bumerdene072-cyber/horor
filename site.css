@@ -32,3 +32,29 @@ button:disabled { opacity: .65; cursor: wait; }
 .card { padding: 1rem; min-width: 0; border: 1px solid var(--line); border-radius: .7rem; background: linear-gradient(142deg, #2b2634, #1b1b21); overflow-wrap: anywhere; }
 .card p { margin: .4rem 0 .65rem; font-size: .88rem; }
 #reading .card { background: radial-gradient(ellipse at top right, #392f41, #1b1b21 70%); }
+
+.observatory { background: #080b12; min-height: 100vh; }
+.observatory header { position: relative; z-index: 1; }
+.observatory nav { font-size: .88rem; }
+.observatory nav a[aria-current] { color: white; }
+.observatory footer { width: min(90%,72rem); margin: 2rem auto; }
+.cosmos { min-height: min(85vh, 54rem); display: grid; align-content: end; position: relative; isolation: isolate; overflow: hidden; padding: 2rem; }
+.cosmos canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; touch-action: pan-y; background: radial-gradient(ellipse at 70% 32%, #222537, #090c14 65%); }
+.cosmos h1 { max-width: 12ch; text-shadow: 0 2px 18px #000; }
+.cosmos p { max-width: 40ch; text-shadow: 0 2px 9px #000; }
+.cosmos .primary { display: inline-block; text-decoration: none; padding: .75rem 1rem; width: fit-content; border-radius: .4rem; }
+.cosmos-buttons { display: flex; gap: .5rem; flex-wrap: wrap; }
+.observatory form { width: min(100%, 42rem); max-width: none; }
+.observatory fieldset { display: grid; min-width: 0; gap: .5rem; padding: 1rem; border: 1px solid var(--line); }
+.observatory .results { margin-top: 1.5rem; overflow-wrap: anywhere; }
+.chart-wheel { width: min(100%, 31rem); display: block; margin: 1rem auto; }
+.chart-wheel circle, .chart-wheel line { stroke: #857653; stroke-width: 1; }
+.chart-wheel text { fill: #f3ddb0; font-size: 9px; text-anchor: middle; dominant-baseline: central; }
+.chart-wheel .planet-dot { fill: #e1c58d; }
+.observatory .result-list { columns: 2 17rem; padding-inline-start: 1.4rem; }
+.observatory .result-list li { break-inside: avoid; }
+@media (max-width: 600px) {
+  .observatory nav { order: 3; width: 100%; gap: .55rem .9rem; }
+  .observatory header button { margin-left: auto; }
+  .cosmos { padding: 1rem; }
+}
