@@ -41,3 +41,5 @@ button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:
   .viewport::after{background:linear-gradient(0deg,#050509ee 0%,transparent 57%)}
 }
 @media(prefers-reduced-motion:reduce){.tarot-fan figure{animation:none}}
+textarea {font:inherit;color:inherit;background:#1a1421;border:1px solid var(--line);padding:.6rem;min-width:min(24rem,90vw);}
+.record details {font-size:.86rem;overflow-wrap:anywhere;}
