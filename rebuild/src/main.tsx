@@ -8,8 +8,9 @@ const signs=[..."♈♉♊♋♌♍♎♏♐♑♒♓"];
 const phaseNames=["Шинэ сар","Эхний дөрөвний нэг","Тэргэл сар","Сүүлийн дөрөвний нэг"];
 type Sign={id:string;symbol:string;from:number;to:number;modality:string;element:string;ruler:string};
 type MoonEvent={quarter:number;utc:string};
+type MoonSummary={illumination_percent:number;age_days:number;phase_longitude:number;next_new_utc:string;next_full_utc:string};
 type Card={id:string;name:string;arcana:string;suit?:string;rank?:number;card_number?:number;orientation?:string};
-type Chart={utc:string;ascendant:number;midheaven:number;planets:{body:string;longitude:number;house:number;retrograde:boolean}[]};
+type Chart={utc:string;ascendant:number;midheaven:number;rules?:{house:number;significator:string}[];aspects?:{a:string;b:string;aspect:string;orb:number;state?:string}[];planets:{body:string;longitude:number;house:number;retrograde:boolean}[]};
 type Catalogue={cards:Card[];spreads:Record<string,[string,string][]>};
 type Artwork=Record<string,string>;
 
@@ -44,12 +45,21 @@ function ReadState({waiting,error,retry}:{waiting:boolean;error:string;retry:()=
   if(error)return <p role="alert">{error} <button onClick={retry}>Дахин оролдох</button></p>;
   return waiting ? <p role="status">Өгөгдөл ачаалж байна…</p> : null;
 }
-function MoonResearch(){
+function MoonResearch({onPhase}:{onPhase:(angle:number)=>void}){
+  const current=useLoad<MoonSummary>("/api/moon/current");
   const [month,setMonth]=useState(new Date().toISOString().slice(0,7));
   const {value,error,retry}=useLoad<{events:MoonEvent[]}>("/api/moon?month="+encodeURIComponent(month));
-  return <><label>Хуанлийн сар (UTC)<input type="month" value={month} onChange={e=>{if(e.target.value)setMonth(e.target.value);}}/></label>
+  return <>
+   <ReadState waiting={!current.value} error={current.error} retry={current.retry}/>
+   {current.value&&<div className="record">
+    <p>Гэрэлтэлт <strong>{current.value.illumination_percent.toFixed(1)}%</strong> · Сарны нас <strong>{current.value.age_days.toFixed(1)} хоног</strong></p>
+    <p>Дараагийн шинэ сар <time>{current.value.next_new_utc}</time></p>
+    <p>Дараагийн тэргэл сар <time>{current.value.next_full_utc}</time></p>
+    <button onClick={()=>onPhase(current.value!.phase_longitude)}>Одоогийн фазыг 3D-д харах ↑</button>
+   </div>}
+   <label>Хуанлийн сар (UTC)<input type="month" value={month} onChange={e=>{if(e.target.value)setMonth(e.target.value);}}/></label>
    <ReadState waiting={!value} error={error} retry={retry}/>
-   {value&&<ul className="catalogue">{value.events.map(event=><li key={event.utc}><strong>{phaseNames[event.quarter]}</strong><time>{event.utc}</time></li>)}</ul>}
+   {value&&<ul className="catalogue">{value.events.map(event=><li key={event.utc}><button onClick={()=>onPhase(event.quarter*90)}>{phaseNames[event.quarter]} ↑</button><time>{event.utc}</time></li>)}</ul>}
    <a href="https://science.nasa.gov/moon/moon-phases/">NASA Science · Сарны фаз</a></>;
 }
 function ZodiacResearch(){
@@ -96,20 +106,22 @@ function TarotResearch(){
     <p><a href="https://tarostarot.com/tarot-card-data">1909 RWS дүрслэл · Taro’s Tarot / Holly Voley</a> · <a href="https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3">Уэйтийн түүхэн тайлал</a></p>
     </>;
 }
-function HoraryResearch(){
+function HoraryResearch({onChart}:{onChart:(chart:Chart)=>void}){
   const [chart,setChart]=useState<Chart>(),[status,setStatus]=useState(""),[busy,setBusy]=useState(false);
   async function calculate(event:FormEvent<HTMLFormElement>){
     event.preventDefault();if(busy)return;
     const f=new FormData(event.currentTarget);
     const wall=String(f.get("local"));
-    const input={local:wall.length===16?wall+":00":wall,timezone:f.get("timezone"),latitude:Number(f.get("latitude")),longitude:Number(f.get("longitude"))};
+    const input={local:wall.length===16?wall+":00":wall,timezone:f.get("timezone"),latitude:Number(f.get("latitude")),longitude:Number(f.get("longitude")),question:f.get("question"),category:f.get("category")};
     setBusy(true);setStatus("");setChart(undefined);
-    try{setChart(await post<Chart>("/api/chart",input));}
+    try{const result=await post<Chart>("/api/staging/horary",input);setChart(result);onChart(result);}
     catch(e){setStatus((e as Error).message);}finally{setBusy(false);}
   }
   return <>
     <p>Astronomy Engine · тропик зодиак · тэнцүү байшин.</p>
     <form onSubmit={calculate}>
+      <label>Асуулт<input name="question" required maxLength={500}/></label>
+      <label>Сэдэв<select name="category"><option value="general">Ерөнхий</option><option value="career">Ажил</option><option value="relationship">Харилцаа</option></select></label>
       <label>Орон нутгийн огноо, цаг<input name="local" type="datetime-local" required/></label>
       <label>IANA цагийн бүс<input name="timezone" defaultValue="Asia/Ulaanbaatar" required/></label>
       <label>Өргөрөг<input name="latitude" type="number" step="any" min="-89" max="89" defaultValue="47.918" required/></label>
@@ -119,7 +131,9 @@ function HoraryResearch(){
     {status&&<p role="alert">{status}</p>}
     {chart&&<section aria-label="Тооцоолсон зураглал"><p>{chart.utc} · Асцендент {chart.ascendant.toFixed(2)}° · MC {chart.midheaven.toFixed(2)}°</p><ul className="catalogue">
       {chart.planets.map(p=><li key={p.body}><strong>{p.body}</strong>{p.longitude.toFixed(2)}° · {p.house} · {p.retrograde?"урвуу":"шулуун"}</li>)}
-    </ul></section>}
+    </ul><h3>Уламжлалт сигнификатор</h3><ul className="catalogue">{chart.rules?.map(rule=><li key={rule.house}>Байшин {rule.house} · {rule.significator}</li>)}</ul>
+    <h3>Аспект</h3><ul className="catalogue">{chart.aspects?.map(a=><li key={[a.a,a.b,a.aspect].join()}> {a.a} – {a.b} · {a.aspect} · {a.orb.toFixed(2)}° {a.state}</li>)}</ul>
+    </section>}
     <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine · аргачлал</a>
   </>;
 }
@@ -129,6 +143,8 @@ function App(){
   const [world,setWorld]=useState<World>(Object.hasOwn(worlds,initial)?initial as World:"hall");
   const [quality,setQuality]=useState<Quality>(matchMedia("(pointer: coarse)").matches?"performance":"balanced");
   const [reduced,setReduced]=useState(match.matches);
+  const [moonPhase,setMoonPhase]=useState<number>();
+  const [computed,setComputed]=useState<Chart>();
   useEffect(()=>{
     const motion=matchMedia("(prefers-reduced-motion: reduce)");
     const change=()=>setReduced(motion.matches);
@@ -140,7 +156,7 @@ function App(){
   return <>
    <div className="viewport">
     <div className="world-scene"><SceneBoundary><Suspense fallback={<p className="fallback">3D орчин ачаалж байна…</p>}>
-      <Scene world={world} quality={quality} reduced={reduced} onSelect={select}/>
+      <Scene world={world} quality={quality} reduced={reduced} phase={moonPhase} planets={computed?.planets} onSelect={select}/>
     </Suspense></SceneBoundary></div>
     <header><button className="brand" onClick={()=>select("hall")}>◈ HORARY</button>
       <label className="quality">Дүрслэл <select value={quality} onChange={e=>setQuality(e.target.value as Quality)}>
@@ -157,7 +173,7 @@ function App(){
    </div>
    <section id="research" className="research">
     <h2>{world==="hall"?"Судалгааны сан":worlds[world].label}</h2>
-    {world==="moon"?<MoonResearch/>:world==="zodiac"?<ZodiacResearch/>:world==="tarot"?<TarotResearch/>:world==="horary"?<HoraryResearch/>:
+    {world==="moon"?<MoonResearch onPhase={phase=>{setMoonPhase(phase);document.querySelector(".viewport")?.scrollIntoView();}}/>:world==="zodiac"?<ZodiacResearch/>:world==="tarot"?<TarotResearch/>:world==="horary"?<HoraryResearch onChart={setComputed}/>:
       <div className="signs">{destinations.map(id=><button key={id} onClick={()=>select(id)}>{worlds[id].label} ↗</button>)}</div>}
    </section>
   </>;
