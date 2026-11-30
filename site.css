@@ -131,3 +131,19 @@ button:disabled { opacity: .65; cursor: wait; }
   .flight-guide { display: none; }
   .cosmos-directory-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
+
+.cosmos-arrival[hidden] { display: none; }
+.cosmos-arrival {
+  width: min(19rem,calc(100% - 2.3rem)); padding: 1rem 1.15rem;
+  border: 1px solid #d8bb8066; border-top: 2px solid #dfba79;
+  background: #100e1cee; color: #f0e6d9;
+}
+.cosmos-arrival h2 { font-size: 1.45rem; }
+.cosmos-arrival p { margin: .45rem 0 .7rem; font-size: .81rem; color: #c8bbd2; }
+.cosmos-destination { padding: .35rem 0; background: transparent; border: 0; }
+@media (max-width: 760px) {
+  .cosmos-arrival { bottom: 10.1rem; right: 1.15rem; }
+  .cosmos-arrival p { display: none; }
+  .cosmos-arrival h2 { font-size: 1.1rem; }
+  .cosmos-stops button { padding-inline: .65rem; }
+}
