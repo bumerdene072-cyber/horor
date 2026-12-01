@@ -398,3 +398,45 @@ button:focus-visible, a:focus-visible, summary:focus-visible {
   .observatory-header .brand > svg{width:2.1rem;height:2.1rem}
   .header-research{padding-inline:.2rem}
 }
+
+/* Brandbook dashboard */
+.entrance {
+  min-height:0;
+  justify-content:normal;
+  background:radial-gradient(ellipse at 58% 72%,#312071,#09051e 78%);
+}
+.entrance .observatory-header { min-height:76px;background:linear-gradient(180deg,#07051dc4,#10082716);border-color:#a261b033; }
+.entrance .overlay { min-height:clamp(275px,24vw,410px);margin:0 clamp(1rem,8.1vw,8rem);padding-top:clamp(3rem,4.8vw,5rem); }
+.entrance .cosmic-art img { height:100%;object-position:center 43%; }
+.entrance::after { background:linear-gradient(90deg,#09051cb5,transparent 58%),linear-gradient(0deg,#09051de6,transparent 32%); }
+.entrance .world-nav { margin-top:0;margin-bottom:1rem; }
+.entrance .world-card:hover { border-color:#ffda8b;box-shadow:0 0 22px #c087fa8c,0 0 8px #ffb5659c; }
+.entrance .world-card-copy { text-align:center; }
+.entrance .world-card-art { aspect-ratio:1.95; }
+.cosmic-shortcuts { grid-template-columns:1.38fr 1fr .88fr .95fr; }
+.cosmic-shortcuts article { border-color:#bc93ffba;box-shadow:inset 0 0 14px #542d9e96,0 0 15px #6138ac6e;min-height:200px; }
+.cosmic-shortcuts h2 { display:flex;align-items:center;gap:.44rem;margin:0 0 .55rem; }
+.shortcut-zodiac > img { position:absolute;right:0;bottom:0;z-index:0;width:56%!important;height:87%!important;mask-image:linear-gradient(90deg,transparent,#000 35%); }
+.shortcut-zodiac > :not(img) { position:relative; }
+.shortcut-zodiac p { max-width:13ch;min-height:3.2rem; }
+.shortcut-tarot,.shortcut-compatibility { display:flex;flex-direction:column;align-items:flex-start;gap:.35rem; }
+.cosmic-shortcuts :is(.shortcut-tarot,.shortcut-compatibility) img { height:clamp(75px,7vw,108px);object-fit:contain; }
+.shortcut-calendar .calendar-month { display:flex;justify-content:space-between;align-items:center;gap:.25rem;font-size:.75rem; }
+.cosmic-shortcuts .calendar-month button { padding:.05rem .36rem;min-height:38px;background:#1b1043;color:#ffe4b0;font-size:1.08rem; }
+.calendar-grid { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:.13rem;font-size:.65rem;margin:.3rem 0 .55rem; }
+.calendar-grid > * { min-height:1.15rem;display:grid;place-items:center; }
+.calendar-grid b { color:#e6cafa; }
+.calendar-grid .calendar-phase { background:#f4bb64;color:#241206;border-radius:.55rem;font-weight:700; }
+.visually-hidden { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0; }
+.cosmic-footer { width:min(86rem,calc(100% - 2.25rem));margin:0 auto 1rem;padding:.85rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem;border:1px solid #ae81e084;border-radius:1rem;background:#130b36; }
+.cosmic-footer > div { display:flex;flex-wrap:wrap;gap:.45rem; }
+.cosmic-footer button { white-space:nowrap; }
+@media(max-width:900px){.cosmic-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){
+ .entrance .overlay{min-height:auto;padding-top:clamp(10.5rem,44vw,17rem);margin:0 1rem .55rem}
+ .entrance .cosmic-art img{height:auto}
+ .cosmic-shortcuts{width:calc(100% - 1.5rem);gap:.55rem}
+ .cosmic-shortcuts article{padding:.65rem}
+ .shortcut-zodiac>img{opacity:.64}
+}
+@media(max-width:350px){.cosmic-shortcuts{grid-template-columns:1fr}}

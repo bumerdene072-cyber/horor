@@ -88,6 +88,38 @@ function LunarStatus({onOpen}:{onOpen:()=>void}) {
   </aside>;
 }
 
+function MoonCalendarPreview() {
+  const [month,setMonth]=useState(()=>new Date().toISOString().slice(0,7));
+  const [year,number]=month.split("-").map(Number);
+  const first=new Date(Date.UTC(year,number-1,1));
+  const offset=(first.getUTCDay()+6)%7;
+  const days=new Date(Date.UTC(year,number,0)).getUTCDate();
+  const phases=useLoad<{events:MoonEvent[]}>("/api/moon?month="+encodeURIComponent(month));
+  const eventDays=new Map(phases.value?.events.map(event=>[new Date(event.utc).getUTCDate(),event.quarter]));
+  function move(step:number){
+    setMonth(new Date(Date.UTC(year,number-1+step,1)).toISOString().slice(0,7));
+  }
+  return <article className="shortcut-calendar">
+    <h2><WorldIcon world="moon"/> Сарны хуанли</h2>
+    <div className="calendar-month">
+      <button type="button" aria-label="Өмнөх сар" onClick={()=>move(-1)}>‹</button>
+      <strong>{year} оны {number}-р сар</strong>
+      <button type="button" aria-label="Дараагийн сар" onClick={()=>move(1)}>›</button>
+    </div>
+    <div className="calendar-grid" aria-label="Сарны үе шат, UTC">
+      {["Да","Мя","Лх","Пү","Ба","Бя","Ня"].map(day=><b key={day}>{day}</b>)}
+      {Array.from({length:offset},(_,i)=><span key={"empty"+i}/>)}
+      {Array.from({length:days},(_,i)=>{
+        const day=i+1,phase=eventDays.get(day);
+        return <span key={day} className={phase===undefined?undefined:"calendar-phase"}
+          title={phase===undefined?undefined:phaseNames[phase]}>{day}{phase!==undefined&&<span className="visually-hidden"> {phaseNames[phase]}</span>}</span>;
+      })}
+    </div>
+    {phases.error&&<p role="status">Үе шат түр ачаалагдсангүй.</p>}
+    <a href="/moon">Бүтэн хуанли <ActionIcon name="next"/></a>
+  </article>;
+}
+
 function MoonResearch({onPhase}:{onPhase:(angle:number)=>void}){
   const current=useLoad<MoonSummary>("/api/moon/current");
   const [month,setMonth]=useState(new Date().toISOString().slice(0,7));
@@ -287,10 +319,23 @@ export default function App(){
     </nav>
    </div>
    {entrance&&<div className="cosmic-shortcuts" aria-label="Зурхайн хэрэгслүүд">
-     <article><WorldIcon world="zodiac"/><h2>Зурхайн 12 орд</h2><p>Орд бүрийн махбод, төлөөлөгч гараг.</p><button onClick={()=>select("zodiac")}>Дэлгэрэнгүй <ActionIcon name="next"/></button></article>
-     <article><img src="/hall/portals/compatibility.webp" alt="" loading="lazy"/><h2>Зурхайн нийцэл</h2><p>Хоёр төрсөн зураглалыг харьцуулах.</p><a href="/compatibility">Дэлгэрэнгүй <ActionIcon name="next"/></a></article>
-     <article><WorldIcon world="tarot"/><h2>Тарогийн мэргэлэг</h2><p>78 картын сан, дэлгэлт, тайлал.</p><button onClick={()=>select("tarot")}>Карт үзэх <ActionIcon name="next"/></button></article>
-     <article><WorldIcon world="moon"/><h2>Сарны хуанли</h2><p>Шинэ сар, тэргэл сар тохиох цаг.</p><a href="/moon">Хуанли харах <ActionIcon name="next"/></a></article>
+     <article className="shortcut-zodiac">
+       <img src="/hall/portals/leo.webp" alt="" loading="lazy"/>
+       <h2><WorldIcon world="zodiac"/> Зурхайн 12 орд</h2>
+       <p>Орд бүрийн махбод, төлөөлөгч гараг.</p>
+       <button onClick={()=>select("zodiac")}>Дэлгэрэнгүй <ActionIcon name="next"/></button>
+     </article>
+     <article className="shortcut-compatibility">
+       <h2><ActionIcon name="chart"/> Зурхайн нийцэл</h2>
+       <img src="/hall/portals/compatibility.webp" alt="" loading="lazy"/>
+       <a href="/compatibility">Дэлгэрэнгүй <ActionIcon name="next"/></a>
+     </article>
+     <article className="shortcut-tarot">
+       <h2><WorldIcon world="tarot"/> Тарогийн мэргэлэг</h2>
+       <img src="/hall/portals/reading.webp" alt="" loading="lazy"/>
+       <button onClick={()=>select("tarot")}>Карт үзэх <ActionIcon name="next"/></button>
+     </article>
+     <MoonCalendarPreview/>
    </div>}
    <section id="research" className="research">
     <h2>{world==="hall"?"Судалгааны сан":worlds[world].label}</h2>
@@ -308,5 +353,10 @@ export default function App(){
       <div className="signs">{destinations.map(id=><button key={id} onClick={()=>select(id)}>{worlds[id].label} <ActionIcon name="launch"/></button>)}</div>}
     <PublishedTopics category={world}/>
    </section>
+    {entrance&&<footer className="cosmic-footer">
+      <button className="brand" onClick={()=>{select("hall");document.querySelector(".viewport")?.scrollIntoView();}}><ActionIcon name="home"/> HORARY.WORLD</button>
+      <div>{destinations.map(id=><button key={id} onClick={()=>{select(id);document.querySelector(".viewport")?.scrollIntoView();}}><WorldIcon world={id}/> {portals[id].title}</button>)}</div>
+      <a href="#research">Судалгааны сан</a>
+    </footer>}
   </>;
 }
