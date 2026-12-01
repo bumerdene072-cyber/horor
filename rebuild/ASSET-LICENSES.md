@@ -16,3 +16,7 @@
 ## Chamber models and GPU texture
 
 The four chamber mounts under `public/chambers` are original Blender geometry. Regenerate with `blender -b --python tools/model_chambers.py -- /tmp/horary-chambers` and pack each GLB with the pinned `gltfpack -c -km`. The Moon KTX2 is a derived encoding of the existing NASA LROC albedo. Decode the existing Base64 WebP, convert it to PNG, then encode with `basisu -ktx2 -y_flip -mipmap -q 180`. The runtime transcoder is copied from the pinned Three.js package during build.
+
+## Observatory stonework
+
+Poly Haven's [Gothic Statue](https://polyhaven.com/a/gothic_statue) provides the scanned geometry and PBR maps for the observatory's paired stone figures. [Marble 01](https://polyhaven.com/a/marble_01) provides the floor's base color, OpenGL normal and roughness maps. Both are [CC0](https://polyhaven.com/license). The model is repacked with Meshopt and the floor maps are local WebP files.

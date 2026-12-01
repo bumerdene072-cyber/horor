@@ -1,9 +1,10 @@
 import type { WorldSceneProps } from "./scene-types";
 import { useFrame } from "@react-three/fiber";
-import { use, useEffect, useRef } from "react";
-import { Group, Mesh } from "three";
+import { use, useEffect, useMemo, useRef } from "react";
+import { Box3, Group, Mesh, Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { inflate } from "./assets";
+import { useGLTFModel } from "./model-cache";
 import { Meridian, Nebula } from "./celestial";
 import { Glyph, Plinth } from "./models";
 
@@ -20,7 +21,7 @@ function Armillary({size,animated}:{size:number,animated:boolean}) {
   return <group ref={spin} scale={size}>
     <mesh><sphereGeometry args={[.47,32,20]}/><meshStandardMaterial color={accent} emissive={accent} emissiveIntensity={.55} metalness={.46} roughness={.3}/></mesh>
     {[0,1,2,3].map(i=><mesh key={i} rotation={[.42+i*.52,.18*i,.2+i*.38]}>
-      <torusGeometry args={[1.2+i*.16,.024+i*.005,10,96]}/><meshStandardMaterial color={brass} metalness={.75} roughness={.26}/>
+      <torusGeometry args={[1.2+i*.16,.042+i*.006,10,96]}/><meshStandardMaterial color={brass} metalness={.75} roughness={.21}/>
     </mesh>)}
     {anchors.map((a,i)=><group key={i}>
       <mesh position={[Math.cos(a)*1.73,0,Math.sin(a)*1.73]}>
@@ -41,11 +42,35 @@ function Architecture() {
   return <primitive object={scene}/>;
 }
 
+function Guardians() {
+  const {scene}=useGLTFModel("/hall/gothic-statue.glb");
+  const statues=useMemo(()=>{
+    const bounds=new Box3().setFromObject(scene);
+    const center=bounds.getCenter(new Vector3());
+    const scale=3.65/(bounds.max.y-bounds.min.y);
+    return [-1,1].map(side=>{
+      const base=new Group();
+      const model=scene.clone();
+      model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
+      model.scale.setScalar(scale);
+      model.traverse(object=>{if(object instanceof Mesh){object.castShadow=true;object.receiveShadow=true;}});
+      base.add(model);
+      base.position.set(side*6.6,.24,-1.9);
+      base.rotation.y=-side*.19;
+      return base;
+    });
+  },[scene]);
+  return <>{statues.map((statue,index)=><primitive key={index} object={statue}/>)}</>;
+}
+
 export default function Hall({quality,reduced,onSelect}:WorldSceneProps) {
   return <>
     <Nebula/>
-    <group position={[0,-.12,-7]}><Architecture/></group>
+    <group position={[0,-.12,-13]}><Architecture/></group>
     <Meridian quality={quality}/>
+    <Guardians/>
+    <pointLight position={[6,7,6]} color="#ffd6aa" intensity={140} distance={18}/>
+    <pointLight position={[-6,7,6]} color="#e1d2ff" intensity={115} distance={18}/>
     {destinations.map((key,index)=>{
       const x=(index-1.5)*3.25;
       const z=3.8-Math.abs(index-1.5);

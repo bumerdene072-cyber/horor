@@ -1,3 +1,5 @@
+import { useLoader } from "@react-three/fiber";
+import { RepeatWrapping, SRGBColorSpace, TextureLoader } from "three";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { AdditiveBlending, Color, Group, MathUtils } from "three";
@@ -38,6 +40,16 @@ export function Nebula() {
 }
 
 export function Meridian({quality}:{quality:Quality}) {
+  const [marble,normal,roughness]=useLoader(TextureLoader,["/hall/marble.webp","/hall/marble-normal.webp","/hall/marble-rough.webp"]);
+  useMemo(()=>{
+    marble.colorSpace=SRGBColorSpace;
+    for(const map of [marble,normal,roughness]){
+      map.wrapS=map.wrapT=RepeatWrapping;
+      map.repeat.set(5,5);
+      map.anisotropy=4;
+      map.needsUpdate=true;
+    }
+  },[marble,normal,roughness]);
   const ticks=useMemo(()=>{
     const vertices:number[]=[];
     for(let index=0;index<144;index++){
@@ -49,7 +61,7 @@ export function Meridian({quality}:{quality:Quality}) {
   return <group position={[0,0,2.5]}>
     <mesh position={[0,-.035,0]} rotation={[-Math.PI/2,0,0]} receiveShadow>
       <circleGeometry args={[10.4,96]}/>
-      <meshStandardMaterial color="#15121c" metalness={.68} roughness={.24}/>
+      <meshStandardMaterial color="#675d72" map={marble} normalMap={normal} normalScale={[.45,.45]} roughnessMap={roughness} metalness={.24} roughness={.62}/>
     </mesh>
     {[4.82,5.1,8.72,9.56,9.73,10.05].map(radius=><mesh key={radius} position={[0,.027,0]} rotation={[-Math.PI/2,0,0]}>
       <ringGeometry args={[radius-.018,radius+.018,128]}/>
