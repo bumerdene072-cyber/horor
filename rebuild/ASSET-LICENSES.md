@@ -20,3 +20,7 @@ The four chamber mounts under `public/chambers` are original Blender geometry. R
 ## Observatory stonework
 
 Poly Haven's [Gothic Statue](https://polyhaven.com/a/gothic_statue) provides the scanned geometry and PBR maps for the observatory's paired stone figures. [Marble 01](https://polyhaven.com/a/marble_01) provides the floor's base color, OpenGL normal and roughness maps. Both are [CC0](https://polyhaven.com/license). The model is repacked with Meshopt and the floor maps are local WebP files.
+
+## World background artwork
+
+The four WebP plates under `public/worlds/` are generated HORARY environment artwork. They provide the distant visual layer. Interactive instruments, candles, the Moon, and card geometry are separate WebGL objects. The lunar artwork is illustrative; the Moon object retains the documented lunar data.

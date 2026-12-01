@@ -1,3 +1,4 @@
+import { Candle } from "./candle";
 import { ChamberModel } from "./chamber-model";
 import type { WorldSceneProps } from "./scene-types";
 import { useFrame } from "@react-three/fiber";
@@ -60,7 +61,14 @@ function TarotDeck({animated,ready,revealed,onPick,faces}:{animated:boolean,read
 
 export default function Tarot({reduced,selectionReady,revealed,onPick,faces}:WorldSceneProps) {
   return <>
-    <ChamberModel world="tarot"/>
+    <group position={[0,-.58,0]}>
+      <mesh position={[0,.275,0]} receiveShadow castShadow>
+        <boxGeometry args={[4.3,.22,2.2]}/><meshStandardMaterial color="#392018" roughness={.63}/>
+      </mesh>
+      <ChamberModel world="tarot"/>
+      <Candle position={[-1.66,.4,-.4]} reduced={reduced}/>
+      <Candle position={[1.63,.4,-.18]} reduced={reduced} offset={4}/>
+    </group>
     <group position={[0,1.75,0]}><TarotDeck animated={!reduced} ready={selectionReady} revealed={revealed} onPick={onPick} faces={faces}/></group>
   </>;
 }

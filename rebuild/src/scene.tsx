@@ -15,6 +15,13 @@ const scenes = {
 };
 const locations = { hall:[0,3.55,-2.9], moon:[0,1.75,0], zodiac:[0,1.92,0], tarot:[0,1.75,0], horary:[0,1.75,0] } as const;
 const backgrounds = { hall:"#080712", moon:"#080c15", zodiac:"#15100e", tarot:"#130a18", horary:"#071311" };
+const worldLight = {
+  hall: {fill:"#c6bcff",key:"#f8dfbd",power:2.5},
+  moon: {fill:"#a7c8ff",key:"#dbe9ff",power:2.8},
+  zodiac: {fill:"#a7b8ff",key:"#dedaff",power:2.1},
+  tarot: {fill:"#dcb49f",key:"#ffba7e",power:2.15},
+  horary: {fill:"#93cdd3",key:"#f1c899",power:2.35},
+} as const;
 const clamp=(n:number,lo:number,hi:number)=>Math.min(hi,Math.max(lo,n));
 
 function FilmCamera({world, reduced}:{world:World,reduced:boolean}) {
@@ -183,13 +190,13 @@ function SceneCanvas({world,onSample,lower,WorldModel,...props}:WorldSceneProps 
   const markReady=useCallback(()=>setTiming(current=>({...current,readyAt:performance.now()})),[world]);
   const dpr: [number,number]=quality==="performance"?[.75,1]:quality==="balanced"?[1,1.25]:[1,1.6];
   return <Canvas dpr={dpr} shadows={quality!=="performance"} camera={{position:[4,8,22],fov:48,near:.1,far:105}}
-    gl={{antialias:quality!=="performance",powerPreference:quality==="cinematic"?"high-performance":"default"}}
+    gl={{alpha:true,antialias:quality!=="performance",powerPreference:quality==="cinematic"?"high-performance":"default"}}
     fallback={<p className="fallback">3D дүрслэлгүй горим. Доорх холбоосоор ертөнцүүдийг нээнэ үү.</p>}>
-    <color attach="background" args={[backgrounds[world]]}/><fog attach="fog" args={[backgrounds[world],25,83]}/>
-    <ambientLight intensity={world==="moon" && phase!==undefined ? .035 : .52} color="#c6bcff"/>
-    <directionalLight position={[-6,9,5]} intensity={world==="moon" && phase!==undefined ? .075 : 2.5} color="#f8dfbd" castShadow={quality!=="performance"} shadow-mapSize={[1024,1024]}/>
+    {world==="hall"&&<color attach="background" args={[backgrounds.hall]}/>}<fog attach="fog" args={[backgrounds[world],25,83]}/>
+    <ambientLight intensity={world==="moon" && phase!==undefined ? .035 : .52} color={worldLight[world].fill}/>
+    <directionalLight position={[-6,9,5]} intensity={world==="moon" && phase!==undefined ? .075 : worldLight[world].power} color={worldLight[world].key} castShadow={quality!=="performance"} shadow-mapSize={[1024,1024]}/>
     <pointLight position={[0,3.1,0]} color={worlds[world].accent} intensity={world==="moon" && phase!==undefined ? .3 : 54} distance={19}/>
-    <Stars quality={quality}/>
+    {(world==="hall"||world==="moon")&&<Stars quality={quality}/>}
     <Reflections quality={quality}/>
     <Suspense fallback={null}><WorldModel {...props}/><SceneReady key={world} onReady={markReady}/></Suspense>
     <FrameSample onSample={onSample} openedAt={timing.openedAt} readyAt={timing.readyAt} quality={quality}/>

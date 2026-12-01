@@ -1,4 +1,3 @@
-import { ChamberModel } from "./chamber-model";
 import type { WorldSceneProps } from "./scene-types";
 import { useFrame, useThree } from "@react-three/fiber";
 import { use, useEffect, useMemo, useRef } from "react";
@@ -63,7 +62,7 @@ function LunarBody({animated, quality, phase}:{animated:boolean,quality:Quality,
 
 export default function Moon({quality,reduced,phase}:WorldSceneProps) {
   return <>
-    <ChamberModel world="moon"/>
+    
     <group position={[0,1.75,0]}><LunarBody animated={!reduced} quality={quality} phase={phase}/></group>
   </>;
 }

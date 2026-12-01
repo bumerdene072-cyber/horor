@@ -215,7 +215,8 @@ export default function App(){
   },[syncWorld]);
   const entrance = world==="hall";
   return <>
-   <div className={entrance?"viewport entrance":"viewport"}>
+   <div className={entrance?"viewport entrance":"viewport"} data-world={world}>
+    {!entrance&&<div className="world-backdrop" aria-hidden="true" style={{backgroundImage:`url("/worlds/${world}.webp")`}}/>}
     {entrance && <picture className="entrance-image">
       <source media="(max-width: 680px)" srcSet={imageURL(observatoryMobile)}/>
       <img src={imageURL(observatory)} alt="" fetchPriority="high"/>
