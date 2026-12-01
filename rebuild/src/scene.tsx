@@ -1,5 +1,6 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { lazy, Suspense, useEffect, useMemo, useRef } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { gsap } from "gsap";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { PMREMGenerator, Vector3 } from "three";
 import type { WorldSceneProps } from "./scene-types";
@@ -61,14 +62,21 @@ function FilmCamera({world, reduced}:{world:World,reduced:boolean}) {
     };
   },[gl]);
   useEffect(()=>{cursor.current={yaw:0,pitch:.14,zoom:1,previous:null};},[world]);
+  const flight=useRef({distance:world==="hall"?22:6.8,height:locations[world][1],depth:locations[world][2]});
+  useEffect(()=>{
+    const goal={distance:world==="hall"?22:6.8,height:locations[world][1],depth:locations[world][2]};
+    if(reduced){Object.assign(flight.current,goal);return;}
+    const tween=gsap.to(flight.current,{...goal,duration:1.1,ease:"power3.inOut",overwrite:true});
+    return ()=>{tween.kill();};
+  },[world,reduced]);
   const destination=useMemo(()=>new Vector3(),[]);
   const center=useMemo(()=>new Vector3(),[]);
   useFrame((state,dt)=>{
-    const point=locations[world], input=cursor.current;
-    const radius=(world==="hall" ? 22 : 6.8)*input.zoom*(state.size.width<680 ? 1.19 : 1);
+    const point=flight.current, input=cursor.current;
+    const radius=point.distance*input.zoom*(state.size.width<680 ? 1.19 : 1);
     const yaw=input.yaw+(world==="hall"?.025:.12), pitch=input.pitch;
-    center.set(point[0],world==="hall"?2.1:point[1],world==="hall"?1.4:point[2]);
-    destination.set(point[0]+Math.sin(yaw)*radius,point[1]+2+pitch*radius,point[2]+Math.cos(yaw)*radius);
+    center.set(0,world==="hall"?2.1:point.height,world==="hall"?1.4:point.depth);
+    destination.set(Math.sin(yaw)*radius,point.height+2+pitch*radius,point.depth+Math.cos(yaw)*radius);
     const ease=reduced ? 1 : 1-Math.exp(-Math.min(dt,.09)*3.6);
     camera.position.lerp(destination,ease);
     aim.current.lerp(center,ease);
@@ -108,25 +116,71 @@ function Reflections({quality}:{quality:Quality}) {
   return null;
 }
 
-export type FrameReport={frames:number;fps:number;p95:number};
-function FrameSample({onSample}:{onSample?: (value:FrameReport)=>void}) {
+export type FrameReport={
+  frames:number; fps:number; p95:number; triangles:number; draws:number; textures:number; geometries:number;
+  gpu:string; jsHeapMiB?:number; sceneLoadMs:number; quality:Quality;
+};
+function FrameSample({onSample,readyAt,openedAt,quality}:{
+  onSample?: (value:FrameReport)=>void; readyAt:number; openedAt:number; quality:Quality;
+}) {
   const samples=useRef<number[]>([]);
   useEffect(()=>{samples.current=[];},[onSample]);
-  useFrame((_,delta)=>{
-    if(!onSample || document.hidden || samples.current.length>=180)return;
+  useFrame(({gl},delta)=>{
+    if(!onSample || readyAt===0 || document.hidden || samples.current.length>=180)return;
     samples.current.push(delta*1000);
-    if(samples.current.length===180){
-      const frames=samples.current.length,times=[...samples.current].sort((a,b)=>a-b);
-      const total=times.reduce((sum,t)=>sum+t,0);
-      onSample({frames,fps:frames*1000/total,p95:times[Math.ceil(.95*frames)-1]});
-    }
+    if(samples.current.length!==180)return;
+    const frames=samples.current.length,times=[...samples.current].sort((a,b)=>a-b);
+    const total=times.reduce((sum,t)=>sum+t,0);
+    const context=gl.getContext();
+    const debug=context.getExtension("WEBGL_debug_renderer_info");
+    const gpu=String(context.getParameter(debug?.UNMASKED_RENDERER_WEBGL ?? context.RENDERER));
+    const heap=(performance as Performance & {memory?:{usedJSHeapSize:number}}).memory?.usedJSHeapSize;
+    onSample({frames,fps:frames*1000/total,p95:times[Math.ceil(.95*frames)-1],
+      triangles:gl.info.render.triangles,draws:gl.info.render.calls,
+      textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,gpu,quality,sceneLoadMs:readyAt-openedAt,
+      jsHeapMiB:heap===undefined?undefined:heap/1048576});
   });
   return null;
 }
 
+function FrameBudget({lower}:{lower:()=>void}) {
+  const budget=useRef({count:0,slow:0,windows:0,settle:90});
+  useFrame((_,dt)=>{
+    if(document.hidden)return;
+    const sample=budget.current;
+    if(sample.settle>0){sample.settle--;return;}
+    sample.count++;
+    if(dt>.028)sample.slow++;
+    if(sample.count<90)return;
+    sample.windows=sample.slow>45?sample.windows+1:0;
+    sample.count=0;
+    sample.slow=0;
+    if(sample.windows===2){sample.windows=0;sample.settle=90;lower();}
+  });
+  return null;
+}
+
+function SceneReady({onReady}:{onReady:()=>void}) {
+  useEffect(onReady,[onReady]);
+  return null;
+}
+
 export default function Scene({world,onSample,...props}:WorldSceneProps & {world: World; onSample?: (value:FrameReport)=>void}) {
-  const {quality,reduced,phase}=props;
+  const {quality:requested,reduced,phase}=props;
+  const [quality,setQuality]=useState(requested);
+  useEffect(()=>setQuality(requested),[requested]);
+  const lower=()=>setQuality(current=>current==="cinematic"?"balanced":"performance");
   const WorldModel=scenes[world];
+  return <SceneCanvas {...props} world={world} onSample={onSample} quality={quality} lower={lower} WorldModel={WorldModel}/>;
+}
+
+function SceneCanvas({world,onSample,lower,WorldModel,...props}:WorldSceneProps & {
+  world:World; onSample?: (value:FrameReport)=>void; lower:()=>void; WorldModel:typeof scenes[World];
+}) {
+  const {quality,reduced,phase}=props;
+  const [timing,setTiming]=useState({world,openedAt:performance.now(),readyAt:0});
+  if(timing.world!==world)setTiming({world,openedAt:performance.now(),readyAt:0});
+  const markReady=useCallback(()=>setTiming(current=>({...current,readyAt:performance.now()})),[world]);
   const dpr: [number,number]=quality==="performance"?[.75,1]:quality==="balanced"?[1,1.25]:[1,1.6];
   return <Canvas dpr={dpr} shadows={quality!=="performance"} camera={{position:[4,8,22],fov:48,near:.1,far:105}}
     gl={{antialias:quality!=="performance",powerPreference:quality==="cinematic"?"high-performance":"default"}}
@@ -137,8 +191,9 @@ export default function Scene({world,onSample,...props}:WorldSceneProps & {world
     <pointLight position={[0,3.1,0]} color={worlds[world].accent} intensity={world==="moon" && phase!==undefined ? .3 : 54} distance={19}/>
     <Stars quality={quality}/>
     <Reflections quality={quality}/>
-    <Suspense fallback={null}><WorldModel {...props}/></Suspense>
-    <FrameSample onSample={onSample}/>
+    <Suspense fallback={null}><WorldModel {...props}/><SceneReady key={world} onReady={markReady}/></Suspense>
+    <FrameSample onSample={onSample} openedAt={timing.openedAt} readyAt={timing.readyAt} quality={quality}/>
+    {!onSample&&quality!=="performance"&&<FrameBudget lower={lower}/>}
     <FilmCamera world={world} reduced={reduced}/>
   </Canvas>;
 }

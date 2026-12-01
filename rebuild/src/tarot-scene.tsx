@@ -1,9 +1,9 @@
+import { ChamberModel } from "./chamber-model";
 import type { WorldSceneProps } from "./scene-types";
 import { useFrame } from "@react-three/fiber";
 import { Suspense, use, useEffect, useMemo, useRef } from "react";
 import { CanvasTexture, Group, Mesh, SRGBColorSpace } from "three";
 import { webpTexture } from "./assets";
-import { Plinth } from "./models";
 
 let atlas:ReturnType<typeof webpTexture>|undefined;
 function tarotAtlas(){return atlas??=webpTexture("/tarot-atlas.webp.b64");}
@@ -60,7 +60,7 @@ function TarotDeck({animated,ready,revealed,onPick,faces}:{animated:boolean,read
 
 export default function Tarot({reduced,selectionReady,revealed,onPick,faces}:WorldSceneProps) {
   return <>
-    <Plinth x={0} z={0} color="#c5a2ef"/>
+    <ChamberModel world="tarot"/>
     <group position={[0,1.75,0]}><TarotDeck animated={!reduced} ready={selectionReady} revealed={revealed} onPick={onPick} faces={faces}/></group>
   </>;
 }

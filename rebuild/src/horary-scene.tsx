@@ -1,10 +1,11 @@
+import { ChamberModel } from "./chamber-model";
 import type { WorldSceneProps } from "./scene-types";
 import { Clockwork } from "./celestial";
-import { Glyph, Plinth } from "./models";
+import { Glyph } from "./models";
 
 export default function Horary({reduced,planets}:WorldSceneProps) {
   return <>
-    <Plinth x={0} z={0} color="#96dec4"/>
+    <ChamberModel world="horary"/>
     <group position={[0,1.75,0]}>
       <Clockwork variant="horary" motion={!reduced}/>
       {planets?.map(({body,longitude})=>{

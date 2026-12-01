@@ -1,22 +1,35 @@
+import { ChamberModel } from "./chamber-model";
 import type { WorldSceneProps } from "./scene-types";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { use, useEffect, useMemo, useRef } from "react";
-import { Mesh, SphereGeometry, Vector3 } from "three";
+import { Mesh, SphereGeometry, Vector3, type Texture, type WebGLRenderer } from "three";
+import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import { inflate, webpTexture } from "./assets";
-import { Plinth } from "./models";
 import type { Quality } from "./worlds";
 
 const clamp=(n:number,lo:number,hi:number)=>Math.min(hi,Math.max(lo,n));
-const lunarAssets=Promise.all([
-  inflate("/moon-elevation.deflate.b64").then(data=>{
-    if(data.byteLength!==360*180*2)throw new Error("Invalid lunar elevation grid");
-    return new DataView(data);
-  }),
-  webpTexture("/moon-albedo.webp.b64"),
-]);
+const terrain=inflate("/moon-elevation.deflate.b64").then(data=>{
+  if(data.byteLength!==360*180*2)throw new Error("Invalid lunar elevation grid");
+  return new DataView(data);
+});
+
+const lunarTextures=new WeakMap<WebGLRenderer,Promise<Texture>>();
+function lunarTexture(renderer:WebGLRenderer) {
+  let texture=lunarTextures.get(renderer);
+  if(!texture){
+    const loader=new KTX2Loader().setTranscoderPath("/basis/").setWorkerLimit(1).detectSupport(renderer);
+    texture=loader.loadAsync("/chambers/moon-albedo.ktx2")
+      .catch(()=>webpTexture("/moon-albedo.webp.b64"))
+      .finally(()=>loader.dispose());
+    lunarTextures.set(renderer,texture);
+  }
+  return texture;
+}
 function LunarBody({animated, quality, phase}:{animated:boolean,quality:Quality,phase?:number}) {
   const ref=useRef<Mesh>(null);
-  const [elevation,texture]=use(lunarAssets);
+  const renderer=useThree(state=>state.gl);
+  const pendingTexture=lunarTexture(renderer);
+  const elevation=use(terrain), texture=use(pendingTexture);
   const geometry=useMemo(()=>{
     const g=new SphereGeometry(1.17,quality==="performance"?64:144,quality==="performance"?32:72);
     const position=g.getAttribute("position"), uv=g.getAttribute("uv");
@@ -50,7 +63,7 @@ function LunarBody({animated, quality, phase}:{animated:boolean,quality:Quality,
 
 export default function Moon({quality,reduced,phase}:WorldSceneProps) {
   return <>
-    <Plinth x={0} z={0} color="#a4bdff"/>
+    <ChamberModel world="moon"/>
     <group position={[0,1.75,0]}><LunarBody animated={!reduced} quality={quality} phase={phase}/></group>
   </>;
 }

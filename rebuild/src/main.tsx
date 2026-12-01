@@ -1,10 +1,11 @@
 /// <reference types="vite/client" />
 import { Component, lazy, Suspense, useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { createRoot } from "react-dom/client";
 import { destinations, worlds, type Quality, type World } from "./worlds";
-import "./style.css";
+import { useSceneState } from "./scene-state";
 import observatory from "./observatory.webp";
 import observatoryMobile from "./observatory-mobile.webp";
+
+const imageURL = (asset: string | {src: string}) => typeof asset === "string" ? asset : asset.src;
 
 const portals = {
   moon: { glyph: "☽", title: "Moon", description: "Сарны фаз" },
@@ -14,7 +15,6 @@ const portals = {
 };
 
 const Scene=lazy(()=>import("./scene"));
-const Admin=lazy(()=>import("./admin"));
 const signs=[..."♈♉♊♋♌♍♎♏♐♑♒♓"];
 const phaseNames=["Шинэ сар","Эхний дөрөвний нэг","Тэргэл сар","Сүүлийн дөрөвний нэг"];
 type Sign={id:string;symbol:string;from:number;to:number;modality:string;element:string;ruler:string};
@@ -25,7 +25,7 @@ type Chart={utc:string;ascendant:number;midheaven:number;rules?:{house:number;si
 type Catalogue={cards:Card[];spreads:Record<string,[string,string][]>};
 type Artwork=Record<string,string>;
 type Meaning={upright:string;reversed:string;section:string;additionalUpright?:string;additionalReversed?:string;additionalSection?:string;correspondence?:string};
-type FrameReport={frames:number;fps:number;p95:number};
+import type { FrameReport } from "./scene";
 const tarotKey=(card:Card)=>card.arcana==="major"?"major:"+card.card_number:card.suit?.toLowerCase()+":"+card.rank;
 function CardMeaning({value}:{value?:Meaning}) {
   if(!value)return null;
@@ -182,11 +182,9 @@ function PublishedTopics({category}:{category:World}) {
   </article>)}</section>;
 }
 
-function App(){
+export default function App(){
   const match=matchMedia("(prefers-reduced-motion: reduce)");
-  const initial=new URLSearchParams(location.search).get("world")||"hall";
-  const [world,setWorld]=useState<World>(Object.hasOwn(worlds,initial)?initial as World:"hall");
-  const [quality,setQuality]=useState<Quality>(matchMedia("(pointer: coarse)").matches?"performance":"balanced");
+  const { world, quality, selectWorld:select, syncWorld, setQuality }=useSceneState();
   const [reduced,setReduced]=useState(match.matches);
   const [moonPhase,setMoonPhase]=useState<number>();
   const [computed,setComputed]=useState<Chart>();
@@ -212,21 +210,15 @@ function App(){
   useEffect(()=>{
     const motion=matchMedia("(prefers-reduced-motion: reduce)");
     const change=()=>setReduced(motion.matches);
-    const changeWorld=()=>{const key=new URLSearchParams(location.search).get("world")||"hall";setWorld(Object.hasOwn(worlds,key)?key as World:"hall");};
-    motion.addEventListener("change",change);window.addEventListener("popstate",changeWorld);
-    return ()=>{motion.removeEventListener("change",change);window.removeEventListener("popstate",changeWorld);};
-  },[]);
-  function select(next:World) {
-    if(next===world)return;
-    setWorld(next);
-    history.pushState(null,"","?world="+next);
-  }
+    motion.addEventListener("change",change);window.addEventListener("popstate",syncWorld);
+    return ()=>{motion.removeEventListener("change",change);window.removeEventListener("popstate",syncWorld);};
+  },[syncWorld]);
   const entrance = world==="hall";
   return <>
    <div className={entrance?"viewport entrance":"viewport"}>
     {entrance && <picture className="entrance-image">
-      <source media="(max-width: 680px)" srcSet={observatoryMobile}/>
-      <img src={observatory} alt="" fetchPriority="high"/>
+      <source media="(max-width: 680px)" srcSet={imageURL(observatoryMobile)}/>
+      <img src={imageURL(observatory)} alt="" fetchPriority="high"/>
     </picture>}
     <div className="world-scene"><SceneBoundary><Suspense fallback={<p className="fallback">3D орчин ачаалж байна…</p>}>
       <Scene world={world} quality={quality} reduced={reduced} phase={moonPhase} planets={computed?.planets} onSelect={select} onSample={sampling?collect:undefined} selectionReady={choices.length===3} revealed={revealed} onPick={pick} faces={faces}/>
@@ -267,7 +259,10 @@ function App(){
       <button disabled={sampling} onClick={()=>{setReport(undefined);setSampling(true);document.querySelector(".viewport")?.scrollIntoView();}}>
         {sampling?"180 кадр хэмжиж байна…":"Хэмжилт эхлүүлэх"}
       </button>
-      {report&&<p role="status">{report.frames} кадр · {report.fps.toFixed(1)} FPS · p95 {report.p95.toFixed(1)} ms</p>}
+      {report&&<p role="status">{report.frames} кадр · {report.fps.toFixed(1)} FPS · p95 {report.p95.toFixed(1)} ms<br/>
+        {report.draws} draw calls · {report.triangles} гурвалжин · {report.textures} текстур · {report.geometries} геометр<br/>
+        3D ачаалал {report.sceneLoadMs.toFixed(0)} ms · {report.quality} · GPU {report.gpu}{report.jsHeapMiB!==undefined&&<> · JS heap {report.jsHeapMiB.toFixed(1)} MiB</>}
+      </p>}
     </details>
     {world==="moon"?<MoonResearch onPhase={phase=>{setMoonPhase(phase);document.querySelector(".viewport")?.scrollIntoView();}}/>:world==="zodiac"?<ZodiacResearch/>:world==="tarot"?<TarotResearch prepare={prepare} choices={choices} revealed={revealed} pick={pick} preparing={preparing} error3d={error3d}/>:world==="horary"?<HoraryResearch onChart={setComputed}/>:
       <div className="signs">{destinations.map(id=><button key={id} onClick={()=>select(id)}>{worlds[id].label} ↗</button>)}</div>}
@@ -275,4 +270,3 @@ function App(){
    </section>
   </>;
 }
-createRoot(document.getElementById("root")!).render(location.pathname==="/admin"?<Suspense fallback={<p>Ачаалж байна…</p>}><Admin/></Suspense>:<App/>);

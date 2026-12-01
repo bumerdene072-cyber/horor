@@ -22,7 +22,7 @@ else
 fi
 cd "$staging/app/rebuild"
 "${npm_command[@]}" ci --no-audit --no-fund --cache "$staging/npm-cache"
-"${npm_command[@]}" run build
+NEXT_TELEMETRY_DISABLED=1 "${npm_command[@]}" run build:next
 cd "$staging/app"
 "$python" -m unittest -q
 
@@ -59,7 +59,8 @@ Requires=horary-stage-api.service
 [Service]
 DynamicUser=yes
 WorkingDirectory=/opt/horary-staging/app/rebuild
-ExecStart=/usr/bin/node /opt/horary-staging/app/rebuild/node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4180 --strictPort --configLoader native
+Environment=NEXT_TELEMETRY_DISABLED=1
+ExecStart=/usr/bin/node /opt/horary-staging/app/rebuild/node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 4180
 Restart=on-failure
 NoNewPrivileges=yes
 

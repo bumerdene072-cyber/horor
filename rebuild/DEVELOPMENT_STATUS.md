@@ -19,3 +19,14 @@ Production promotion requires explicit approval and its own rollback point.
 - Higher fidelity artist-authored scenes, texture conversion to KTX2, and physical-device load, GPU and accessibility measurements.
 - Proposed GSAP, Zustand, Next.js/Tailwind and PostgreSQL migrations. The current Vite/React/Python/SQLite stack remains in use. PostgreSQL requires a rehearsal with a copy of the database and reconciliation of existing orders before any migration.
 - Live Wire transaction and reconciliation, full bilingual editorial review, and comparison against reference ephemeris test vectors.
+
+## Staging upgrade
+
+- Each world mounts its own Blender PBR GLB pedestal or instrument mount. Meshopt compression is required by those GLBs. The animated Moon, zodiac wheel, Tarot cards and astrolabe remain interactive Three.js objects.
+- The Moon albedo uses KTX2/Basis with a WebP fallback. The Moon geometry, star count, shadows and pixel density scale with quality. Sustained slow frames lower quality; benchmarking holds the current tier.
+- GSAP animates camera flight. Zustand owns the selected world and requested quality. The Next.js/Tailwind shell preserves the existing research tools, admin UI and Python checkout through same-origin routes.
+- PostgreSQL/Prisma implements the research CMS with bearer authentication, transactional draft publishing, version conflict handling and an audit log. It is opt-in via `HORARY_POSTGRES_CMS=1`. Staging retains the SQLite backend until a separate PostgreSQL connection and staging CMS content migration are configured. Report orders and payment reconciliation remain in the Python backend.
+- The in-page diagnostics report FPS, p95 frame time, scene readiness time, draw calls, texture/geometry counts and the GPU string when available. JS heap is browser-dependent and is separate from GPU memory.
+- Build both shells with `npm run build` and `npm run build:next`. Enable the PostgreSQL CMS only after `prisma migrate deploy` against its dedicated database and validating draft/publish, concurrent edits and audit history.
+- Release gate: desktop Chromium and physical iOS Safari / Android Chrome tests for the Hall and four fresh world loads; record FPS, p95, navigation and scene load times, memory and GPU with the quality tier. Reconcile checkout separately before production approval.
+- Visual fidelity: the GLBs are modeled PBR mounts, while architecture, textures and active instruments still need an art pass to reach the supplied photoreal reference.

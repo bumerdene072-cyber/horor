@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("HORARY_CMS_DATABASE_URL")
+}
+
+enum ResearchCategory {
+  moon
+  zodiac
+  tarot
+  horary
+}
+
+enum ResearchAction {
+  save
+  publish
+}
+
+model ResearchDraft {
+  slug     String           @id @db.VarChar(64)
+  category ResearchCategory
+  title    String           @db.VarChar(120)
+  body     String           @db.VarChar(1600)
+  source   String           @db.VarChar(300)
+  version  Int
+}
+
+model ResearchPublication {
+  slug         String           @id @db.VarChar(64)
+  category     ResearchCategory
+  title        String           @db.VarChar(120)
+  body         String           @db.VarChar(1600)
+  source       String           @db.VarChar(300)
+  version      Int
+  published_at DateTime         @default(now())
+}
+
+model ResearchAudit {
+  id      Int            @id @default(autoincrement())
+  slug    String         @db.VarChar(64)
+  version Int
+  action  ResearchAction
+  at      DateTime       @default(now())
+}
