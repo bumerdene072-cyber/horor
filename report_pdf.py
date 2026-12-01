@@ -18,6 +18,10 @@ FONT_LOCK = Lock()
 GOLD = colors.HexColor("#af8255")
 INK = colors.HexColor("#202038")
 SIGNS = ("♈","♉","♊","♋","♌","♍","♎","♏","♐","♑","♒","♓")
+SIGN_NAMES = dict(zip(
+    ("aries","taurus","gemini","cancer","leo","virgo","libra","scorpio","sagittarius","capricorn","aquarius","pisces"),
+    ("Хонь","Үхэр","Ихэр","Мэлхий","Арслан","Охин","Жинлүүр","Хилэнц","Нум","Матар","Хумх","Загас"),
+))
 PLANETS = {"Sun":"Нар", "Moon":"Сар", "Mercury":"Буд", "Venus":"Сугар",
            "Mars":"Ангараг", "Jupiter":"Бархасбадь", "Saturn":"Санчир",
            "Uranus":"Тэнгэрийн ван", "Neptune":"Далайн ван", "Pluto":"Дэлхийн ван"}
@@ -222,13 +226,13 @@ def render_pdf(report):
     section("Гарагийн байрлал")
     for index, p in enumerate(report["planets"], 1):
         retrograde = " · урвуу хөдөлгөөн" if p["retrograde"] else ""
-        add(f'{index}. {PLANETS.get(p["body"],p["body"])} · {p["sign"]} · {round(p["longitude"],2)%360:.2f}° · байшин {p["house"]}{retrograde}')
+        add(f'{index}. {PLANETS.get(p["body"],p["body"])} · {SIGN_NAMES.get(p["sign"],p["sign"])} · {round(p["longitude"],2)%360:.2f}° · байшин {p["house"]}{retrograde}')
     section("Сигнификаторууд")
     for rule in report["rules"]:
-        add(f'Орд {rule["house"]} · {rule["sign"]} → {rule["significator"]}')
+        add(f'Байшин {rule["house"]} · {SIGN_NAMES.get(rule["sign"],rule["sign"])} → {planet_name(rule["significator"])}')
     section("Аспектууд")
     for aspect in report["aspects"]:
-        add(f'{aspect["a"]} · {aspect["b"]} · {aspect["aspect"]} · {aspect["orb"]:.2f}° · {aspect["state"]}')
+        add(f'{planet_name(aspect["a"])} · {planet_name(aspect["b"])} · {ASPECT_LABELS.get(aspect["aspect"],aspect["aspect"])} · {aspect["orb"]:.2f}° · {STATES.get(aspect.get("state"),"тодорхойгүй")}')
     section("Гарагийн төлөв")
     labels = {"domicile":"өөрийн орд", "detriment":"эсрэг орд", "exaltation":"өргөмжлөл", "fall":"уналт"}
     solar = {"cazimi":"нарны төвд", "combust":"наранд шатсан", "under-beams":"нарны туяан дор"}
@@ -236,10 +240,10 @@ def render_pdf(report):
         flags = [label for key, label in labels.items() if entry[key]]
         if entry["solar_condition"]:
             flags.append(solar[entry["solar_condition"]])
-        add(entry["body"] + " · " + (", ".join(flags) or "—"))
+        add(planet_name(entry["body"]) + " · " + (", ".join(flags) or "—"))
     section("Өөрийн ордоор хүлээн авах")
     for entry in report["receptions"]:
-        add(f'{entry["host"]} ← {entry["guest"]}')
+        add(f'{planet_name(entry["host"])} ← {planet_name(entry["guest"])}')
     section("Эх сурвалж")
     add("William Lilly, Christian Astrology (1647), Books I–II · https://wellcomecollection.org/works/s7z7c46y")
     add("Astronomy Engine · https://github.com/cosinekitty/astronomy")

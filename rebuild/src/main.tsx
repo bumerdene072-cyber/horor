@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import { Component, lazy, Suspense, useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { destinations, worlds, type Quality, type World } from "./worlds";
+import { astroTerm, planetName, signName, topics } from "./astro-mn";
 import { WorldIcon } from "./world-icon";
 import { useSceneState } from "./scene-state";
 import observatory from "./observatory.webp";
@@ -9,10 +10,10 @@ import observatoryMobile from "./observatory-mobile.webp";
 const imageURL = (asset: string | {src: string}) => typeof asset === "string" ? asset : asset.src;
 
 const portals = {
-  moon: { title: "Moon", description: "Сарны фаз" },
-  zodiac: { title: "Zodiac", description: "12 ордын судалгаа" },
-  tarot: { title: "Tarot", description: "78 картын сан" },
-  horary: { title: "Horary", description: "Асуултын зураглал" },
+  moon: { title: "Сар", description: "Сарны үе шат" },
+  zodiac: { title: "Зурхайн ордууд", description: "12 ордын судалгаа" },
+  tarot: { title: "Таро", description: "78 картын сан" },
+  horary: { title: "Хорарын зурхай", description: "Асуултын зураглал" },
 };
 
 const Scene=lazy(()=>import("./scene"));
@@ -86,15 +87,15 @@ function MoonResearch({onPhase}:{onPhase:(angle:number)=>void}){
    <label>Хуанлийн сар (UTC)<input type="month" value={month} onChange={e=>{if(e.target.value)setMonth(e.target.value);}}/></label>
    <ReadState waiting={!value} error={error} retry={retry}/>
    {value&&<ul className="catalogue">{value.events.map(event=><li key={event.utc}><button onClick={()=>onPhase(event.quarter*90)}>{phaseNames[event.quarter]} ↑</button><time>{event.utc}</time></li>)}</ul>}
-   <a href="https://science.nasa.gov/moon/moon-phases/">NASA Science · Сарны фаз</a></>;
+   <a href="https://science.nasa.gov/moon/moon-phases/">NASA Science · Сарны үе шат</a></>;
 }
 function ZodiacResearch(){
   const {value,error,retry}=useLoad<{signs:Sign[]}>("/api/zodiac");
   const [selected,select]=useState("aries");
   const sign=value?.signs.find(item=>item.id===selected);
   return <><ReadState waiting={!value} error={error} retry={retry}/>
-    <div className="signs">{value?.signs.map((item,i)=><button key={item.id} aria-pressed={item.id===selected} onClick={()=>select(item.id)}>{signs[i]} {item.id}</button>)}</div>
-    {sign&&<div className="record"><h3>{sign.symbol} {sign.id}</h3><p>{sign.from}°–{sign.to}° · {sign.element} · {sign.modality}</p><p>Уламжлалт захирагч: {sign.ruler}</p></div>}
+    <div className="signs">{value?.signs.map((item,i)=><button key={item.id} aria-pressed={item.id===selected} onClick={()=>select(item.id)}>{signs[i]} {signName(item.id)}</button>)}</div>
+    {sign&&<div className="record"><h3>{sign.symbol} {signName(sign.id)}</h3><p>{sign.from}°–{sign.to}° · {astroTerm(sign.element)} · {astroTerm(sign.modality)}</p><p>Уламжлалт захирагч: {planetName(sign.ruler)}</p></div>}
     <a href="https://wellcomecollection.org/works/s7z7c46y">William Lilly · Christian Astrology</a></>;
 }
 function TarotResearch({prepare,choices,revealed,pick,preparing,error3d}:{
@@ -158,7 +159,7 @@ function HoraryResearch({onChart}:{onChart:(chart:Chart)=>void}){
     <p>Astronomy Engine · тропик зодиак · тэнцүү байшин.</p>
     <form onSubmit={calculate}>
       <label>Асуулт<input name="question" required maxLength={500}/></label>
-      <label>Сэдэв<select name="category"><option value="general">Ерөнхий</option><option value="career">Ажил</option><option value="relationship">Харилцаа</option></select></label>
+      <label>Сэдэв<select name="category">{topics.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
       <label>Орон нутгийн огноо, цаг<input name="local" type="datetime-local" required/></label>
       <label>IANA цагийн бүс<input name="timezone" defaultValue="Asia/Ulaanbaatar" required/></label>
       <label>Өргөрөг<input name="latitude" type="number" step="any" min="-89" max="89" defaultValue="47.918" required/></label>
@@ -167,9 +168,9 @@ function HoraryResearch({onChart}:{onChart:(chart:Chart)=>void}){
     </form>
     {status&&<p role="alert">{status}</p>}
     {chart&&<section aria-label="Тооцоолсон зураглал"><p>{chart.utc} · Асцендент {chart.ascendant.toFixed(2)}° · MC {chart.midheaven.toFixed(2)}°</p><ul className="catalogue">
-      {chart.planets.map(p=><li key={p.body}><strong>{p.body}</strong>{p.longitude.toFixed(2)}° · {p.house} · {p.retrograde?"урвуу":"шулуун"}</li>)}
-    </ul><h3>Уламжлалт сигнификатор</h3><ul className="catalogue">{chart.rules?.map(rule=><li key={rule.house}>Байшин {rule.house} · {rule.significator}</li>)}</ul>
-    <h3>Аспект</h3><ul className="catalogue">{chart.aspects?.map(a=><li key={[a.a,a.b,a.aspect].join()}> {a.a} – {a.b} · {a.aspect} · {a.orb.toFixed(2)}° {a.state}</li>)}</ul>
+      {chart.planets.map(p=><li key={p.body}><strong>{planetName(p.body)}</strong>{p.longitude.toFixed(2)}° · {p.house} · {p.retrograde?"урвуу":"шулуун"}</li>)}
+    </ul><h3>Уламжлалт төлөөлөгч гарагууд</h3><ul className="catalogue">{chart.rules?.map(rule=><li key={rule.house}>Байшин {rule.house} · {planetName(rule.significator)}</li>)}</ul>
+    <h3>Аспект</h3><ul className="catalogue">{chart.aspects?.map(a=><li key={[a.a,a.b,a.aspect].join()}> {planetName(a.a)} – {planetName(a.b)} · {astroTerm(a.aspect)} · {a.orb.toFixed(2)}° {a.state&&astroTerm(a.state)}</li>)}</ul>
     </section>}
     <p><a href="/horary">Төлбөртэй тайлан болон PDF</a></p>
     <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine · аргачлал</a>
@@ -229,15 +230,17 @@ export default function App(){
       <button className="brand" onClick={()=>select("hall")}><span aria-hidden="true">✧</span> HORARY</button>
       <div className="top-links">
         <a href="#research">Судалгааны сан</a>
-        <a href="/horary">Хорар тайлан</a>
+        <a href="/birth-chart">Төрсөн үеийн зураглал</a>
+        <a href="/compatibility">Нийцлийн зураглал</a>
+        <a href="/horary">Хорарын тайлан</a>
       </div>
       {!entrance && <label className="quality">Дүрслэл <select value={quality} onChange={e=>setQuality(e.target.value as Quality)}>
-        <option value="performance">Performance</option><option value="balanced">Balanced</option><option value="cinematic">Cinematic</option></select></label>}
+        <option value="performance">Хөнгөн</option><option value="balanced">Тэнцвэртэй</option><option value="cinematic">Өндөр чанар</option></select></label>}
     </header>
     <main className="overlay">
       {entrance ? <>
-        <h1>Discover<br/>your destiny.</h1>
-        <p className="hero-tagline">The Grand Celestial Observatory</p>
+        <h1>Оддын хэлээр<br/>өөрийгөө тань.</h1>
+        <p className="hero-tagline">HORARY · Тэнгэрийн ажиглалтын ордон</p>
         <p>Сарны мөчлөг, 12 орд, түүхэн Таро болон Хорарын тэнгэрийн зураглалыг нэг орчноос судлаарай.</p>
         <button className="primary" onClick={()=>select("moon")}><span aria-hidden="true">✧</span> Сарны ертөнцөд орох <span aria-hidden="true">→</span></button>
       </> : <>
