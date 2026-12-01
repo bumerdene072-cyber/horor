@@ -8,6 +8,22 @@ const marks = {
 };
 
 export function WorldIcon({world}:{world:Exclude<World,"hall">}) {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.15"
+  return <svg className="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.15"
     strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{marks[world]}</svg>;
+}
+
+const actionMarks = {
+  home: <><path d="M12 2v20M2 12h20M12 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2 2-6Z"/><circle cx="12" cy="12" r="2"/></>,
+  next: <path d="M3 12h17m-6-6 6 6-6 6"/>,
+  down: <path d="M12 3v17m-6-6 6 6 6-6"/>,
+  up: <path d="M12 21V4m-6 6 6-6 6 6"/>,
+  launch: <path d="M6 18 18 6M8 6h10v10"/>,
+  report: <><path d="M7 3h7l4 4v14H7zM14 3v5h4M10 12h5m-5 4h5"/></>,
+  retry: <path d="M4 11a8 8 0 1 1 2 6M4 5v6h6"/>,
+  chart: <><circle cx="12" cy="12" r="9"/><path d="M3 12h18m-9-9v18M7 17l4-7 3 4 3-6"/></>,
+};
+
+export function ActionIcon({name}:{name:keyof typeof actionMarks}) {
+  return <svg className="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4"
+    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{actionMarks[name]}</svg>;
 }

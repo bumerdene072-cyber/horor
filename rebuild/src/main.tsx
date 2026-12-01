@@ -2,7 +2,7 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { destinations, worlds, type Quality, type World } from "./worlds";
 import { astroTerm, planetName, signName, topics } from "./astro-mn";
-import { WorldIcon } from "./world-icon";
+import { ActionIcon, WorldIcon } from "./world-icon";
 import { useSceneState } from "./scene-state";
 import observatory from "./observatory.webp";
 import observatoryMobile from "./observatory-mobile.webp";
@@ -69,7 +69,7 @@ function useLoad<T>(url:string|null) {
   return {value,error,retry:()=>retry(n=>n+1)};
 }
 function ReadState({waiting,error,retry}:{waiting:boolean;error:string;retry:()=>void}) {
-  if(error)return <p role="alert">{error} <button onClick={retry}>Дахин оролдох</button></p>;
+  if(error)return <p role="alert">{error} <button onClick={retry}><ActionIcon name="retry"/> Дахин оролдох</button></p>;
   return waiting ? <p role="status">Өгөгдөл ачаалж байна…</p> : null;
 }
 function MoonResearch({onPhase}:{onPhase:(angle:number)=>void}){
@@ -82,11 +82,11 @@ function MoonResearch({onPhase}:{onPhase:(angle:number)=>void}){
     <p>Гэрэлтэлт <strong>{current.value.illumination_percent.toFixed(1)}%</strong> · Сарны нас <strong>{current.value.age_days.toFixed(1)} хоног</strong></p>
     <p>Дараагийн шинэ сар <time>{current.value.next_new_utc}</time></p>
     <p>Дараагийн тэргэл сар <time>{current.value.next_full_utc}</time></p>
-    <button onClick={()=>onPhase(current.value!.phase_longitude)}>Одоогийн фазыг 3D-д харах ↑</button>
+    <button onClick={()=>onPhase(current.value!.phase_longitude)}><ActionIcon name="up"/> Одоогийн үе шатыг 3D-ээр харах</button>
    </div>}
    <label>Хуанлийн сар (UTC)<input type="month" value={month} onChange={e=>{if(e.target.value)setMonth(e.target.value);}}/></label>
    <ReadState waiting={!value} error={error} retry={retry}/>
-   {value&&<ul className="catalogue">{value.events.map(event=><li key={event.utc}><button onClick={()=>onPhase(event.quarter*90)}>{phaseNames[event.quarter]} ↑</button><time>{event.utc}</time></li>)}</ul>}
+   {value&&<ul className="catalogue">{value.events.map(event=><li key={event.utc}><button onClick={()=>onPhase(event.quarter*90)}>{phaseNames[event.quarter]} <ActionIcon name="up"/></button><time>{event.utc}</time></li>)}</ul>}
    <a href="https://science.nasa.gov/moon/moon-phases/">NASA Science · Сарны үе шат</a></>;
 }
 function ZodiacResearch(){
@@ -121,7 +121,7 @@ function TarotResearch({prepare,choices,revealed,pick,preparing,error3d}:{
   return <><ReadState waiting={!value} error={error} retry={retry}/>
     <ReadState waiting={!meanings} error={meaningError} retry={retryMeaning}/>
     <section className="record" aria-label="3D карт сонгох">
-      <button disabled={preparing} onClick={prepare}>3D сонголт эхлүүлэх</button>
+      <button disabled={preparing} onClick={prepare}><WorldIcon world="tarot"/> 3D сонголт эхлүүлэх</button>
       {error3d&&<p role="alert">{error3d}</p>}
       {choices.length>0&&<p>3D орчин дахь гурван хөзрөөс сонгоно уу. Доорх товчоор мөн сонгож болно.</p>}
       {choices.map((card,index)=>revealed.includes(index)
@@ -130,7 +130,7 @@ function TarotResearch({prepare,choices,revealed,pick,preparing,error3d}:{
     </section>
     <form onSubmit={draw}>
       <label>Дэлгэлт<select name="spread" disabled={!value}>{spreads.map(([key])=><option key={key} value={key}>{key}</option>)}</select></label>
-      <button disabled={!value||busy}>Карт сугалах</button>
+      <button disabled={!value||busy}><WorldIcon world="tarot"/> Карт сугалах</button>
     </form>
     {status&&<p role="alert">{status}</p>}
     <div className="tarot-fan">{shown.map(card=><figure key={card.id}>
@@ -164,7 +164,7 @@ function HoraryResearch({onChart}:{onChart:(chart:Chart)=>void}){
       <label>IANA цагийн бүс<input name="timezone" defaultValue="Asia/Ulaanbaatar" required/></label>
       <label>Өргөрөг<input name="latitude" type="number" step="any" min="-89" max="89" defaultValue="47.918" required/></label>
       <label>Уртраг<input name="longitude" type="number" step="any" min="-180" max="180" defaultValue="106.917" required/></label>
-      <button disabled={busy}>Тооцоолох</button>
+      <button disabled={busy}><ActionIcon name="chart"/> Тооцоолох</button>
     </form>
     {status&&<p role="alert">{status}</p>}
     {chart&&<section aria-label="Тооцоолсон зураглал"><p>{chart.utc} · Асцендент {chart.ascendant.toFixed(2)}° · MC {chart.midheaven.toFixed(2)}°</p><ul className="catalogue">
@@ -172,7 +172,7 @@ function HoraryResearch({onChart}:{onChart:(chart:Chart)=>void}){
     </ul><h3>Уламжлалт төлөөлөгч гарагууд</h3><ul className="catalogue">{chart.rules?.map(rule=><li key={rule.house}>Байшин {rule.house} · {planetName(rule.significator)}</li>)}</ul>
     <h3>Аспект</h3><ul className="catalogue">{chart.aspects?.map(a=><li key={[a.a,a.b,a.aspect].join()}> {planetName(a.a)} – {planetName(a.b)} · {astroTerm(a.aspect)} · {a.orb.toFixed(2)}° {a.state&&astroTerm(a.state)}</li>)}</ul>
     </section>}
-    <p><a href="/horary">Төлбөртэй тайлан болон PDF</a></p>
+    <p><a className="research-action" href="/horary"><ActionIcon name="report"/> Төлбөртэй тайлан болон PDF</a></p>
     <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine · аргачлал</a>
   </>;
 }
@@ -227,7 +227,7 @@ export default function App(){
       <Scene world={world} quality={quality} reduced={reduced} phase={moonPhase} planets={computed?.planets} onSelect={select} onSample={sampling?collect:undefined} selectionReady={choices.length===3} revealed={revealed} onPick={pick} faces={faces}/>
     </Suspense></SceneBoundary></div>
     <header className="observatory-header">
-      <button className="brand" onClick={()=>select("hall")}><span aria-hidden="true">✧</span> HORARY</button>
+      <button className="brand" onClick={()=>select("hall")}><ActionIcon name="home"/> HORARY</button>
       <div className="top-links">
         <a href="#research">Судалгааны сан</a>
         <a href="/birth-chart">Төрсөн үеийн зураглал</a>
@@ -242,18 +242,18 @@ export default function App(){
         <h1>Оддын хэлээр<br/>өөрийгөө тань.</h1>
         <p className="hero-tagline">HORARY · Тэнгэрийн ажиглалтын ордон</p>
         <p>Сарны мөчлөг, 12 орд, түүхэн Таро болон Хорарын тэнгэрийн зураглалыг нэг орчноос судлаарай.</p>
-        <button className="primary" onClick={()=>select("moon")}><span aria-hidden="true">✧</span> Сарны ертөнцөд орох <span aria-hidden="true">→</span></button>
+        <button className="primary" onClick={()=>select("moon")}><ActionIcon name="home"/> Сарны ертөнцөд орох <ActionIcon name="next"/></button>
       </> : <>
         <h1>{worlds[world].label}</h1>
         <p>{worlds[world].detail}</p>
-        <a className="primary" href="#research">Судлах <span aria-hidden="true">↓</span></a>
+        <a className="primary" href="#research">Судлах <ActionIcon name="down"/></a>
       </>}
     </main>
     <nav id="worlds" className="world-nav" aria-label="Ертөнц сонгох">
       {destinations.map(id=><button key={id} aria-pressed={id===world} onClick={()=>select(id)}>
         <span className="portal-glyph" aria-hidden="true"><WorldIcon world={id}/></span>
         <span><strong>{portals[id].title}</strong><small>{portals[id].description}</small></span>
-        <span className="portal-arrow" aria-hidden="true">↗</span>
+        <span className="portal-arrow"><ActionIcon name="launch"/></span>
       </button>)}
     </nav>
    </div>
@@ -270,7 +270,7 @@ export default function App(){
       </p>}
     </details>
     {world==="moon"?<MoonResearch onPhase={phase=>{setMoonPhase(phase);document.querySelector(".viewport")?.scrollIntoView();}}/>:world==="zodiac"?<ZodiacResearch/>:world==="tarot"?<TarotResearch prepare={prepare} choices={choices} revealed={revealed} pick={pick} preparing={preparing} error3d={error3d}/>:world==="horary"?<HoraryResearch onChart={setComputed}/>:
-      <div className="signs">{destinations.map(id=><button key={id} onClick={()=>select(id)}>{worlds[id].label} ↗</button>)}</div>}
+      <div className="signs">{destinations.map(id=><button key={id} onClick={()=>select(id)}>{worlds[id].label} <ActionIcon name="launch"/></button>)}</div>}
     <PublishedTopics category={world}/>
    </section>
   </>;
