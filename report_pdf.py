@@ -73,32 +73,116 @@ def wheel(report):
     return drawing
 
 
-def reading_notes(report):
+TOPICS = {
+    "career": ("Ажил, албан үүрэг", "ажлын байр, үүрэг хариуцлага, мэргэжлийн шийдвэр",
+               "Үүрэг, цалин, туршилтын хугацаа, шийдвэр гаргах хугацааг бичгээр тодруулбал юу өөрчлөгдөх вэ?"),
+    "relationship": ("Харилцаа", "асуулт тавигч болон нөгөө талын харилцаа",
+                     "Нөгөө талын үг, үйлдлээс юу баттай мэдэгдэж байна вэ? Ямар хүлээлтийг шууд ярилцах хэрэгтэй вэ?"),
+    "money": ("Хувийн санхүү", "өөрийн орлого, нөөц, зардал",
+              "Орлого, нэг удаагийн зардал, тогтмол зардлаа бодит баримтаар тусад нь тооцвол ямар зураг гарах вэ?"),
+    "property": ("Орон байр, үл хөдлөх", "орон байр, газар, гэр бүлийн суурь нөхцөл",
+                 "Өмчлөл, ашиглалтын нөхцөл, засварын зардал, нүүх хугацаанаас юуг баримтаар батлах хэрэгтэй вэ?"),
+    "travel": ("Холын аялал", "холын аяллын зорилго, зохион байгуулалт",
+               "Бичиг баримт, замын хувилбар, хугацаа, төсвөөс аль нь шийдвэрт хамгийн их нөлөөлж байна вэ?"),
+    "education": ("Боловсрол", "суралцах, сургалтын сонголт, мэдлэг эзэмших",
+                  "Элсэлтийн шалгуур, сургалтын хөтөлбөр, цагийн ачаалал, төлбөрөөс аль нь таны зорилгод нийцэх вэ?"),
+    "general": ("Ерөнхий", "асуулт тавигчийн байр суурь, нөхцөл",
+                "Яг ямар үр дүнг мэдэхийг хүсэж байгаа, хэн эсвэл юу оролцож байгааг нэг өгүүлбэрээр тодруулж болох уу?"),
+}
+HOUSES = (
+    "өөрийн байр суурь, санаачилга", "орлого, нөөц, хувийн зардал",
+    "мэдээлэл, бичиг баримт, ойрын харилцаа", "гэр орон, суурь нөхцөл",
+    "бүтээлч ажил, сонирхол", "өдөр тутмын ажил, дадал",
+    "нөгөө тал, тохиролцоо", "хамтын нөөц, өр төлбөр, хамаарал",
+    "сургалт, холын аялал", "мэргэжил, үүрэг хариуцлага",
+    "баг, дэмжлэг, холбоо сүлжээ", "далд хүчин зүйл, тусгаар байдал",
+)
+DIGNITIES = {
+    "domicile": "өөрийн ордод байгаа тул уламжлалаар өөрийн нөөцөөр ажиллах боломжийг онцолдог",
+    "exaltation": "өргөмжлөлтэй тул боломж болон өндөр хүлээлтийг хамтад нь авч үздэг",
+    "detriment": "эсрэг ордод байгаа тул гаднын нөхцөлд зохицох шаардлагыг онцолдог",
+    "fall": "уналтын ордод байгаа тул дэмжлэг, нөөцийн хүрэлцээг нягталдаг",
+}
+SOLAR = {"cazimi":"нарны төвийн ойролцоо", "combust":"Наранд шатсан гэж ангилагдсан",
+         "under-beams":"Нарны туяан дор гэж ангилагдсан"}
+ASPECT_CONTEXT = {
+    "conjunction":"хоёр тал нэг цэгт төвлөрөх", "sextile":"ашиглаж болох боломж",
+    "square":"шийдэх шаардлагатай зөрүү", "trine":"харьцангуй хялбар уялдаа",
+    "opposition":"эсрэг байр суурь, тохиролцох хэрэгцээ",
+}
+
+
+def planet_name(body):
+    return PLANETS.get(body, body)
+
+
+def aspect_note(aspect):
+    name=aspect["aspect"]
+    state=aspect.get("state")
+    direction={
+        "applying":"Агшин зуурын хөдөлгөөнөөр өнцөг ойртож байгаа тул бүрэлдэж буй холбоо гэж уншина.",
+        "separating":"Өнцөг холдож байгаа тул аль хэдийн үүссэн холбооны ул мөр гэж уншина.",
+        "exact":"Тооцооллын нарийвчлалын хүрээнд үндсэн өнцөгтэй таарч байна.",
+    }.get(state, "Энэ аспектын хөдөлгөөний төлөв хадгалагдаагүй.")
+    return (f'{planet_name(aspect["a"])} – {planet_name(aspect["b"])}: '
+            f'{ASPECT_LABELS.get(name,name)}, орб {aspect["orb"]:.2f}°. '
+            f'Уламжлалт утга нь {ASPECT_CONTEXT.get(name,"гарагуудын уялдаа")}. {direction}')
+
+
+def reading_sections(report):
+    topic, meaning, check=TOPICS.get(report.get("category"),TOPICS["general"])
     rules=report.get("rules",[])
-    if not rules:
-        return ["Энэ тайланд сигнификаторын мэдээлэл хадгалагдаагүй."]
     bodies={p["body"]:p for p in report.get("planets",[])}
-    notes=[]
+    conditions={p["body"]:p for p in report.get("conditions",[])}
+    aspects=sorted(report.get("aspects",[]),key=lambda a:a["orb"])
+    rulers={rule["significator"] for rule in rules}
+    sections=[("Асуултыг хэрхэн зураглав", [
+        f'{topic} сэдвийг сонгосон тул {meaning}-г голчлон авч үзлээ. '
+        '1-р байшин асуулт тавигчийг төлөөлнө. Сонгосон сэдэв тусгай байшинтай бол түүний эзэн гарагийг хамт уншина.'
+    ])]
+    if len(rules)<2:
+        sections[0][1].append("Тусдаа сэдвийн төлөөлөгч сонгогдоогүй тул хоёр талын холбооны тусгай дүгнэлт хийхгүй.")
     for rule in rules:
         ruler=rule["significator"]
         body=bodies.get(ruler)
-        if body:
-            notes.append(f'{rule["house"]}-р байшингийн төлөөлөгч {PLANETS.get(ruler,ruler)} '
-                         f'{body["house"]}-р байшинд {body["longitude"]:.2f}°-т байна. '
-                         'Төлөөлөгчийн байрласан байшинг асуултын нөхцөлийг тайлахад харгалздаг.')
+        if not body:
+            continue
+        house=body["house"]
+        note=(f'{rule["house"]}-р байшинг {planet_name(ruler)} төлөөлж байна. '
+              f'Тэр гараг {house}-р байшинд байрласан тул «{HOUSES[house-1]}» '
+              'гэсэн нөхцөлийг энэ төлөөлөгчийн хувьд давхар харгалзана.')
+        condition=conditions.get(ruler,{})
+        flags=[value for key,value in DIGNITIES.items() if condition.get(key)]
+        detail="; ".join(flags) if flags else "Өөрийн орд, өргөмжлөл, эсрэг орд болон уналтын үндсэн дөрвөн төлөвөөс аль нь ч илрээгүй."
+        solar=SOLAR.get(condition.get("solar_condition"))
+        if solar:
+            detail+=f" Нарны харьцаа: {solar}."
+        if body.get("retrograde"):
+            detail+=" Урвуу хөдөлгөөн нь уламжлалт уншлагад эргэн хэлэлцэх, өмнөх нөхцөл сэргэх сэдвийг нэмдэг."
+        sections.append(("Асуулт тавигч" if rule["house"]==1 else f"Сэдвийн төлөөлөгч · {topic}",[note,detail]))
     if len(rules)>1:
-        pair={rules[0]["significator"],rules[1]["significator"]}
-        aspects=sorted((a for a in report.get("aspects",[]) if {a["a"],a["b"]}==pair),key=lambda a:a["orb"])
-        if len(pair)==1:
-            notes.append("Асуулт тавигч болон сэдвийг нэг гараг төлөөлж байна. Тусдаа хоёр гарагийн аспектын дүгнэлт хийх үндэс алга.")
-        elif aspects:
-            a=aspects[0]
-            notes.append(f'Төлөөлөгчдийн хооронд {ASPECT_LABELS.get(a["aspect"],a["aspect"])} '
-                         f'илэрсэн. Орб {a["orb"]:.2f}°, төлөв {STATES.get(a.get("state"),"тодорхойгүй")}. '
-                         'Ойртож буй аспект нь уламжлалт уншлагад цааш бүрэлдэж буй холбоог илэрхийлдэг.')
+        direct=[a for a in aspects if {a["a"],a["b"]}==rulers]
+        if len(rulers)==1:
+            evidence=["Нэг гараг хоёр байшинг төлөөлж байгаа тул нэг гарагийн хоёр өөр үүргийг авч үзнэ. Хоёр талын шууд аспектаар дүгнэх боломжгүй."]
+        elif direct:
+            evidence=[aspect_note(a) for a in direct]
         else:
-            notes.append("Хоёр төлөөлөгчийн хооронд хэрэглэсэн 6° орб дотор үндсэн аспект илрээгүй.")
-    return notes
+            evidence=["Төлөөлөгч хоёр гарагийн хооронд хэрэглэсэн 6° орб дотор үндсэн аспект илрээгүй. Иймээс шууд холбоо бүрэлдэж байна гэж энэ шалгуураар дүгнэхгүй."]
+        for reception in report.get("receptions",[]):
+            if {reception["host"],reception["guest"]}==rulers:
+                evidence.append(f'{planet_name(reception["guest"])} нь {planet_name(reception["host"])}-ын эзэмшлийн ордод байна. Уламжлалт уншлагад хүлээн авах холбоог илтгэх боловч дангаараа үр дүн тогтоохгүй.')
+        sections.append(("Төлөөлөгчдийн холбоо",evidence))
+    if "Moon" in bodies:
+        moon=bodies["Moon"]
+        moon_notes=[f'Сар {moon["house"]}-р байшинд байна. Энэ байрлалыг «{HOUSES[moon["house"]-1]}» сэдэвтэй холбон нөхцөл хэрхэн өрнөж байгааг уншдаг.']
+        contacts=[a for a in aspects if "Moon" in (a["a"],a["b"]) and ({a["a"],a["b"]}-{"Moon"}) & rulers]
+        moon_notes.extend(aspect_note(a) for a in contacts[:3])
+        if not contacts:
+            moon_notes.append("Энэ агшны жагсаалтад Сарнаас бусад гол төлөөлөгч рүү 6° дотор үндсэн аспект илрээгүй. Зөвхөн энэ мэдээллээр Сар цаашид аспект үүсгэх эсэхийг тогтоохгүй.")
+        sections.append(("Сар ба явц",moon_notes))
+    sections.append(("Асуултаа нягтлах нь", [check,
+        "Тайлал нь оруулсан асуулт, сонгосон сэдэв, асуулт тавьсан агшны байрлалд хамаарна. Тодорхой огноо, үр дүнг эндээс батлах боломжгүй."]))
+    return sections
 
 
 def render_pdf(report):
@@ -129,12 +213,16 @@ def render_pdf(report):
     story.append(wheel(report))
     add("ASC зүүн талд. Тоонууд доорх гарагийн жагсаалттай харгалзана. Дотор шугамууд орб хамгийн бага 10 хүртэлх аспектыг тэмдэглэнэ.")
     section("Асуултын уламжлалт уншлага")
-    for note in reading_notes(report):
-        add(note)
+    subheading = ParagraphStyle("HorarySubheading", parent=body, fontSize=11, textColor=INK,
+                               keepWithNext=True, spaceBefore=7)
+    for title, notes in reading_sections(report):
+        add(title, subheading)
+        for note in notes:
+            add(note)
     section("Гарагийн байрлал")
     for index, p in enumerate(report["planets"], 1):
         retrograde = " · урвуу хөдөлгөөн" if p["retrograde"] else ""
-        add(f'{index}. {PLANETS.get(p["body"],p["body"])} · {p["sign"]} · {p["longitude"]:.2f}° · орд {p["house"]}{retrograde}')
+        add(f'{index}. {PLANETS.get(p["body"],p["body"])} · {p["sign"]} · {round(p["longitude"],2)%360:.2f}° · байшин {p["house"]}{retrograde}')
     section("Сигнификаторууд")
     for rule in report["rules"]:
         add(f'Орд {rule["house"]} · {rule["sign"]} → {rule["significator"]}')
