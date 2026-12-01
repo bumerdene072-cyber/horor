@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import { Component, lazy, Suspense, useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { destinations, worlds, type Quality, type World } from "./worlds";
+import { WorldIcon } from "./world-icon";
 import { useSceneState } from "./scene-state";
 import observatory from "./observatory.webp";
 import observatoryMobile from "./observatory-mobile.webp";
@@ -8,10 +9,10 @@ import observatoryMobile from "./observatory-mobile.webp";
 const imageURL = (asset: string | {src: string}) => typeof asset === "string" ? asset : asset.src;
 
 const portals = {
-  moon: { glyph: "☽", title: "Moon", description: "Сарны фаз" },
-  zodiac: { glyph: "♈", title: "Zodiac", description: "12 ордын судалгаа" },
-  tarot: { glyph: "♢", title: "Tarot", description: "78 картын сан" },
-  horary: { glyph: "✧", title: "Horary", description: "Асуултын зураглал" },
+  moon: { title: "Moon", description: "Сарны фаз" },
+  zodiac: { title: "Zodiac", description: "12 ордын судалгаа" },
+  tarot: { title: "Tarot", description: "78 картын сан" },
+  horary: { title: "Horary", description: "Асуултын зураглал" },
 };
 
 const Scene=lazy(()=>import("./scene"));
@@ -170,6 +171,7 @@ function HoraryResearch({onChart}:{onChart:(chart:Chart)=>void}){
     </ul><h3>Уламжлалт сигнификатор</h3><ul className="catalogue">{chart.rules?.map(rule=><li key={rule.house}>Байшин {rule.house} · {rule.significator}</li>)}</ul>
     <h3>Аспект</h3><ul className="catalogue">{chart.aspects?.map(a=><li key={[a.a,a.b,a.aspect].join()}> {a.a} – {a.b} · {a.aspect} · {a.orb.toFixed(2)}° {a.state}</li>)}</ul>
     </section>}
+    <p><a href="/horary">Төлбөртэй тайлан болон PDF</a></p>
     <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine · аргачлал</a>
   </>;
 }
@@ -246,7 +248,7 @@ export default function App(){
     </main>
     <nav id="worlds" className="world-nav" aria-label="Ертөнц сонгох">
       {destinations.map(id=><button key={id} aria-pressed={id===world} onClick={()=>select(id)}>
-        <span className="portal-glyph" aria-hidden="true">{portals[id].glyph}</span>
+        <span className="portal-glyph" aria-hidden="true"><WorldIcon world={id}/></span>
         <span><strong>{portals[id].title}</strong><small>{portals[id].description}</small></span>
         <span className="portal-arrow" aria-hidden="true">↗</span>
       </button>)}

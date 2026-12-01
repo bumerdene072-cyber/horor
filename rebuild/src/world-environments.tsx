@@ -1,3 +1,4 @@
+import { StudyDust } from "./study-dust";
 import { StudyProp } from "./study-prop";
 import { WoodMaterial } from "./wood-material";
 import { useFrame } from "@react-three/fiber";
@@ -125,6 +126,7 @@ export function StudyRoom({tarot,reduced}:{tarot:boolean;reduced:boolean}) {
       {[-1.1,0,1.1].map(y=><mesh key={y} position={[0,y,.04]}><boxGeometry args={[3.4,.08,.14]}/><meshStandardMaterial color="#28201b" roughness={.66}/></mesh>)}
       <pointLight color="#608ecb" intensity={tarot?17:34} distance={10} position={[0,0,1]}/>
     </group>
+    <StudyDust reduced={reduced} amber={tarot}/>
     <pointLight position={[-3,2.8,-1.8]} color={tarot?"#f18d4d":"#b7774e"} intensity={28} distance={10}/>
   </group>;
 }
