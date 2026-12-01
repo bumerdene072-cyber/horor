@@ -15,3 +15,18 @@ The staging-only research CMS is available at `/admin`. The deployment creates a
 The research panel has an opt-in 180-frame benchmark. Record FPS and p95 frame time on each target physical device across three quality modes. A headless software browser verifies the meter only, and its numbers are not representative of a user's GPU.
 
 Live Wire checkout still requires an authorized user-operated payment. Use a test order and confirm provider success, cookie-bound report access and detailed PDF delivery. Staging does not have a live merchant secret.
+
+## Production readiness gates
+
+| Gate | Evidence to retain |
+| --- | --- |
+| iPhone and Android | Test Safari and Chrome on named devices. Run the Hall and each world from a fresh load, then repeat with a warm cache. Record quality tier, load time, FPS, p95, GPU and browser-supported memory. Use device profiling for GPU memory. |
+| Desktop | Target 60 FPS in Balanced mode. Record median of three 180-frame runs per world. Record p95 and any visible stutter. |
+| Photoreal PBR | Compare screenshots of the Hall and four worlds with the supplied brandbook. Record device, lighting and texture quality. |
+| AWS PostgreSQL | Apply Prisma migrations on dedicated staging storage. Compare migrated CMS draft, publication and audit counts, then verify an authenticated save and publish. |
+| Payment compatibility | Take consistent SQLite snapshots before and after a rehearsal, using the SQLite backup API. Run `python rebuild/tools/verify_order_backup.py BEFORE AFTER`. Test existing pending and paid orders and PDF access with test payment responses. |
+| Admin and API | Confirm unauthenticated access receives 401, oversized writes receive 413, and stale versions receive 409. Verify ordinary customers cannot access another customer's report. |
+| Load | Run `python rebuild/tools/load_staging.py --users 20 --requests 350` on the host. Record HTTP failures, requests per second and per-endpoint p95. The test uses only loopback GETs. |
+| Production | Record release revision, database backup and validation, previous release, rollback owner and explicit approval before changing routing. After cutover confirm health, worlds, report access and payment status. If a check fails, restore routing first and retain any new orders for reconciliation. |
+
+SQLite snapshots include report content and access hashes. Keep them in restricted storage. The order comparison only emits the row count or the position of a mismatch.

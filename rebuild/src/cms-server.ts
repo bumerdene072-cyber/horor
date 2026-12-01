@@ -7,12 +7,20 @@ const db = () => database ??= new PrismaClient();
 async function backend(request: Request) {
   const origin = process.env.HORARY_API_ORIGIN || "http://127.0.0.1:8181";
   const url = new URL(request.url);
+  let body:string|undefined;
+  try{if(request.method==="POST")body=await readBody(request);}
+  catch(error){return reply({error:error instanceof TooLarge?"payload-too-large":"invalid-research-data"},error instanceof TooLarge?413:400);}
   return fetch(origin + url.pathname + url.search, {
     method: request.method,
     headers: {authorization:request.headers.get("authorization") ?? "", "content-type":"application/json"},
-    body: request.method === "POST" ? await request.text() : undefined,
+    body,
     cache:"no-store",
-  });
+    signal:AbortSignal.timeout(8000),
+    redirect:"error",
+  }).then(response=>new Response(response.body,{status:response.status,headers:{
+    "Content-Type":response.headers.get("Content-Type") ?? "application/json",
+    "Cache-Control":"no-store",
+  }})).catch(()=>reply({error:"research-unavailable"},503));
 }
 
 export function cmsEnabled() {
@@ -26,15 +34,40 @@ function authorized(request:Request) {
     timingSafeEqual(Buffer.from(actual),Buffer.from(expected));
 }
 
+const MAX_BODY=8192;
+
+async function readBody(request:Request) {
+  const length=request.headers.get("content-length");
+  if(length!==null && Number(length)>MAX_BODY)throw new TooLarge();
+  const reader=request.body?.getReader();
+  if(!reader)return "";
+  const decoder=new TextDecoder();
+  let size=0, body="";
+  try {
+    while(true){
+      const {done,value}=await reader.read();
+      if(done)return body+decoder.decode();
+      size+=value.byteLength;
+      if(size>MAX_BODY){
+        await reader.cancel();
+        throw new TooLarge();
+      }
+      body+=decoder.decode(value,{stream:true});
+    }
+  }finally{reader.releaseLock();}
+}
+
 function reply(value:unknown,status=200) {
   return Response.json(value,{status,headers:{"Cache-Control":"no-store"}});
 }
 
 export async function readResearch(request:Request) {
   if(!cmsEnabled())return backend(request);
-  return reply({topics:await db().researchPublication.findMany({orderBy:{slug:"asc"}})});
+  try{return reply({topics:await db().researchPublication.findMany({orderBy:{slug:"asc"}})});}
+  catch{return reply({error:"research-unavailable"},503);}
 }
 
+class TooLarge extends Error {}
 class Invalid extends Error {}
 class Conflict extends Error {}
 
@@ -56,20 +89,16 @@ function content(data:Record<string,unknown>) {
 export async function administerResearch(request:Request) {
   if(!cmsEnabled())return backend(request);
   if(!authorized(request))return reply({error:"unauthorized"},401);
-  if(request.method==="GET"){
-    const [topics,audit]=await db().$transaction([
-      db().researchDraft.findMany({orderBy:{slug:"asc"}}),
-      db().researchAudit.findMany({orderBy:{id:"desc"},take:50,select:{slug:true,version:true,action:true,at:true}}),
-    ]);
-    return reply({topics,audit});
-  }
-
   try {
-    const length=request.headers.get("content-length");
-    if(length && Number(length)>8192)return reply({error:"payload-too-large"},413);
-    const text=await request.text();
-    if(Buffer.byteLength(text)>8192)return reply({error:"payload-too-large"},413);
-    const data=JSON.parse(text) as Record<string,unknown>|null;
+    if(request.method==="GET"){
+      const [topics,audit]=await db().$transaction([
+        db().researchDraft.findMany({orderBy:{slug:"asc"}}),
+        db().researchAudit.findMany({orderBy:{id:"desc"},take:50,select:{slug:true,version:true,action:true,at:true}}),
+      ]);
+      return reply({topics,audit});
+    }
+
+    const data=JSON.parse(await readBody(request)) as Record<string,unknown>|null;
     if(!data || typeof data!=="object" || Array.isArray(data))throw new Invalid();
     const {slug,action,version}=data;
     if(typeof slug!=="string" || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(slug) ||
@@ -98,6 +127,7 @@ export async function administerResearch(request:Request) {
     },{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});
     return reply({slug,action,version:next});
   } catch(error){
+    if(error instanceof TooLarge)return reply({error:"payload-too-large"},413);
     if(error instanceof Invalid || error instanceof SyntaxError)return reply({error:"invalid-research-data"},400);
     if(error instanceof Conflict || (error instanceof Prisma.PrismaClientKnownRequestError && ["P2002","P2034"].includes(error.code)))return reply({error:"version-conflict"},409);
     return reply({error:"research-unavailable"},503);
