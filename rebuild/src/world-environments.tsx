@@ -1,3 +1,5 @@
+import { StudyProp } from "./study-prop";
+import { WoodMaterial } from "./wood-material";
 import { useFrame } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { BufferAttribute, Color, Group, InstancedMesh, Object3D, PlaneGeometry } from "three";
@@ -80,9 +82,9 @@ function Books({count=42}:{count?:number}) {
 
 function Cabinet({position,angle=0}:{position:[number,number,number];angle?:number}) {
   return <group position={position} rotation={[0,angle,0]}>
-    <mesh position={[0,1.47,-.24]}><boxGeometry args={[3.2,2.95,.22]}/><meshStandardMaterial color="#281713" roughness={.84}/></mesh>
-    {[.35,1.15,1.95,2.77].map(y=><mesh key={y} position={[0,y,0]} receiveShadow><boxGeometry args={[3.2,.115,.68]}/><meshStandardMaterial color="#653b28" roughness={.67}/></mesh>)}
-    {[-1.6,1.6].map(x=><mesh key={x} position={[x,1.45,0]}><boxGeometry args={[.15,2.95,.7]}/><meshStandardMaterial color="#593523" roughness={.7}/></mesh>)}
+    <mesh position={[0,1.47,-.24]}><boxGeometry args={[3.2,2.95,.22]}/><WoodMaterial color="#88736b"/></mesh>
+    {[.35,1.15,1.95,2.77].map(y=><mesh key={y} position={[0,y,0]} receiveShadow><boxGeometry args={[3.2,.115,.68]}/><WoodMaterial/></mesh>)}
+    {[-1.6,1.6].map(x=><mesh key={x} position={[x,1.45,0]}><boxGeometry args={[.15,2.95,.7]}/><WoodMaterial/></mesh>)}
     <Books/>
   </group>;
 }
@@ -109,17 +111,20 @@ function Curtains({reduced}:{reduced:boolean}) {
 
 export function StudyRoom({tarot,reduced}:{tarot:boolean;reduced:boolean}) {
   return <group>
-    <mesh position={[0,-.7,0]} receiveShadow><boxGeometry args={[16,.16,17]}/><meshStandardMaterial color={tarot?"#352218":"#252327"} roughness={.72}/></mesh>
+    <mesh position={[0,-.7,0]} receiveShadow><boxGeometry args={[16,.16,17]}/><WoodMaterial color={tarot?"#aa9385":"#817a82"}/></mesh>
     <mesh position={[0,2,-4.85]}><boxGeometry args={[13,6,.28]}/><meshStandardMaterial color={tarot?"#32201e":"#253036"} roughness={.9}/></mesh>
     {[-1,1].map(side=><mesh key={side} position={[side*6.4,2,0]}><boxGeometry args={[.25,6,10]}/><meshStandardMaterial color="#2a201c" roughness={.88}/></mesh>)}
     <Cabinet position={[-4.35,-.58,-4.24]}/>
-    <Cabinet position={[4.35,-.58,-4.24]}/>
-    {tarot?<Curtains reduced={reduced}/>:<group position={[0,2.25,-4.65]}>
+    {tarot
+      ? <StudyProp name="wooden_bookshelf_worn" height={3.35} position={[4.12,-.6,-4.1]} angle={-.13}/>
+      : <Cabinet position={[4.35,-.58,-4.24]}/>}
+    {tarot&&<Curtains reduced={reduced}/>}
+    <group position={[0,2.25,-4.65]}>
       <mesh><planeGeometry args={[3.3,3.3]}/><meshStandardMaterial color="#163b59" emissive="#244b74" emissiveIntensity={.64}/></mesh>
       {[-1.1,0,1.1].map(x=><mesh key={x} position={[x,0,.04]}><boxGeometry args={[.08,3.4,.14]}/><meshStandardMaterial color="#28201b" roughness={.66}/></mesh>)}
       {[-1.1,0,1.1].map(y=><mesh key={y} position={[0,y,.04]}><boxGeometry args={[3.4,.08,.14]}/><meshStandardMaterial color="#28201b" roughness={.66}/></mesh>)}
-      <pointLight color="#608ecb" intensity={34} distance={10} position={[0,0,1]}/>
-    </group>}
+      <pointLight color="#608ecb" intensity={tarot?17:34} distance={10} position={[0,0,1]}/>
+    </group>
     <pointLight position={[-3,2.8,-1.8]} color={tarot?"#f18d4d":"#b7774e"} intensity={28} distance={10}/>
   </group>;
 }

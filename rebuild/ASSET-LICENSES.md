@@ -24,3 +24,6 @@ Poly Haven's [Gothic Statue](https://polyhaven.com/a/gothic_statue) provides the
 ## World background artwork
 
 The four WebP plates under `public/worlds/` are generated HORARY environment artwork. They provide the distant visual layer. Interactive instruments, candles, the Moon, and card geometry are separate WebGL objects. The lunar artwork is illustrative; the Moon object retains the documented lunar data.
+
+The Tarot and Horary studies use local WebP derivatives of Poly Haven's [Dark Wood](https://polyhaven.com/a/dark_wood) base color, OpenGL normal, and roughness maps (CC0). These are materials on interactive geometry.
+The Tarot study also includes the [Antique Ceramic Vase](https://polyhaven.com/a/antique_ceramic_vase_01) and [Wooden Bookshelf Worn](https://polyhaven.com/a/wooden_bookshelf_worn) from Poly Haven (CC0), repacked as Meshopt GLBs with embedded materials.

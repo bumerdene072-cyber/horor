@@ -1,3 +1,5 @@
+import { StudyProp } from "./study-prop";
+import { WoodMaterial } from "./wood-material";
 import { StudyRoom } from "./world-environments";
 import { Candle } from "./candle";
 import { ChamberModel } from "./chamber-model";
@@ -65,9 +67,10 @@ export default function Tarot({reduced,selectionReady,revealed,onPick,faces}:Wor
     <StudyRoom tarot reduced={reduced}/>
     <group position={[0,-.58,0]}>
       <mesh position={[0,.275,0]} receiveShadow castShadow>
-        <boxGeometry args={[4.3,.22,2.2]}/><meshStandardMaterial color="#392018" roughness={.63}/>
+        <boxGeometry args={[4.3,.22,2.2]}/><WoodMaterial/>
       </mesh>
       <ChamberModel world="tarot"/>
+      <StudyProp name="antique_ceramic_vase_01" height={.57} position={[1.84,.4,-.65]} angle={.38}/>
       <Candle position={[-1.66,.4,-.4]} reduced={reduced}/>
       <Candle position={[1.63,.4,-.18]} reduced={reduced} offset={4}/>
     </group>
