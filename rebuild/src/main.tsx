@@ -349,8 +349,7 @@ export default function App(){
         3D ачаалал {report.sceneLoadMs.toFixed(0)} ms · {report.quality} · GPU {report.gpu}{report.jsHeapMiB!==undefined&&<> · JS heap {report.jsHeapMiB.toFixed(1)} MiB</>}
       </p>}
     </details>
-    {world==="moon"?<MoonResearch onPhase={phase=>{setMoonPhase(phase);document.querySelector(".viewport")?.scrollIntoView();}}/>:world==="zodiac"?<ZodiacResearch/>:world==="tarot"?<TarotResearch prepare={prepare} choices={choices} revealed={revealed} pick={pick} preparing={preparing} error3d={error3d}/>:world==="horary"?<HoraryResearch onChart={setComputed}/>:
-      <div className="signs">{destinations.map(id=><button key={id} onClick={()=>select(id)}>{worlds[id].label} <ActionIcon name="launch"/></button>)}</div>}
+    {world==="moon"?<MoonResearch onPhase={phase=>{setMoonPhase(phase);document.querySelector(".viewport")?.scrollIntoView();}}/>:world==="zodiac"?<ZodiacResearch/>:world==="tarot"?<TarotResearch prepare={prepare} choices={choices} revealed={revealed} pick={pick} preparing={preparing} error3d={error3d}/>:world==="horary"?<HoraryResearch onChart={setComputed}/>:null}
     <PublishedTopics category={world}/>
    </section>
     {entrance&&<footer className="cosmic-footer">

@@ -61,12 +61,6 @@ textarea {font:inherit;color:inherit;background:#1a1421;border:1px solid var(--l
 .top-links { display: flex; flex-wrap: wrap; gap: .6rem clamp(.75rem, 2.6vw, 2.5rem); }
 .top-links a { color: #f4edf8; text-decoration: none; font-size: .84rem; }
 .top-links a:hover { color: var(--gold); }
-.entrance-image { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
-.entrance-image img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
-.entrance::after {
-  background: linear-gradient(90deg, #050509e8 0%, #050509a8 21%, transparent 55%),
-              linear-gradient(0deg, #050509 0%, transparent 26%);
-}
 .entrance .overlay { margin: clamp(2rem, 7vh, 7rem) clamp(1rem, 5.7vw, 7rem) auto; }
 .entrance .overlay h1 {
   font-size: clamp(4rem, 8vw, 9rem);
@@ -119,10 +113,6 @@ textarea {font:inherit;color:inherit;background:#1a1421;border:1px solid var(--l
   .observatory-header { flex-wrap: wrap; }
   .top-links { margin-inline-start: auto; }
   .top-links a { font-size: .72rem; }
-  .entrance-image img { object-position: center 40%; }
-  .entrance::after { background: linear-gradient(0deg,#050509 0%, #050509ef 20%, #05050960 60%, transparent 80%); }
-  .entrance .overlay { margin: auto 1rem 0; padding-top: min(32vh, 14rem); }
-  .entrance .overlay h1 { font-size: clamp(3.4rem, 13vw, 5rem); }
   .entrance .overlay p { margin-block: .6rem; font-size: .85rem; }
   .entrance .overlay .hero-tagline { font-size: .72rem; }
   .world-nav { margin-top: .9rem; }
@@ -132,27 +122,15 @@ textarea {font:inherit;color:inherit;background:#1a1421;border:1px solid var(--l
 }
 
 .entrance .world-scene { z-index: -2; }
-.entrance-image { z-index: -3; }
 .entrance .world-scene .fallback { background: transparent; }
-.entrance .overlay h1 { font-size: clamp(3.6rem, 6.5vw, 7.5rem); }
-.entrance .overlay { margin-top: clamp(1.4rem, 4vh, 4rem); }
-@media (max-width: 680px) {
-  .entrance .overlay { margin-top: auto; padding-top: min(40vh, 17rem); }
-}
 
-:root { background: #050509; --gold: #e6c99a; --line: #b99a6373; }
 .entrance .overlay h1 {
   font-size: clamp(2.8rem, 5.1vw, 6rem);
   max-width: none;
   letter-spacing: -.052em;
 }
-.entrance .hero-tagline { font-size: clamp(.67rem, .9vw, .89rem); }
 .world-nav button { border-radius: .45rem; }
 .portal-glyph { min-inline-size: 1.3em; text-align: center; }
-@media (max-width:680px) {
-  .entrance .overlay h1 { font-size: clamp(2.5rem, 9.5vw, 4rem); }
-}
-
 
 .portal-glyph > svg {
   display: block;
@@ -251,7 +229,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible {
 .entrance .world-scene { mask-image:linear-gradient(0deg,#000 1%,#000 25%,transparent 64%); }
 .cosmic-art { position:absolute; inset:0; z-index:-3; pointer-events:none; overflow:hidden; }
 .cosmic-art img { width:100%; height:100%; display:block; object-fit:cover; object-position:61% 32%; }
-.entrance .overlay { position:relative; margin-top:clamp(3rem,10vh,8rem); }
+.entrance .overlay { position:relative; }
 .entrance .overlay h1 {
   font-size:clamp(2.15rem,5.5vw,6.2rem);
   color:#ffdc8d;
@@ -297,37 +275,13 @@ button:focus-visible, a:focus-visible, summary:focus-visible {
 @media(max-width:900px){ .lunar-status { position:relative; top:auto;right:auto; width:fit-content; max-width:calc(100% - 2rem); margin:.65rem 1rem; padding:.6rem .8rem; } }
 @media(max-width:680px){
   .cosmic-art img { object-position:63% top; }
-  .entrance .overlay{margin-top:0;padding-top:clamp(9rem,32vw,14rem)}
-  .entrance .overlay h1{font-size:clamp(2.1rem,8.1vw,3.4rem)}
   .entrance .world-scene{mask-image:linear-gradient(0deg,#000,transparent 68%)}
 }
 
 .entrance .world-nav { gap:.9rem; align-items:stretch; }
-.entrance .world-nav button {
-  position:relative;
-  display:grid;
-  grid-template-columns:1fr auto;
-  grid-template-rows:1fr auto;
-  align-items:end;
-  padding:.66rem .9rem .8rem;
-  text-align:left;
-  min-height:clamp(112px,16vh,162px);
-  overflow:hidden;
-}
-.entrance .world-nav button:nth-child(1) { background:radial-gradient(ellipse at 47% 28%,#8163ca96,#291961d9 53%,#110b2e); }
-.entrance .world-nav button:nth-child(2) { background:radial-gradient(ellipse at 47% 28%,#99642f8f,#39235fdf 53%,#110b2e); }
-.entrance .world-nav button:nth-child(3) { background:radial-gradient(ellipse at 47% 28%,#9848728f,#38215ddf 53%,#110b2e); }
-.entrance .world-nav button:nth-child(4) { background:radial-gradient(ellipse at 47% 28%,#5d73c5a1,#292360e8 53%,#110b2e); }
-.entrance .portal-glyph {
-  grid-column:1/-1; align-self:center; justify-self:center; margin:.15rem 0 .55rem;
-  width:clamp(2.5rem,5vw,4.15rem);height:clamp(2.5rem,5vw,4.15rem);
-  color:#ffe1a4;box-shadow:0 0 16px #d494fb6b,inset 0 0 18px #b289ff56;
-}
-.entrance .portal-glyph svg { width:58%;height:58%; filter:drop-shadow(0 0 4px #ffc5688c); }
 .entrance .portal-arrow { align-self:center; }
 @media(max-width:680px) {
   .entrance .world-nav { gap:.5rem; }
-  .entrance .world-nav button { min-height:96px;padding:.55rem;grid-template-columns:1fr; }
 }
 
 /* Brandbook composition */
@@ -349,9 +303,6 @@ button:focus-visible, a:focus-visible, summary:focus-visible {
 }
 .header-report,.header-research { padding:.58rem .8rem;border-radius:2rem;text-decoration:none;font-size:.77rem;white-space:nowrap; }
 .header-report { color:#201109;background:var(--control-gold);box-shadow:0 0 18px #ffb44361; }
-.entrance { min-height:clamp(690px,88svh,980px); }
-.entrance .cosmic-art img { object-position:60% 39%; }
-.entrance .overlay { margin:clamp(3.5rem,9vh,8rem) clamp(1rem,7.9vw,8rem) auto; }
 .entrance .overlay h1 { font-size:clamp(2.2rem,4.4vw,5.2rem); }
 .entrance .overlay p:not(.hero-tagline) { color:#fff;max-width:36ch; }
 .entrance .overlay .primary { border-radius:2rem;padding:.7rem 1.2rem; }
@@ -392,7 +343,6 @@ button:focus-visible, a:focus-visible, summary:focus-visible {
 @media(max-width:680px){
   .entrance .world-nav{grid-template-columns:repeat(2,minmax(0,1fr));width:calc(100% - 1.5rem);gap:.55rem}
   .entrance .world-card .portal-arrow { display:none }
-  .entrance .overlay{margin:0 1rem .55rem;padding-top:11.5rem}
   .entrance .cosmic-art img{object-position:60% 0;object-fit:contain;height:auto;min-height:23rem}
   .entrance .overlay h1{font-size:clamp(1.9rem,8vw,3rem)}
   .observatory-header .brand > svg{width:2.1rem;height:2.1rem}
