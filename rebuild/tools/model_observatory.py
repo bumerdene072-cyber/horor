@@ -49,6 +49,8 @@ for r in [2.1,3.85,8.95,11.1,14.35,15.85]:
 for i in range(12):
     a=i*math.tau/12
     x,y=14.15*math.cos(a),14.15*math.sin(a)
+    if y < -8:
+        continue
     cylinder('Foot',x,y,.18,.69,.36,stone,10)
     cylinder('Gold collar',x,y,.44,.58,.12,gold,10)
     cylinder('Fluted column',x,y,2.6,.39,4.3,stone,10)
