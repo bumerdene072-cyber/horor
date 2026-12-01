@@ -14,7 +14,7 @@ const scenes = {
   horary: lazy(()=>import("./horary-scene")),
 };
 const locations = { hall:[0,3.55,-2.9], moon:[0,1.75,0], zodiac:[0,1.92,0], tarot:[0,1.75,0], horary:[0,1.75,0] } as const;
-const backgrounds = { hall:"#080712", moon:"#080c15", zodiac:"#15100e", tarot:"#130a18", horary:"#071311" };
+const backgrounds = { hall:"#130a31", moon:"#0d1230", zodiac:"#18103c", tarot:"#210d2e", horary:"#0c163c" };
 const worldLight = {
   hall: {fill:"#c6bcff",key:"#f8dfbd",power:2.5},
   moon: {fill:"#a7c8ff",key:"#dbe9ff",power:2.8},

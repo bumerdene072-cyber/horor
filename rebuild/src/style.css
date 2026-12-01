@@ -234,3 +234,98 @@ button:focus-visible, a:focus-visible, summary:focus-visible {
   button, .primary, .research-action { transition: none !important; }
   button:hover, button:active, .primary:hover, .primary:active, .research-action:hover, .research-action:active { transform: none !important; }
 }
+
+/* Cosmic purple and polished gold visual identity */
+:root {
+  --gold:#ffe1a0;
+  --line:#ba8ceb71;
+  --control-rim:#c69aff8c;
+  --control-fill:linear-gradient(150deg,#25204fe8,#110c32f0 68%,#0a0822);
+  --control-gold:linear-gradient(155deg,#fff2bf,#ffc558 53%,#d28a2f);
+  background:#08051b;
+}
+.viewport {
+  background:radial-gradient(ellipse at 56% 22%,#3c1b69,#0c0b2b 64%,#08051b);
+}
+.viewport::after { background:linear-gradient(0deg,#08051b 1%,transparent 34%),linear-gradient(90deg,#08051bdd,transparent 63%); }
+.entrance .world-scene { mask-image:linear-gradient(0deg,#000 1%,#000 25%,transparent 64%); }
+.cosmic-art { position:absolute; inset:0; z-index:-3; pointer-events:none; overflow:hidden; }
+.cosmic-art img { width:100%; height:100%; display:block; object-fit:cover; object-position:61% 32%; }
+.entrance .overlay { position:relative; margin-top:clamp(3rem,10vh,8rem); }
+.entrance .overlay h1 {
+  font-size:clamp(2.15rem,5.5vw,6.2rem);
+  color:#ffdc8d;
+  letter-spacing:-.038em;
+  text-shadow:0 2px 0 #603919,0 0 31px #ed9a4a4d;
+}
+.entrance .hero-tagline { text-transform:none; letter-spacing:.035em; font-size:clamp(1rem,2vw,1.65rem); }
+.observatory-header {
+  background:linear-gradient(180deg,#0a0625f5,#13082874);
+  border-bottom:1px solid #e1a76c48;
+  backdrop-filter:blur(12px);
+}
+.top-links a { color:#fff0da; }
+.world-nav button {
+  min-height:clamp(62px,9vh,82px);
+  background:linear-gradient(145deg,#3b2468c9,#150d38ed 62%,#130c2f);
+  border-color:#d8a1f692;
+  box-shadow:inset 0 1px #ffdea148,0 0 21px #4a1a9269,0 9px 21px #08051bc0;
+  backdrop-filter:blur(12px);
+}
+.world-nav button[aria-pressed="true"] { background:linear-gradient(155deg,#53347e,#27143f 65%); border-color:#ffd185; }
+.portal-glyph { color:#ffd587; background:radial-gradient(circle at 40% 23%,#5f3892,#1e1443 66%); border-color:#ffce826e; }
+.research .record,.research .catalogue > li,.research .tarot-fan > li {
+  background:linear-gradient(150deg,#231446bb,#100b31e8);
+  border-color:#9270cc7d;
+  box-shadow:inset 0 1px #dcc4ff21,0 12px 32px #03010d6b;
+}
+.lunar-status {
+  display:flex; align-items:center; gap:.8rem;
+  position:absolute; top:clamp(5rem,15vh,10rem); right:clamp(.9rem,5vw,5rem);
+  width:min(18rem,26vw); padding:1rem; border:1px solid #ffc77e8c; border-radius:1rem;
+  background:linear-gradient(140deg,#312055db,#0c092ad9);
+  box-shadow:0 0 33px #7c52f271,inset 0 1px #fff3cb43;
+  backdrop-filter:blur(12px);
+}
+.lunar-status h2,.lunar-status p { margin:0; }
+.lunar-status h2 { font-size:.86rem; color:#fff1d6; }
+.lunar-status p { font-size:.72rem; color:#dfcfff; }
+.lunar-status strong { font-size:clamp(1.25rem,2.7vw,2.3rem); color:#ffda85; }
+.lunar-status button { margin-top:.5rem; font-size:.77rem; background:#1a1038; }
+.lunar-emblem { display:grid;place-items:center;flex:0 0 auto;width:3rem;height:3rem;border-radius:50%;color:#fff3db;background:radial-gradient(circle,#8d68db,#2d185e 70%);box-shadow:0 0 18px #b097f78c; }
+.lunar-emblem svg { width:1.55rem;height:1.55rem; }
+@media(max-width:900px){ .lunar-status { position:relative; top:auto;right:auto; width:fit-content; max-width:calc(100% - 2rem); margin:.65rem 1rem; padding:.6rem .8rem; } }
+@media(max-width:680px){
+  .cosmic-art img { object-position:63% top; }
+  .entrance .overlay{margin-top:0;padding-top:clamp(9rem,32vw,14rem)}
+  .entrance .overlay h1{font-size:clamp(2.1rem,8.1vw,3.4rem)}
+  .entrance .world-scene{mask-image:linear-gradient(0deg,#000,transparent 68%)}
+}
+
+.entrance .world-nav { gap:.9rem; align-items:stretch; }
+.entrance .world-nav button {
+  position:relative;
+  display:grid;
+  grid-template-columns:1fr auto;
+  grid-template-rows:1fr auto;
+  align-items:end;
+  padding:.66rem .9rem .8rem;
+  text-align:left;
+  min-height:clamp(112px,16vh,162px);
+  overflow:hidden;
+}
+.entrance .world-nav button:nth-child(1) { background:radial-gradient(ellipse at 47% 28%,#8163ca96,#291961d9 53%,#110b2e); }
+.entrance .world-nav button:nth-child(2) { background:radial-gradient(ellipse at 47% 28%,#99642f8f,#39235fdf 53%,#110b2e); }
+.entrance .world-nav button:nth-child(3) { background:radial-gradient(ellipse at 47% 28%,#9848728f,#38215ddf 53%,#110b2e); }
+.entrance .world-nav button:nth-child(4) { background:radial-gradient(ellipse at 47% 28%,#5d73c5a1,#292360e8 53%,#110b2e); }
+.entrance .portal-glyph {
+  grid-column:1/-1; align-self:center; justify-self:center; margin:.15rem 0 .55rem;
+  width:clamp(2.5rem,5vw,4.15rem);height:clamp(2.5rem,5vw,4.15rem);
+  color:#ffe1a4;box-shadow:0 0 16px #d494fb6b,inset 0 0 18px #b289ff56;
+}
+.entrance .portal-glyph svg { width:58%;height:58%; filter:drop-shadow(0 0 4px #ffc5688c); }
+.entrance .portal-arrow { align-self:center; }
+@media(max-width:680px) {
+  .entrance .world-nav { gap:.5rem; }
+  .entrance .world-nav button { min-height:96px;padding:.55rem;grid-template-columns:1fr; }
+}

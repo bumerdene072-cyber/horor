@@ -1,13 +1,10 @@
 /// <reference types="vite/client" />
 import { Component, lazy, Suspense, useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { gsap } from "gsap";
 import { destinations, worlds, type Quality, type World } from "./worlds";
 import { astroTerm, planetName, signName, topics } from "./astro-mn";
 import { ActionIcon, WorldIcon } from "./world-icon";
 import { useSceneState } from "./scene-state";
-import observatory from "./observatory.webp";
-import observatoryMobile from "./observatory-mobile.webp";
-
-const imageURL = (asset: string | {src: string}) => typeof asset === "string" ? asset : asset.src;
 
 const portals = {
   moon: { title: "Сар", description: "Сарны үе шат" },
@@ -72,6 +69,17 @@ function ReadState({waiting,error,retry}:{waiting:boolean;error:string;retry:()=
   if(error)return <p role="alert">{error} <button onClick={retry}><ActionIcon name="retry"/> Дахин оролдох</button></p>;
   return waiting ? <p role="status">Өгөгдөл ачаалж байна…</p> : null;
 }
+function LunarStatus({onOpen}:{onOpen:()=>void}) {
+  const current=useLoad<MoonSummary>("/api/moon/current");
+  return <aside className="lunar-status" aria-label="Одоогийн сарны үе шат">
+    <div className="lunar-emblem"><WorldIcon world="moon"/></div>
+    <div><h2>Одоогийн сар</h2>
+    {current.value ? <><strong>{current.value.illumination_percent.toFixed(1)}%</strong><p>Гэрэлтсэн хувь</p></> :
+      <p>{current.error?"Өгөгдөл түр боломжгүй":"Өгөгдөл ачаалж байна…"}</p>}
+    <button type="button" onClick={onOpen}>Сарны мөчлөг <ActionIcon name="next"/></button></div>
+  </aside>;
+}
+
 function MoonResearch({onPhase}:{onPhase:(angle:number)=>void}){
   const current=useLoad<MoonSummary>("/api/moon/current");
   const [month,setMonth]=useState(new Date().toISOString().slice(0,7));
@@ -217,12 +225,16 @@ export default function App(){
     return ()=>{motion.removeEventListener("change",change);window.removeEventListener("popstate",syncWorld);};
   },[syncWorld]);
   const entrance = world==="hall";
+  useEffect(()=>{
+    if(!entrance || reduced)return;
+    const image=document.querySelector(".cosmic-art img");
+    if(!image)return;
+    const motion=gsap.fromTo(image,{scale:1.025},{scale:1.095,duration:18,yoyo:true,repeat:-1,ease:"sine.inOut"});
+    return ()=>{motion.revert();};
+  },[entrance,reduced]);
   return <>
    <div className={entrance?"viewport entrance":"viewport"} data-world={world}>
-    {entrance && <picture className="entrance-image">
-      <source media="(max-width: 680px)" srcSet={imageURL(observatoryMobile)}/>
-      <img src={imageURL(observatory)} alt="" fetchPriority="high"/>
-    </picture>}
+    {entrance && <div className="cosmic-art" aria-hidden="true"><img src="/hall/brandbook-hero.webp" alt="" fetchPriority="high"/></div>}
     <div className="world-scene"><SceneBoundary><Suspense fallback={<p className="fallback">3D орчин ачаалж байна…</p>}>
       <Scene world={world} quality={quality} reduced={reduced} phase={moonPhase} planets={computed?.planets} onSelect={select} onSample={sampling?collect:undefined} selectionReady={choices.length===3} revealed={revealed} onPick={pick} faces={faces}/>
     </Suspense></SceneBoundary></div>
@@ -239,8 +251,8 @@ export default function App(){
     </header>
     <main className="overlay">
       {entrance ? <>
-        <h1>Оддын хэлээр<br/>өөрийгөө тань.</h1>
-        <p className="hero-tagline">HORARY · Тэнгэрийн ажиглалтын ордон</p>
+        <h1>HORARY.WORLD</h1>
+        <p className="hero-tagline">Сансрын хэмнэл, тэнгэрийн зураглал</p>
         <p>Сарны мөчлөг, 12 орд, түүхэн Таро болон Хорарын тэнгэрийн зураглалыг нэг орчноос судлаарай.</p>
         <button className="primary" onClick={()=>select("moon")}><ActionIcon name="home"/> Сарны ертөнцөд орох <ActionIcon name="next"/></button>
       </> : <>
@@ -249,6 +261,7 @@ export default function App(){
         <a className="primary" href="#research">Судлах <ActionIcon name="down"/></a>
       </>}
     </main>
+    {entrance && <LunarStatus onOpen={()=>select("moon")}/>}
     <nav id="worlds" className="world-nav" aria-label="Ертөнц сонгох">
       {destinations.map(id=><button key={id} aria-pressed={id===world} onClick={()=>select(id)}>
         <span className="portal-glyph" aria-hidden="true"><WorldIcon world={id}/></span>

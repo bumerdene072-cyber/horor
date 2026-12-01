@@ -503,3 +503,55 @@ body :is(button,a):focus-visible { outline: 2px solid #ffe1aa; outline-offset: 3
   body :is(button,a[href^="/api/reports/"][href$="/pdf"]) { transition: none !important; }
   body :is(button,a[href^="/api/reports/"][href$="/pdf"]):hover { transform: none !important; }
 }
+
+/* Cosmic visual identity for the original observatory, Tarot and reports */
+:root {
+  --gold:#ffd888;
+  --line:#976ec66d;
+  background:#08051c;
+  color:#f1e7ff;
+}
+body {
+  --sky:#2b1456;
+  --horizon:#161d52;
+  min-height:100vh;
+  background:radial-gradient(ellipse at 77% 3%,var(--sky),transparent 55%),
+             radial-gradient(ellipse at 8% 60%,var(--horizon),transparent 48%),#08051c;
+}
+body:has(a[href="/moon"][aria-current]) { --sky:#323070; --horizon:#14274b; }
+body:has(a[href="/zodiac"][aria-current]) { --sky:#391567; --horizon:#1e1354; }
+body:has(a[href="/birth-chart"][aria-current]) { --sky:#1e3c74; --horizon:#281551; }
+body:has(a[href="/compatibility"][aria-current]) { --sky:#502060; --horizon:#261154; }
+body:has(a[href="/horary"][aria-current]) { --sky:#403063; --horizon:#1c264a; }
+body:has(#catalog) { --sky:#53204f; --horizon:#281344; }
+body::before {
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    radial-gradient(circle at 17px 23px,#e8d8ffb0 0 .6px,transparent 1.3px),
+    radial-gradient(circle at 59px 59px,#b197ff80 0 .7px,transparent 1.5px),
+    radial-gradient(circle at 31px 17px,#ffe5bfa0 0 .5px,transparent 1px);
+  background-size:83px 91px,157px 137px,191px 149px;
+  opacity:.52;
+  animation:observatory-stardrift 40s linear infinite;
+}
+@keyframes observatory-stardrift { to { transform:translate3d(0,-18px,0); } }
+header,main,footer { position:relative; }
+body header {
+  background:#100925cc;
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid #ab7fe18a;
+}
+body .brand { color:#ffe0a2; text-shadow:0 0 15px #e3a95057; }
+body main > section:not(.cosmos) {
+  padding:clamp(1.35rem,4vw,3.2rem);
+  margin-block:1.25rem;
+  border:1px solid #c097f67a;
+  border-radius:1.25rem;
+  background:linear-gradient(145deg,#2a185ab8,#100c2fd4 78%);
+  box-shadow:inset 0 1px #e9cdff38,0 0 32px #170732b0;
+}
+body h1,body h2 { color:#ffdda1; text-shadow:0 0 19px #c27c4b57; }
+body :is(.card,#reading .card) { background:linear-gradient(145deg,#2d1a53dc,#120c2e); border-color:#9975d18c; }
+body :is(input,select,textarea) { background-color:#100b2b; border-color:#8e68b885; }
+body button.primary { background:linear-gradient(150deg,#fff0b8,#ffd17a 50%,#bb7939); color:#27130e; }
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
