@@ -1,3 +1,4 @@
+import { StudyRoom } from "./world-environments";
 import { ChamberModel } from "./chamber-model";
 import type { WorldSceneProps } from "./scene-types";
 import { Clockwork } from "./celestial";
@@ -5,6 +6,7 @@ import { Glyph } from "./models";
 
 export default function Horary({reduced,planets}:WorldSceneProps) {
   return <>
+    <StudyRoom tarot={false} reduced={reduced}/>
     <ChamberModel world="horary"/>
     <group position={[1.8,.89,-.15]} rotation={[0,.17,-.32]}>
       <mesh rotation={[Math.PI/2,0,0]}>

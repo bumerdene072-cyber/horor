@@ -192,11 +192,11 @@ function SceneCanvas({world,onSample,lower,WorldModel,...props}:WorldSceneProps 
   return <Canvas dpr={dpr} shadows={quality!=="performance"} camera={{position:[4,8,22],fov:48,near:.1,far:105}}
     gl={{alpha:true,antialias:quality!=="performance",powerPreference:quality==="cinematic"?"high-performance":"default"}}
     fallback={<p className="fallback">3D дүрслэлгүй горим. Доорх холбоосоор ертөнцүүдийг нээнэ үү.</p>}>
-    {world==="hall"&&<color attach="background" args={[backgrounds.hall]}/>}<fog attach="fog" args={[backgrounds[world],25,83]}/>
+    <color attach="background" args={[backgrounds[world]]}/><fog attach="fog" args={[backgrounds[world],25,83]}/>
     <ambientLight intensity={world==="moon" && phase!==undefined ? .035 : .52} color={worldLight[world].fill}/>
     <directionalLight position={[-6,9,5]} intensity={world==="moon" && phase!==undefined ? .075 : worldLight[world].power} color={worldLight[world].key} castShadow={quality!=="performance"} shadow-mapSize={[1024,1024]}/>
     <pointLight position={[0,3.1,0]} color={worlds[world].accent} intensity={world==="moon" && phase!==undefined ? .3 : 54} distance={19}/>
-    {(world==="hall"||world==="moon")&&<Stars quality={quality}/>}
+    {(world==="hall"||world==="moon"||world==="zodiac")&&<Stars quality={quality}/>}
     <Reflections quality={quality}/>
     <Suspense fallback={null}><WorldModel {...props}/><SceneReady key={world} onReady={markReady}/></Suspense>
     <FrameSample onSample={onSample} openedAt={timing.openedAt} readyAt={timing.readyAt} quality={quality}/>

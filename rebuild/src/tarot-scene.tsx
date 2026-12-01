@@ -1,3 +1,4 @@
+import { StudyRoom } from "./world-environments";
 import { Candle } from "./candle";
 import { ChamberModel } from "./chamber-model";
 import type { WorldSceneProps } from "./scene-types";
@@ -61,6 +62,7 @@ function TarotDeck({animated,ready,revealed,onPick,faces}:{animated:boolean,read
 
 export default function Tarot({reduced,selectionReady,revealed,onPick,faces}:WorldSceneProps) {
   return <>
+    <StudyRoom tarot reduced={reduced}/>
     <group position={[0,-.58,0]}>
       <mesh position={[0,.275,0]} receiveShadow castShadow>
         <boxGeometry args={[4.3,.22,2.2]}/><meshStandardMaterial color="#392018" roughness={.63}/>
