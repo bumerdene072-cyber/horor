@@ -329,3 +329,72 @@ button:focus-visible, a:focus-visible, summary:focus-visible {
   .entrance .world-nav { gap:.5rem; }
   .entrance .world-nav button { min-height:96px;padding:.55rem;grid-template-columns:1fr; }
 }
+
+/* Brandbook composition */
+.observatory-header { flex-wrap:wrap; gap:.6rem 1rem; padding:.65rem clamp(1rem,3.4vw,3.4rem); }
+.observatory-header .brand { gap:.65rem; text-align:left; letter-spacing:.02em; white-space:nowrap; }
+.observatory-header .brand > svg { width:2.75rem;height:2.75rem;color:#ffdc94;filter:drop-shadow(0 0 8px #ff9f62); }
+.observatory-header .brand > span { font-size:clamp(1rem,1.4vw,1.45rem);line-height:1.15; }
+.observatory-header .brand small { display:block;font: .66rem/1.25 system-ui;letter-spacing:.015em;color:#e4bfd0; }
+.observatory-header .top-links {
+  min-width:0;display:flex;gap:.18rem;align-items:center;padding:.22rem .3rem;border-radius:2rem;
+  border:1px solid #ac82ff8c;background:#0c072cd9;box-shadow:0 0 14px #8641af59;flex-wrap:wrap;
+}
+.observatory-header .top-links :is(button,a) {
+  display:inline-flex;align-items:center;gap:.3rem;padding:.35rem .53rem;min-height:38px;
+  font-size:.73rem;border:1px solid transparent;border-radius:2rem;background:transparent;box-shadow:none;white-space:nowrap;color:#fbf0f9;
+}
+.observatory-header .top-links button[aria-pressed="true"] {
+  background:linear-gradient(120deg,#5830e9,#8026bc);border-color:#bc88ff;color:white;
+}
+.header-report,.header-research { padding:.58rem .8rem;border-radius:2rem;text-decoration:none;font-size:.77rem;white-space:nowrap; }
+.header-report { color:#201109;background:var(--control-gold);box-shadow:0 0 18px #ffb44361; }
+.entrance { min-height:clamp(690px,88svh,980px); }
+.entrance .cosmic-art img { object-position:60% 39%; }
+.entrance .overlay { margin:clamp(3.5rem,9vh,8rem) clamp(1rem,7.9vw,8rem) auto; }
+.entrance .overlay h1 { font-size:clamp(2.2rem,4.4vw,5.2rem); }
+.entrance .overlay p:not(.hero-tagline) { color:#fff;max-width:36ch; }
+.entrance .overlay .primary { border-radius:2rem;padding:.7rem 1.2rem; }
+.entrance .lunar-status {
+  display:block;width:min(17.1rem,24vw);top:clamp(6.5rem,15vh,10rem);right:clamp(1rem,5vw,5rem);
+  background:radial-gradient(ellipse at 16% 13%,#63339a82,transparent 70%),linear-gradient(145deg,#161047e8,#0c092be8);
+}
+.lunar-status h2 { display:flex;gap:.48rem;align-items:center;margin-bottom:.7rem; }
+.lunar-data { display:flex;align-items:center;gap:.8rem; }
+.lunar-data .lunar-emblem { width:clamp(2.8rem,7vw,6rem);height:auto;aspect-ratio:1;overflow:hidden;border:1px solid #f0d3ff; }
+.lunar-data img { width:100%;height:100%;object-fit:cover; }
+.lunar-status .phase-strip { display:flex;justify-content:space-around;width:100%;padding:.38rem;gap:.1rem;background:#130c35; }
+.phase-strip span { opacity:.5; }
+.phase-strip .current-phase { opacity:1;filter:drop-shadow(0 0 5px #e5a854); }
+.entrance .world-nav { width:min(86rem,calc(100% - 2.25rem));grid-template-columns:repeat(5,minmax(0,1fr));gap:.72rem; }
+.entrance .world-nav .world-card {
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;
+  min-height:0;padding:0;overflow:hidden;border-radius:.95rem;border:1px solid #e6b8fc9c;
+  background:linear-gradient(160deg,#290e57ec,#11092de8);box-shadow:0 0 25px #7834bc85,inset 0 0 0 1px #ffe1a72d;
+  color:#fff5f5;text-decoration:none;text-align:left;
+}
+.world-card-art { grid-column:1/-1;width:100%;display:block;aspect-ratio:1.8;height:auto;object-fit:cover; }
+.world-card-copy { padding:.6rem .65rem .72rem;min-width:0; }
+.entrance .world-card .portal-arrow { display:grid;place-items:center;margin:0 .6rem .36rem 0;border:1px solid #ffc67570;background:#321949;border-radius:50%;width:1.65rem;height:1.65rem; }
+.cosmic-shortcuts { width:min(86rem,calc(100% - 2.25rem));margin:.65rem auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem; }
+.cosmic-shortcuts article { position:relative;overflow:hidden;min-width:0;min-height:10rem;padding:1rem;border:1px solid #d8a6f69e;border-radius:1rem;background:radial-gradient(ellipse at 88% 10%,#552483,transparent 70%),#130b34;box-shadow:0 0 19px #6d33b64b; }
+.cosmic-shortcuts article > svg { color:#ffd48b;width:2.05rem;height:2.05rem; }
+.cosmic-shortcuts article img { width:100%;height:4rem;object-fit:cover;object-position:center;border-radius:.6rem; }
+.cosmic-shortcuts h2 { color:#ffe0a4;font-size:1rem;margin:.3rem 0; }
+.cosmic-shortcuts p { font-size:.79rem;color:#e8d6ff; }
+.cosmic-shortcuts article :is(button,a) { display:inline-flex;gap:.4rem;align-items:center;padding:.45rem .7rem;min-height:44px;background:var(--control-gold);color:#28170e;border-radius:1.5rem;text-decoration:none;font-size:.78rem; }
+@media(max-width:900px){
+  .observatory-header .top-links{order:3;width:100%;border-radius:.8rem}
+  .entrance .lunar-status{position:relative;width:min(17rem,calc(100% - 2rem));top:auto;right:auto;margin:.8rem 1rem}
+  .entrance .overlay{margin-bottom:.5rem}
+  .cosmic-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:680px){
+  .entrance .world-nav{grid-template-columns:repeat(2,minmax(0,1fr));width:calc(100% - 1.5rem);gap:.55rem}
+  .entrance .world-card .portal-arrow { display:none }
+  .entrance .overlay{margin:0 1rem .55rem;padding-top:11.5rem}
+  .entrance .cosmic-art img{object-position:60% 0;object-fit:contain;height:auto;min-height:23rem}
+  .entrance .overlay h1{font-size:clamp(1.9rem,8vw,3rem)}
+  .observatory-header .brand > svg{width:2.1rem;height:2.1rem}
+  .header-research{padding-inline:.2rem}
+}

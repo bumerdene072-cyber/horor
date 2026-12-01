@@ -69,14 +69,22 @@ function ReadState({waiting,error,retry}:{waiting:boolean;error:string;retry:()=
   if(error)return <p role="alert">{error} <button onClick={retry}><ActionIcon name="retry"/> Дахин оролдох</button></p>;
   return waiting ? <p role="status">Өгөгдөл ачаалж байна…</p> : null;
 }
+const lunarPhases=["Шинэ сар","Өсөж буй хавирган сар","Эхний дөрөвний нэг","Өсөж буй сар","Тэргэл сар","Хорогдож буй сар","Сүүлийн дөрөвний нэг","Хорогдож буй хавирган сар"];
+const lunarGlyphs=["🌑","🌒","🌓","🌔","🌕","🌖","🌗","🌘"];
+
 function LunarStatus({onOpen}:{onOpen:()=>void}) {
   const current=useLoad<MoonSummary>("/api/moon/current");
+  const phase=current.value ? Math.round(current.value.phase_longitude/45)%8 : -1;
   return <aside className="lunar-status" aria-label="Одоогийн сарны үе шат">
-    <div className="lunar-emblem"><WorldIcon world="moon"/></div>
-    <div><h2>Одоогийн сар</h2>
-    {current.value ? <><strong>{current.value.illumination_percent.toFixed(1)}%</strong><p>Гэрэлтсэн хувь</p></> :
-      <p>{current.error?"Өгөгдөл түр боломжгүй":"Өгөгдөл ачаалж байна…"}</p>}
-    <button type="button" onClick={onOpen}>Сарны мөчлөг <ActionIcon name="next"/></button></div>
+    <h2><WorldIcon world="moon"/> Өнөөдрийн сарны үе</h2>
+    <div className="lunar-data">
+      <div className="lunar-emblem"><img src="/hall/portals/lunar.webp" alt="" width="111" height="114"/></div>
+      <div>{current.value ? <><p>{lunarPhases[phase]}</p><strong>{current.value.illumination_percent.toFixed(1)}%</strong><p>Гэрэлтсэн хувь</p></> :
+        <p>{current.error?"Өгөгдөл түр боломжгүй":"Өгөгдөл ачаалж байна…"}</p>}</div>
+    </div>
+    <button type="button" className="phase-strip" onClick={onOpen} aria-label="Сарны мөчлөг харах">
+      {lunarGlyphs.map((glyph,i)=><span key={glyph} aria-hidden="true" className={phase===i?"current-phase":undefined}>{glyph}</span>)}
+    </button>
   </aside>;
 }
 
@@ -239,22 +247,24 @@ export default function App(){
       <Scene world={world} quality={quality} reduced={reduced} phase={moonPhase} planets={computed?.planets} onSelect={select} onSample={sampling?collect:undefined} selectionReady={choices.length===3} revealed={revealed} onPick={pick} faces={faces}/>
     </Suspense></SceneBoundary></div>
     <header className="observatory-header">
-      <button className="brand" onClick={()=>select("hall")}><ActionIcon name="home"/> HORARY</button>
-      <div className="top-links">
-        <a href="#research">Судалгааны сан</a>
+      <button className="brand" onClick={()=>select("hall")}><ActionIcon name="home"/> <span>HORARY.WORLD<small>Сансрын хэмнэл · Тэнгэрийн зураглал</small></span></button>
+      <div className="top-links" aria-label="Үндсэн цэс">
+        <button type="button" aria-pressed={entrance} onClick={()=>select("hall")}><ActionIcon name="home"/> Нүүр</button>
+        {destinations.map(id=><button key={id} type="button" aria-pressed={world===id} onClick={()=>select(id)}><WorldIcon world={id}/> {portals[id].title}</button>)}
         <a href="/birth-chart">Төрсөн үеийн зураглал</a>
-        <a href="/compatibility">Нийцлийн зураглал</a>
-        <a href="/horary">Хорарын тайлан</a>
+        <a href="/compatibility">Нийцэл</a>
       </div>
+      <a className="header-research" href="#research">Судалгааны сан</a>
+      <a className="header-report" href="/horary"><ActionIcon name="report"/> Хорарын тайлан</a>
       {!entrance && <label className="quality">Дүрслэл <select value={quality} onChange={e=>setQuality(e.target.value as Quality)}>
         <option value="performance">Хөнгөн</option><option value="balanced">Тэнцвэртэй</option><option value="cinematic">Өндөр чанар</option></select></label>}
     </header>
     <main className="overlay">
       {entrance ? <>
         <h1>HORARY.WORLD</h1>
-        <p className="hero-tagline">Сансрын хэмнэл, тэнгэрийн зураглал</p>
+        <p className="hero-tagline">Сансрын хүч · Таны ирээдүй</p>
         <p>Сарны мөчлөг, 12 орд, түүхэн Таро болон Хорарын тэнгэрийн зураглалыг нэг орчноос судлаарай.</p>
-        <button className="primary" onClick={()=>select("moon")}><ActionIcon name="home"/> Сарны ертөнцөд орох <ActionIcon name="next"/></button>
+        <button className="primary" onClick={()=>select("moon")}>Одоо үзэх <ActionIcon name="next"/></button>
       </> : <>
         <h1>{worlds[world].label}</h1>
         <p>{worlds[world].detail}</p>
@@ -263,13 +273,25 @@ export default function App(){
     </main>
     {entrance && <LunarStatus onOpen={()=>select("moon")}/>}
     <nav id="worlds" className="world-nav" aria-label="Ертөнц сонгох">
-      {destinations.map(id=><button key={id} aria-pressed={id===world} onClick={()=>select(id)}>
-        <span className="portal-glyph" aria-hidden="true"><WorldIcon world={id}/></span>
-        <span><strong>{portals[id].title}</strong><small>{portals[id].description}</small></span>
-        <span className="portal-arrow"><ActionIcon name="launch"/></span>
+      {destinations.map(id=><button className="world-card" type="button" key={id} aria-pressed={id===world} onClick={()=>select(id)}>
+        {entrance?<img className="world-card-art" src={`/hall/portals/${id}.webp`} alt="" width="208" height="113"/>:
+          <span className="portal-glyph" aria-hidden="true"><WorldIcon world={id}/></span>}
+        <span className="world-card-copy"><strong>{portals[id].title}</strong><small>{portals[id].description}</small></span>
+        <span className="portal-arrow"><ActionIcon name="next"/></span>
       </button>)}
+      {entrance&&<a className="world-card" href="/birth-chart">
+        <img className="world-card-art" src="/hall/portals/birth.webp" alt="" width="197" height="113"/>
+        <span className="world-card-copy"><strong>Төрсөн зурхай</strong><small>Төрсөн агшны тэнгэрийн зураглал</small></span>
+        <span className="portal-arrow"><ActionIcon name="next"/></span>
+      </a>}
     </nav>
    </div>
+   {entrance&&<div className="cosmic-shortcuts" aria-label="Зурхайн хэрэгслүүд">
+     <article><WorldIcon world="zodiac"/><h2>Зурхайн 12 орд</h2><p>Орд бүрийн махбод, төлөөлөгч гараг.</p><button onClick={()=>select("zodiac")}>Дэлгэрэнгүй <ActionIcon name="next"/></button></article>
+     <article><img src="/hall/portals/compatibility.webp" alt="" loading="lazy"/><h2>Зурхайн нийцэл</h2><p>Хоёр төрсөн зураглалыг харьцуулах.</p><a href="/compatibility">Дэлгэрэнгүй <ActionIcon name="next"/></a></article>
+     <article><WorldIcon world="tarot"/><h2>Тарогийн мэргэлэг</h2><p>78 картын сан, дэлгэлт, тайлал.</p><button onClick={()=>select("tarot")}>Карт үзэх <ActionIcon name="next"/></button></article>
+     <article><WorldIcon world="moon"/><h2>Сарны хуанли</h2><p>Шинэ сар, тэргэл сар тохиох цаг.</p><a href="/moon">Хуанли харах <ActionIcon name="next"/></a></article>
+   </div>}
    <section id="research" className="research">
     <h2>{world==="hall"?"Судалгааны сан":worlds[world].label}</h2>
     <details className="record">
