@@ -139,3 +139,16 @@ textarea {font:inherit;color:inherit;background:#1a1421;border:1px solid var(--l
 @media (max-width: 680px) {
   .entrance .overlay { margin-top: auto; padding-top: min(40vh, 17rem); }
 }
+
+:root { background: #050509; --gold: #e6c99a; --line: #b99a6373; }
+.entrance .overlay h1 {
+  font-size: clamp(2.8rem, 5.1vw, 6rem);
+  max-width: none;
+  letter-spacing: -.052em;
+}
+.entrance .hero-tagline { font-size: clamp(.67rem, .9vw, .89rem); }
+.world-nav button { border-radius: .45rem; }
+.portal-glyph { min-inline-size: 1.3em; text-align: center; }
+@media (max-width:680px) {
+  .entrance .overlay h1 { font-size: clamp(2.5rem, 9.5vw, 4rem); }
+}

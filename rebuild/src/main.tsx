@@ -55,11 +55,12 @@ async function get<T>(url:string,init?:RequestInit):Promise<T>{
 function post<T>(url:string,value:object){
   return get<T>(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(value)});
 }
-function useLoad<T>(url:string) {
+function useLoad<T>(url:string|null) {
   const [value,setValue]=useState<T>(),[error,setError]=useState(""),[attempt,retry]=useState(0);
   useEffect(()=>{
     const abort=new AbortController();
     setError("");setValue(undefined);
+    if(!url)return;
     get<T>(url,{signal:abort.signal}).then(setValue).catch(e=>{if(!abort.signal.aborted)setError(e.message);});
     return ()=>abort.abort();
   },[url,attempt]);
@@ -194,7 +195,7 @@ function App(){
   const [preparing,setPreparing]=useState(false),[error3d,setError3d]=useState("");
   const [sampling,setSampling]=useState(false),[report,setReport]=useState<FrameReport>();
   const collect=useCallback((value:FrameReport)=>{setReport(value);setSampling(false);},[]);
-  const artwork=useLoad<Artwork>("/tarot-art.json");
+  const artwork=useLoad<Artwork>(world==="tarot"?"/tarot-art.json":null);
   const faces=choices.map(card=>Object.keys(artwork.value||{}).indexOf(tarotKey(card)));
   function pick(index:number) {
     if(choices[index])setRevealed(prior=>prior.includes(index)?prior:[...prior,index]);
@@ -241,10 +242,10 @@ function App(){
     </header>
     <main className="overlay">
       {entrance ? <>
-        <h1>Horary</h1>
-        <p className="hero-tagline">Discover your destiny</p>
+        <h1>Discover<br/>your destiny.</h1>
+        <p className="hero-tagline">The Grand Celestial Observatory</p>
         <p>Сарны мөчлөг, 12 орд, түүхэн Таро болон Хорарын тэнгэрийн зураглалыг нэг орчноос судлаарай.</p>
-        <button className="primary" onClick={()=>select("moon")}><span aria-hidden="true">✧</span> Сарны тавцанд очих <span aria-hidden="true">→</span></button>
+        <button className="primary" onClick={()=>select("moon")}><span aria-hidden="true">✧</span> Сарны ертөнцөд орох <span aria-hidden="true">→</span></button>
       </> : <>
         <h1>{worlds[world].label}</h1>
         <p>{worlds[world].detail}</p>
