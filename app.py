@@ -1,6 +1,5 @@
 """Run the HORARY catalogue and draw API with Python 3.12."""
 import json
-from base64 import b64decode
 import os
 import secrets
 import sqlite3
@@ -25,7 +24,11 @@ TOOLS_PAGES = {"/universe", "/zodiac", "/birth-chart", "/compatibility", "/horar
 STATIC.update({path: ("observatory.html", "text/html") for path in TOOLS_PAGES})
 STATIC.update({"/observatory.js": ("observatory.js", "text/javascript"),
                "/universe.js": ("universe.js", "text/javascript"),
-               "/chamber.js": ("chamber.js", "text/javascript")})
+               "/chamber.js": ("chamber.js", "text/javascript"),
+               "/atlas.js": ("atlas.js", "text/javascript")})
+for image in ("moon", "horary", "tarot", "zodiac"):
+    filename = f"atlas-{image}.webp"
+    STATIC[f"/{filename}"] = (filename, "image/webp")
 STATIC["/tarot"] = STATIC["/"]
 STATIC["/"] = STATIC["/universe"]
 CALCULATIONS = {"/api/chart": chart, "/api/compatibility": compatibility}
@@ -143,10 +146,6 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         url = urlsplit(self.path)
-        if url.path in {"/observatory-stage.webp", "/temple-stage.webp"}:
-            data = b64decode((ROOT / (url.path[1:] + ".b64")).read_bytes())
-            self.reply(200, data, "image/webp", cache="public, max-age=86400")
-            return
         path = url.path
         if path.startswith("/zodiac/") and path.split("/")[-1] in {row["id"] for row in zodiac()}:
             path = "/zodiac"

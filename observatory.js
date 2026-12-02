@@ -1,4 +1,5 @@
-import {chamber, cinematicStage, researchDesk} from "/chamber.js";
+import {mountAtlas} from "/atlas.js";
+import {chamber, researchDesk} from "/chamber.js";
 const EN = 0, MN = 1;
 let language = localStorage.getItem("horary-lang") === "en" ? EN : MN;
 const terms = {
@@ -286,6 +287,7 @@ function moonPage(section,scene) {
       return button;
     });
     timeline.append(...buttons);
+    if (scene) output.append(link("#chamber-heading",t("View the selected phase in 3D ↑","Сонгосон фазыг 3D-ээр харах ↑")));
     output.append(timeline);
     buttons[0]?.click();
     output.append(link("/tarot#astronomy-engine","Astronomy Engine 2.1.19"));
@@ -315,96 +317,45 @@ async function zodiacPage(section,scene) {
     output.append(node("p",t("Traditional Western · Tropical","Өрнийн уламжлалт · Тропик")),grid);
   } catch (error) { output.textContent = message(error); }
 }
-function destinationConsole() {
-  const hall=node("section",null,{class:"temple-hall","aria-labelledby":"temple-title"});
-  hall.dataset.world="all";
-  const scenery=node("div",null,{class:"temple-scenery","aria-hidden":"true"});
-  const intro=node("div",null,{class:"temple-intro"});
-  const title=node("h1","HORARY",{id:"temple-title"});
-  const tagline=node("p","DISCOVER YOUR DESTINY",{class:"temple-tagline"});
-  const description=node("p",t("Explore the cosmos, uncover ancient wisdom, and discover the hidden patterns of the universe.",
-    "Сансар огторгуйгаар аялж, эртний мэдлэг болон тэнгэрийн зүй тогтлыг судлаарай."));
-  const start=link("#temple-worlds",t("Enter Observatory ↗","Ажиглалтын ордонд нэвтрэх ↗"));
-  start.className="temple-enter";
-  intro.append(title,tagline,description,start);
-  const worlds=node("div",null,{class:"temple-worlds",id:"temple-worlds","aria-label":t("Celestial worlds","Сансрын ертөнцүүд")});
-  const search=node("dialog",null,{class:"temple-inspector","aria-label":t("Search","Хайх")});
-  const query=node("input",null,{type:"search","aria-label":t("Search destinations","Хэсгүүдээс хайх")});
-  const searchResults=node("ul");
-  const done=node("button",t("Close","Хаах"),{type:"button"});
-  search.append(query,searchResults,done);
-  const header=document.querySelector(".universe-page header");
-  const searchButton=node("button",t("Search","Хайх"),{type:"button",class:"temple-nav-control"});
-  const theme=node("button","☼ / ☾",{type:"button","aria-label":t("Change lighting","Гэрэлтүүлэг солих"),"aria-pressed":"false",class:"temple-nav-control"});
-  header.append(searchButton,theme);
-  searchButton.addEventListener("click",()=>{search.showModal();query.focus();});
-  done.addEventListener("click",()=>search.close());
-  const destinations=["moon","zodiac","tarot","horary","birth-chart","compatibility"];
-  function find() {
-    searchResults.replaceChildren(...destinations.filter(path=>(word(path)+" "+path).toLowerCase().includes(query.value.trim().toLowerCase()))
-      .map(path=>{const row=node("li");row.append(link("/"+path,word(path)));return row;}));
-  }
-  find();
-  query.addEventListener("input",find);
-  theme.addEventListener("click",()=>{
-    const on=hall.classList.toggle("is-daylight");
-    theme.setAttribute("aria-pressed",String(on));
-  });
-  hall.append(search);
-  const explore=link("#flight-deck",t("Fly through the universe ↓","Сансраар нисэх ↓"));
-  explore.className="temple-flight";
-  const dialog=node("dialog",null,{class:"temple-inspector","aria-labelledby":"world-inspector-title"});
-  const dialogTitle=node("h2","",{id:"world-inspector-title"});
-  const dialogView=node("div",null,{class:"temple-inspector-view"});
-  const dialogAction=link("/moon","");
-  dialogAction.className="temple-enter";
-  const close=node("button",t("Close","Хаах"),{type:"button",class:"temple-dismiss"});
-  const zoomLess=node("button","−",{type:"button","aria-label":t("Zoom out","Холдуулах")});
-  const zoomMore=node("button","+",{type:"button","aria-label":t("Zoom in","Томруулах")});
-  const toolbar=node("div",null,{class:"temple-inspector-actions"});
-  toolbar.append(zoomLess,zoomMore,dialogAction,close);
-  dialog.append(dialogTitle,dialogView,toolbar);
-  hall.append(scenery,intro,worlds,explore,dialog);
-  main.append(hall);
+function atlasOptions(kind, title) {
+  return {
+    kind,label:title+" · "+t("Drag or use the arrow keys to orbit","Чирж эсвэл суман товчоор эргүүлнэ"),
+    resetLabel:t("Reset","Сэргээх"),pauseLabel:t("Pause","Зогсоох"),resumeLabel:t("Resume","Үргэлжлүүлэх"),
+  };
+}
 
-  const stations=[
-    ["moon","◐","MOON",t("Explore Lunar Phases","Сарны фаз судлах")],
-    ["zodiac","♈","ZODIAC",t("Explore the 12 Signs","12 ордыг судлах")],
-    ["tarot","♢","TAROT",t("Explore the Historic Deck","Түүхэн хөзрийг судлах")],
-    ["horary","✦","HORARY",t("Ask the Universe","Орчлонгоос асуух")],
-  ];
-  const signs=[..."♈♉♊♋♌♍♎♏♐♑♒♓"].map(symbol=>({symbol}));
-  let inspection, returnFocus;
-  close.addEventListener("click",()=>dialog.close());
-  zoomLess.addEventListener("click",()=>inspection?.zoomBy(-.12));
-  zoomMore.addEventListener("click",()=>inspection?.zoomBy(.12));
-  dialog.addEventListener("close",()=>{
-    hall.dataset.world="all";
-    inspection?.destroy();
-    inspection=null;
-    returnFocus?.focus({preventScroll:true});
-  });
-  for(const [kind,symbol,name,summary] of stations) {
-    const station=node("article",null,{class:"temple-world", "data-world":kind});
-    const preview=node("div",null,{class:"temple-model"});
-    const open=node("button",null,{type:"button",class:"temple-select"});
-    const labels=node("span");
-    labels.append(node("strong",name),node("small",summary));
-    open.append(node("span",symbol+"\uFE0E",{"aria-hidden":"true"}),labels,node("span","↗",{"aria-hidden":"true"}));
-    station.append(preview,open);
-    worlds.append(station);
-    const options={...sceneOptions(kind,word(kind)),signs:kind==="zodiac" ? signs : []};
-    chamber(preview,{...options,transparent:true,spin:!matchMedia("(pointer:coarse)").matches});
-    open.addEventListener("click",()=>{
-      returnFocus=open;
-      hall.dataset.world=kind;
-      dialogTitle.textContent=word(kind);
-      dialogAction.href="/"+kind;
-      dialogAction.textContent=summary+" ↗";
-      dialog.showModal();
-      inspection=chamber(dialogView,{...options,transparent:true,spin:true});
-    });
+function destinationConsole() {
+  const hero=node("section",null,{class:"atlas-home","aria-labelledby":"atlas-title"});
+  const visual=node("div",null,{class:"atlas-object","data-object":"horary"});
+  const heading=node("div",null,{class:"atlas-heading"});
+  const title=node("h1",t("The Celestial","Тэнгэрийн"),{id:"atlas-title"});
+  title.append(node("em",t("Atlas.","атлас.")));
+  const explore=link("#destinations",t("Explore the atlas ↓","Атласаар аялах ↓"));
+  explore.className="cinema-primary";
+  heading.append(node("p",t("AN INTERACTIVE SKY ATLAS","ИНТЕРАКТИВ ТЭНГЭРИЙН АТЛАС"),{class:"eyebrow"}),
+    title,node("p",t("Cast a Horary chart, draw Tarot cards or follow the changing Moon.",
+      "Хорарын зураглал гаргаж, Таро карт сугалж, Сарны мөчлөгийг ажиглаарай.")),explore);
+  hero.append(visual,heading);
+  main.append(hero);
+  mountAtlas(visual,atlasOptions("horary",t("Saturn","Санчир")));
+
+  const directory=node("section",null,{class:"atlas-directory",id:"destinations"});
+  directory.append(node("h2",t("Choose your path","Аяллаа сонгох")));
+  const grid=node("div",null,{class:"atlas-destinations"});
+  for(const [kind, icon, description] of [
+    ["horary","♄",t("A chart for the moment of your question.","Асуулт төрсөн мөчийн тэнгэрийн зураглал.")],
+    ["tarot","◇",t("Draw from the 78-card Rider–Waite–Smith deck.","Райдер–Уэйт–Смитийн 78 картаас сугалах.")],
+    ["moon","◐",t("A calendar of the Moon’s four phases.","Сарны дөрвөн үндсэн фазын хуанли.")],
+    ["zodiac","✶",t("Twelve signs of the tropical zodiac.","Тропик зурхайн арван хоёр орд.")],
+  ]) {
+    const entry=link("/"+kind,"");
+    entry.dataset.object=kind;
+    entry.append(node("span",icon,{class:"destination-symbol","aria-hidden":"true"}),
+      node("h3",word(kind)),node("p",description),node("span","↗",{class:"destination-arrow","aria-hidden":"true"}));
+    grid.append(entry);
   }
+  directory.append(grid);
+  main.append(directory);
 }
 
 function universePage() {
@@ -482,21 +433,6 @@ function universePage() {
   mission.append(compass,readout);
   section.append(canvas,content,controls,arrival,guide,mission);
   main.append(section);
-  const directory = node("section",null,{class:"cosmos-directory"});
-  directory.append(node("h2",t("Explore HORARY","HORARY-г судлах")));
-  const grid = node("div",null,{class:"cosmos-directory-grid"});
-  for (const [path,symbol,heading,description] of [
-    ["/tarot","♢",word("tarot"),t("78 cards and historical sources","78 карт ба түүхэн эх сурвалж")],
-    ["/zodiac","✧",word("zodiac"),t("The twelve zodiac signs","Зурхайн 12 орд")],
-    ["/birth-chart","☉",word("birth-chart"),t("Planets, houses and aspects","Гараг, байшин ба аспект")],
-    ["/moon","◐",word("moon"),t("The lunar calendar","Сарны мөчлөгийн хуанли")],
-  ]) {
-    const item = link(path,"");
-    item.append(node("span",symbol,{"aria-hidden":"true"}),node("h3",heading),node("p",description));
-    grid.append(item);
-  }
-  directory.append(grid);
-  main.append(directory);
   function fallback() {
     controls.hidden = true;
     mission.hidden = true;
@@ -507,7 +443,10 @@ function universePage() {
     canvas.removeAttribute("tabindex");
     canvas.setAttribute("aria-hidden","true");
   }
-  import("/universe.js").then(({startUniverse}) => startUniverse(canvas,{
+  const launchObserver = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    launchObserver.disconnect();
+    import("/universe.js").then(({startUniverse}) => startUniverse(canvas,{
     stops,movement,zoomIn,zoomOut,reset,missionStart,missionExit,boost,
     onMission: (count,distance,bearing,seconds,total) => {
       const active = count>=0;
@@ -540,7 +479,9 @@ function universePage() {
       }
     },
     ready: () => { controls.hidden = false; guide.hidden = false; missionStart.hidden = false; },fallback,
-  })).catch(fallback);
+    })).catch(fallback);
+  },{rootMargin:"180px"});
+  launchObserver.observe(section);
 }
 
 document.documentElement.lang = language === MN ? "mn" : "en";
@@ -552,8 +493,8 @@ lang.addEventListener("click",() => {
   location.reload();
 });
 const navigation = document.getElementById("navigation");
-for (const page of ["universe","zodiac","tarot","birth-chart","compatibility","horary","moon"]) {
-  const item = link("/"+page,word(page));
+for (const page of ["horary","tarot","moon","zodiac","birth-chart","compatibility"]) {
+  const item = link(page === "universe" ? "/" : "/"+page,word(page));
   if (page === route) item.setAttribute("aria-current","page");
   navigation.append(item);
 }
@@ -576,12 +517,11 @@ else {
     route==="moon" ? t("View the calendar ↓","Хуанли харах ↓") : t("Open the calculator ↓","Тооцоолуур нээх ↓"));
   action.className="cinema-primary";
   heading.append(node("h1",title,{id:"chamber-heading"}),node("p",descriptions[route]),action);
-  const visual=node("div",null,{class:"chamber-stage"});
-  const scene=chamber(visual,sceneOptions(route,title));
+  const visual=node("div",null,{class:"atlas-object","data-object":route});
   hero.append(heading,visual);
   const section=node("section",null,{class:"chamber-content",id:"chamber-workspace"});
   main.append(hero,section);
-  cinematicStage(hero,scene ? visual : null,{openLabel:t("Inspect in 3D","3D-ээр судлах"),closeLabel:t("Close 3D view","3D харагдацыг хаах")});
+  const scene=mountAtlas(visual,atlasOptions(route,title));
   if (route === "moon") moonPage(section,scene);
   else if (route === "zodiac") zodiacPage(section,scene);
   else chartPage(section);
