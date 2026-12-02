@@ -1,4 +1,5 @@
-import {chamber, cinematicStage, researchDesk} from "/chamber.js";
+import {mountAtlas} from "/atlas.js";
+import {researchDesk} from "/chamber.js";
 const el = (id) => document.getElementById(id);
 const localized = [...document.querySelectorAll("[data-mn]")];
 localized.forEach((node) => { node.dataset.en = node.textContent; });
@@ -160,6 +161,7 @@ function render() {
   document.documentElement.lang = locale;
   localized.forEach((node) => { node.textContent = node.dataset[locale]; });
   el("language").textContent = translate("МН", "EN");
+  el("language").setAttribute("aria-label",translate("Монгол хэл рүү шилжих","Switch to English"));
   const select = el("spread");
   const previous = select.value;
   select.replaceChildren(...Object.keys(catalog?.spreads ?? {}).map((key) => {
@@ -181,6 +183,9 @@ function render() {
 el("language").addEventListener("click", () => {
   locale = translate("mn", "en");
   localStorage.setItem("horary-lang", locale);
+  deck?.setLabels(deckLabels());
+  research.replaceChildren();
+  researchDesk(research,"tarot",locale==="mn");
   render();
 });
 el("filter").addEventListener("input", renderCards);
@@ -204,13 +209,17 @@ el("draw").addEventListener("submit", async (event) => {
     render();
   }
 });
-const deckScene=chamber(el("tarot-visual"),{kind:"tarot",label:translate("3D Tarot deck","3D Тароны хөзөр"),
-  drag:translate("Drag or use arrow keys to rotate","Чирж эсвэл суман товчоор эргүүлнэ"),
-  resetLabel:translate("Reset view","Анхны харагдац")});
-cinematicStage(document.querySelector(".cinema-hero"),deckScene ? el("tarot-visual") : null,{
-  openLabel:translate("Inspect in 3D","3D-ээр судлах"),closeLabel:translate("Close 3D view","3D харагдацыг хаах"),
-});
-researchDesk(document.getElementById("tarot-research"),"tarot",locale==="mn");
+function deckLabels() {
+  return {
+    label:translate("3D Tarot deck · Drag or use arrow keys","3D Тароны хөзөр · Чирж эсвэл суман товчоор эргүүлнэ"),
+    resetLabel:translate("Reset","Сэргээх"),
+    pauseLabel:translate("Pause","Зогсоох"),
+    resumeLabel:translate("Resume","Үргэлжлүүлэх"),
+  };
+}
+const deck = mountAtlas(el("tarot-visual"),{kind:"tarot",...deckLabels()});
+const research = el("tarot-research");
+researchDesk(research,"tarot",locale==="mn");
 render();
 Promise.all([request("/api/catalog"), request("/api/sources")]).then(([data, bibliography]) => {
   catalog = data;

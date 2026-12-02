@@ -242,40 +242,6 @@ export function chamber(host,{kind,label,drag,resetLabel,charts=[],signs=[],phas
   };
 }
 
-export function cinematicStage(hero, stage, { openLabel, closeLabel }) {
-  const backdrop=document.createElement("div");
-  backdrop.className="cinema-backdrop";
-  backdrop.setAttribute("aria-hidden","true");
-  hero.prepend(backdrop);
-  const content=hero.querySelector(".chamber-heading");
-  if (!stage || !content) return;
-  const toggle=document.createElement("button");
-  toggle.type="button";
-  toggle.className="cinema-inspect";
-  toggle.textContent=openLabel;
-  toggle.setAttribute("aria-expanded","false");
-  content.append(toggle);
-  const exit=document.createElement("button");
-  exit.type="button";
-  exit.className="cinema-close";
-  exit.textContent=closeLabel;
-  stage.append(exit);
-  stage.hidden=true;
-  function inspect(open) {
-    hero.classList.toggle("is-inspecting",open);
-    toggle.setAttribute("aria-expanded",String(open));
-    stage.hidden=!open;
-    content.hidden=open;
-    if(open) stage.querySelector("canvas")?.focus({preventScroll:true});
-    else toggle.focus({preventScroll:true});
-  }
-  toggle.addEventListener("click",()=>inspect(true));
-  exit.addEventListener("click",()=>inspect(false));
-  hero.addEventListener("keydown",event=>{
-    if(event.key==="Escape" && !stage.hidden)inspect(false);
-  });
-}
-
 const researchRecords={
   moon:[
     ["Phases and illumination","Фаз ба гэрэлтэлт",

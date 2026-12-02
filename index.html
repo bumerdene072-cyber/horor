@@ -9,11 +9,14 @@
 </head>
 <body class="inner-observatory tarot-chamber">
   <header>
-    <a class="brand" href="/">HORARY</a>
+    <a class="brand" href="/">HORARY.WORLD</a>
     <nav aria-label="Navigation">
-      <a href="/" data-mn="Сансар">Universe</a>
-      <a href="#catalog" data-mn="Каталог">Catalogue</a>
-      <a href="#sources" data-mn="Эх сурвалж">Sources</a>
+      <a href="/horary" data-mn="Хорар">Horary</a>
+      <a href="/tarot" aria-current="page" data-mn="Таро">Tarot</a>
+      <a href="/moon" data-mn="Сар">Moon</a>
+      <a href="/zodiac" data-mn="Зодиак">Zodiac</a>
+      <a href="/birth-chart" data-mn="Төрөхийн зураглал">Birth chart</a>
+      <a href="/compatibility" data-mn="Хосын зураглал">Synastry</a>
     </nav>
     <button id="language" type="button" aria-label="Change language">EN</button>
   </header>
@@ -23,9 +26,10 @@
         <p class="eyebrow">RIDER–WAITE–SMITH</p>
         <h1 id="title" data-mn="Картын архив">The Tarot Archive</h1>
         <p data-mn="Райдер–Уэйт–Смитийн 78 карт болон түүхэн эх сурвалж.">The 78 Rider–Waite–Smith cards and their historical sources.</p>
+        <a class="catalog-jump" href="#catalog" data-mn="78 картын каталог ↗">78-card catalogue ↗</a>
         <a href="#read-tarot" class="cinema-primary" data-mn="Карт сугалах ↓">Draw cards ↓</a>
       </div>
-      <div id="tarot-visual" class="chamber-stage"></div>
+      <div id="tarot-visual" class="atlas-object" data-object="tarot"></div>
     </section>
     <section class="chamber-content" id="read-tarot" aria-label="Tarot reading">
       <p data-mn="Карт сугалж эргэцүүлээрэй. Карт бүрийн бүртгэлийг эх сурвалжтай нь үзнэ үү.">Draw cards for reflection and trace each catalogue entry to its source.</p>
