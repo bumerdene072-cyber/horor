@@ -26,9 +26,6 @@ STATIC.update({"/observatory.js": ("observatory.js", "text/javascript"),
                "/universe.js": ("universe.js", "text/javascript"),
                "/chamber.js": ("chamber.js", "text/javascript"),
                "/atlas.js": ("atlas.js", "text/javascript")})
-for image in ("moon", "horary", "tarot", "zodiac"):
-    filename = f"atlas-{image}.webp"
-    STATIC[f"/{filename}"] = (filename, "image/webp")
 STATIC["/tarot"] = STATIC["/"]
 STATIC["/"] = STATIC["/universe"]
 CALCULATIONS = {"/api/chart": chart, "/api/compatibility": compatibility}

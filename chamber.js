@@ -1,7 +1,7 @@
 
 const palettes = {
   zodiac:["#dec494","#b27733"], moon:["#c5d7ff","#6681be"], horary:["#a8f1cb","#348b73"],
-  "birth-chart":["#efd4a6","#ae703c"], compatibility:["#eed2f6","#8761b1"], tarot:["#e4c4ff","#8b58bd"],
+  "birth-chart":["#efd4a6","#ae703c"], compatibility:["#eed2f6","#8761b1"], tarot:["#ebce9c","#927044"],
 };
 const tau=2*Math.PI;
 const radians=n=>n*Math.PI/180;
@@ -69,9 +69,9 @@ export function chamber(host,{kind,label,drag,resetLabel,charts=[],signs=[],phas
     context.setTransform(pw/w,0,0,ph/h,0,0);
     const focal=Math.min(w,h);
     const sky=context.createRadialGradient(w*.53,h*.43,0,w*.53,h*.43,Math.max(w*.58,h*.74));
-    sky.addColorStop(0,"#262039");
-    sky.addColorStop(.6,"#100e1d");
-    sky.addColorStop(1,"#080711");
+    sky.addColorStop(0,"#19382d");
+    sky.addColorStop(.6,"#10231c");
+    sky.addColorStop(1,"#081210");
     context.clearRect(0,0,w,h);
     if(!transparent) {
     context.fillStyle=sky;
@@ -103,7 +103,7 @@ export function chamber(host,{kind,label,drag,resetLabel,charts=[],signs=[],phas
         const gradient=context.createRadialGradient(p.x-size*.29,p.y-size*.34,size*.03,p.x,p.y,size);
         gradient.addColorStop(0,color);
         gradient.addColorStop(.66,lighting===null ? color+"aa" : accent);
-        gradient.addColorStop(1,"#141222");
+        gradient.addColorStop(1,"#101d19");
         context.fillStyle=gradient;
         context.beginPath();context.arc(p.x,p.y,size,0,tau);context.fill();
         if(kind==="moon") {
@@ -152,7 +152,7 @@ export function chamber(host,{kind,label,drag,resetLabel,charts=[],signs=[],phas
       const middle=project(center);
       elements.push({z:middle.z,paint(){
         const fill=context.createLinearGradient(points[0].x,points[0].y,points[2].x,points[2].y);
-        fill.addColorStop(0,"#1d1334");fill.addColorStop(1,"#55387a");
+        fill.addColorStop(0,"#12271e");fill.addColorStop(1,"#31594a");
         context.fillStyle=fill;context.strokeStyle=gold;context.lineWidth=1.3;
         context.beginPath();points.forEach(({x,y},i)=>i ? context.lineTo(x,y) : context.moveTo(x,y));context.closePath();
         context.fill();context.stroke();
@@ -180,14 +180,14 @@ export function chamber(host,{kind,label,drag,resetLabel,charts=[],signs=[],phas
       const rings=charts.length ? charts : [null];
       for(const [index,chart] of rings.entries()) {
         const height=rings.length>1 ? (index-.5)*.89 : 0;
-        const hue=index===1 ? "#c2a7ff" : gold;
+        const hue=index===1 ? "#91ceb8" : gold;
         ring(2.03,height,hue+"aa");
         ring(1.74,height,hue+"60");
         if(kind==="zodiac" && !charts.length) {
           ring(2.03,height+.065,"#ecd39ea0");
           ring(1.74,height+.055,"#bc986e91");
           ring(2.03,height-.055,"#8b633d83");
-          orb([0,height,0],.29,"#d4adff");
+          orb([0,height,0],.29,"#a4d5b9");
         }
         for(let i=0;i<12;i++) {
           const angle=radians(chart?.houses?.[i] ?? i*30);

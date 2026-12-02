@@ -2,6 +2,7 @@ const vertex = `
 attribute vec2 position;
 void main() { gl_Position = vec4(position, 0., 1.); }`;
 
+/* The atlas traces lit surfaces in world space so every object can orbit. */
 const fragment = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
@@ -9,15 +10,17 @@ precision highp float;
 precision mediump float;
 #endif
 uniform vec2 size, orbit;
-uniform float time, kind, phase;
-const float PI = 3.14159265;
-mat2 rotate(float a) { return mat2(cos(a), sin(a), -sin(a), cos(a)); }
-float hash(vec3 p) {
-  p = fract(p * .3183099 + .17);
-  p *= 17.;
-  return fract(p.x*p.y*p.z*(p.x+p.y+p.z));
+uniform float time, kind, phase, divisions;
+const float PI=3.14159265;
+const vec3 BRASS=vec3(.94,.70,.38);
+const vec3 JADE=vec3(.36,.70,.59);
+mat2 spin(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
+float hash(vec3 p){
+  p=fract(p*.1031);
+  p+=dot(p,p.yzx+33.33);
+  return fract((p.x+p.y)*p.z);
 }
-float noise(vec3 p) {
+float noise(vec3 p){
   vec3 i=floor(p), f=fract(p);
   f=f*f*(3.-2.*f);
   return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),
@@ -25,110 +28,108 @@ float noise(vec3 p) {
     mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),
     mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);
 }
-vec2 box(vec3 point, vec3 halfSize, float material) {
-  vec3 p=abs(point)-halfSize;
-  return vec2(length(max(p,0.))+min(max(p.x,max(p.y,p.z)),0.)-.016,material);
+float sphere(vec3 eye,vec3 ray,vec3 center,float radius){
+  vec3 d=eye-center;
+  float b=dot(d,ray), disc=b*b-dot(d,d)+radius*radius;
+  return disc<0.?100.:-b-sqrt(max(0.,disc));
 }
-vec2 nearer(vec2 a,vec2 b) { return a.x<b.x?a:b; }
-vec3 cardPoint(vec3 p, float i) {
-  p -= vec3(i*.53, .17-.21*abs(i), .45-.30*abs(i));
-  p.xy=rotate(.23*i)*p.xy;
-  p.xz=rotate(.25*i)*p.xz;
-  return p;
+vec3 bronze(float value){
+  return mix(vec3(.22,.095,.031),BRASS,value);
 }
-vec2 scene(vec3 p) {
-  if(kind==2.) {
-    vec2 hit=vec2(10.,0.);
-    for(int j=-1;j<=1;j++) {
-      float i=float(j);
-      hit=nearer(hit,box(cardPoint(p,i),vec3(.40,.64,.026),5.+i));
+void band(vec3 eye,vec3 ray,float tilt,float roll,float radius,float width,float style,
+          inout float best,inout vec3 color){
+  eye.xy=spin(roll)*eye.xy; ray.xy=spin(roll)*ray.xy;
+  eye.yz=spin(tilt)*eye.yz; ray.yz=spin(tilt)*ray.yz;
+  if(abs(ray.y)<.001) return;
+  float t=-eye.y/ray.y;
+  vec2 q=(eye+ray*t).xz;
+  float r=length(q);
+  if(t<=0. || t>=best) return;
+  float a=atan(q.y,q.x);
+  if(abs(r-radius)>width){
+    if(style==2. && r>.69 && r<radius && abs(sin(a*6.))*r<.041){
+      best=t;
+      color=bronze(.44+.34*abs(cos(a))+.15*sin(r*28.));
     }
-    return hit;
+    return;
   }
-  float radius=kind==1.?.69:.90;
-  if(kind==3.) radius=.40;
-  vec2 hit=vec2(length(p)-radius,1.);
-  vec3 a=p;
-  a.xy=rotate(.29)*a.xy;
-  a.yz=rotate(kind==1.?.60:.36)*a.yz;
-  float r=length(a.xz);
-  if(kind==0.) {
-    return nearer(hit,vec2(length(vec2(r-1.42,a.y))-.005,3.));
-  }
-  if(kind==1.) {
-    hit=nearer(hit,vec2(max(abs(a.y)-.006,max(1.12-r,r-1.57)),2.));
-  } else {
-    hit=nearer(hit,vec2(length(vec2(r-1.52,a.y))-.013,3.));
-  }
-  vec3 b=p;
-  b.xy=rotate(-.70)*b.xy;
-  b.yz=rotate(.70)*b.yz;
-  hit=nearer(hit,vec2(length(vec2(length(b.xz)-1.37,b.y))-.009,3.));
-  if(kind==1.) {
-    vec3 c=p;
-    c.xy=rotate(1.15)*c.xy;
-    hit=nearer(hit,vec2(length(vec2(length(c.xz)-1.58,c.y))-.009,3.));
-  }
-  return hit;
+  best=t;
+  float tick=pow(abs(cos(a*divisions)),24.);
+  float edge=smoothstep(.68,.94,abs(r-radius)/width);
+  float braid=pow(abs(cos(a*16.+sin((r-radius)*55.)*1.7)),12.);
+  float relief=.42+.20*sin(a*3.+.6)+.18*cos((r-radius)*65.);
+  color=bronze(relief+edge*.26+tick*.20+braid*.13);
+  if(style==1.) color=mix(color,JADE,.27+.22*sin(r*140.));
 }
-void main() {
+void face(vec3 eye,vec3 ray,float index,inout float best,inout vec3 color){
+  float a=index*.46;
+  eye-=vec3(index*.60,-abs(index)*.14,-abs(index)*.36);
+  eye.xy=spin(a)*eye.xy; ray.xy=spin(a)*ray.xy;
+  eye.xz=spin(a+sin(time*.55)*.11)*eye.xz;
+  ray.xz=spin(a+sin(time*.55)*.11)*ray.xz;
+  if(abs(ray.z)<.001) return;
+  float t=-eye.z/ray.z;
+  vec2 q=(eye+ray*t).xy, p=abs(q);
+  if(t<=0. || t>=best || p.x>.46 || p.y>.76) return;
+  best=t;
+  float frame=1.-smoothstep(.004,.016,abs(min(.41-p.x,.70-p.y)));
+  float diamond=abs(p.x+p.y*.67-.29);
+  float knot=abs(length(vec2(abs(p.x-.117),p.y*.87))-.152);
+  float ornament=1.-smoothstep(.006,.016,min(knot,diamond));
+  float rays=pow(abs(cos(atan(q.y,q.x)*8.)),22.)*smoothstep(.19,.25,length(q))*(1.-smoothstep(.36,.44,length(q)));
+  float grain=noise(vec3(q*85.,index));
+  color=mix(vec3(.027,.103,.090)+grain*.035,bronze(.75+.22*grain),max(max(frame,ornament),rays*.7));
+}
+void main(){
   vec2 uv=(2.*gl_FragCoord.xy-size)/min(size.x,size.y);
-  vec3 eye=vec3(0.,0.,4.6), ray=normalize(vec3(uv,-2.66));
-  eye.yz=rotate(orbit.y)*eye.yz; ray.yz=rotate(orbit.y)*ray.yz;
-  eye.xz=rotate(orbit.x)*eye.xz; ray.xz=rotate(orbit.x)*ray.xz;
-  float dist=2.25; vec2 hit;
-  for(int i=0;i<68;i++) {
-    hit=scene(eye+ray*dist);
-    if(hit.x<.003 || dist>7.) break;
-    dist+=max(.002,hit.x*.88);
-  }
-  if(hit.x>=.003 || dist>7.) {
-    float halo=.23*exp(-2.8*length(uv));
-    gl_FragColor=vec4(.47,.29,.88,halo); return;
-  }
-  vec3 p=eye+ray*dist;
-  vec2 e=vec2(.005,0.);
-  vec3 n=normalize(vec3(scene(p+e.xyy).x-scene(p-e.xyy).x,
-    scene(p+e.yxy).x-scene(p-e.yxy).x,scene(p+e.yyx).x-scene(p-e.yyx).x));
-  vec3 light=normalize(vec3(-.55,.65,.60));
-  if(kind==0. && phase>=0.) {
-    light=phase==0.?vec3(0,0,-1):phase==1.?vec3(1,0,0):phase==2.?vec3(0,0,1):vec3(-1,0,0);
-    light.yz=rotate(orbit.y)*light.yz;
-    light.xz=rotate(orbit.x)*light.xz;
-  }
-  float lit=max(dot(n,light),0.);
-  float rim=pow(1.-clamp(dot(-ray,n),0.,1.),2.4);
-  vec3 color;
-  if(hit.y==1.) {
-    vec3 q=p; q.xz=rotate(time*.08)*q.xz;
-    float texture=noise(q*6.)*.59+noise(q*17.)*.27+noise(q*38.)*.14;
-    if(kind==0.) {
-      float craters=smoothstep(.19,.48,noise(q*11.));
-      color=mix(vec3(.14,.145,.19),vec3(.77,.76,.83),texture*.72+craters*.28);
-      color=color*(.10+lit*.98)+vec3(.21,.19,.40)*rim*.18;
-    } else {
-      float cloud=sin(p.y*38.+texture*4.)*.5+.5;
-      color=mix(vec3(.14,.055,.29),vec3(.74,.47,.88),texture*.55+cloud*.39);
-      color=color*(.23+lit*.87)+vec3(.48,.24,.91)*rim*.46;
-    }
-  } else if(hit.y<4.) {
-    float r=length(p);
-    float band=.60+.28*sin(r*172.)+.12*sin(r*407.);
-    float edge=exp(-65.*abs(r-1.52));
-    color=mix(vec3(.19,.11,.37),vec3(.78,.61,1.),band)*(.47+lit*.48)+edge*.19;
-    if(hit.y==3.) color=vec3(.69,.52,.96)*(.64+lit*.36);
+  vec3 eye=vec3(0.,0.,5.3), ray=normalize(vec3(uv,-2.83));
+  eye.yz=spin(orbit.y)*eye.yz; ray.yz=spin(orbit.y)*ray.yz;
+  eye.xz=spin(orbit.x)*eye.xz; ray.xz=spin(orbit.x)*ray.xz;
+  float haze=exp(-dot(uv,uv)*2.1);
+  vec2 coord=uv*145.;
+  float starSeed=hash(vec3(floor(coord),2.));
+  float star=step(.989,starSeed)*(1.-smoothstep(.07,.38,length(fract(coord)-.5)));
+  vec3 color=mix(vec3(.032,.141,.132),vec3(.54,.75,.64),star);
+  float alpha=max(haze*.58,star*.85), best=100.;
+  if(kind==2.){
+    for(int j=-1;j<=1;j++) face(eye,ray,float(j),best,color);
   } else {
-    vec2 face=cardPoint(p,hit.y-5.).xy;
-    vec2 q=abs(face);
-    float border=min(.36-q.x,.59-q.y);
-    float outline=1.-smoothstep(.005,.013,abs(border));
-    float circle=1.-smoothstep(.006,.015,abs(length(face)-.231));
-    float diamond=1.-smoothstep(.005,.014,abs(q.x+q.y*.77-.16));
-    float rays=pow(abs(cos(atan(face.y,face.x)*8.)),20.)*(1.-smoothstep(.18,.29,length(face)));
-    color=mix(vec3(.105,.066,.19),vec3(.91,.72,.54),clamp(outline+circle+diamond+rays*.32,0.,1.));
-    color=color*(.58+lit*.42)+vec3(.42,.24,.71)*rim*.35;
+    for(int j=0;j<2;j++){
+      if(j==1 && kind!=4.) break;
+      vec3 center=kind==4.?vec3(float(j)*1.11-.55,float(j)*.25-.08,float(j)*.4):vec3(0.);
+      float radius=kind==0.?1.22:kind==1.?.91:kind==4.?.69:.58;
+      float t=sphere(eye,ray,center,radius);
+      if(t<best && t>0.){
+        best=t;
+        vec3 n=(eye+ray*t-center)/radius;
+        vec3 q=n; q.xz=spin(time*.13)*q.xz;
+        float grain=noise(q*5.)*.56+noise(q*14.)*.31+noise(q*42.)*.13;
+        vec3 light=normalize(vec3(-.57,.62,.65));
+        if(kind==0. && phase>=0.){
+          light=phase==0.?vec3(0,0,-1):phase==1.?vec3(1,0,0):phase==2.?vec3(0,0,1):vec3(-1,0,0);
+          light.yz=spin(orbit.y)*light.yz; light.xz=spin(orbit.x)*light.xz;
+        }
+        float diffuse=max(dot(n,light),0.);
+        float rim=pow(1.-max(dot(n,-ray),0.),3.);
+        vec3 surface=mix(vec3(.071,.205,.164),vec3(.65,.80,.61),grain);
+        if(kind==0.) surface=mix(vec3(.14,.17,.16),vec3(.92,.91,.80),smoothstep(.13,.84,grain));
+        if(kind==1.) surface=bronze(.28+.42*grain+.22*sin(q.y*56.+grain*8.));
+        if(kind==4. && j==1) surface=mix(surface,BRASS,.46);
+        color=surface*(.14+diffuse*.97)+JADE*rim*.14;
+      }
+    }
+    if(kind!=0.){
+      band(eye,ray,.48,.34,1.54,kind==1.?.24:.075,0.,best,color);
+      band(eye,ray,.90,-.64,1.39,.063,1.,best,color);
+      if(kind>=3.) band(eye,ray,1.26,.88,1.64,.057,0.,best,color);
+      if(kind==5.){
+        band(eye,ray,.48,.34,1.85,.046,2.,best,color);
+        band(eye,ray,.48,.34,1.21,.032,1.,best,color);
+      }
+    }
   }
-  gl_FragColor=vec4(color,1.);
+  if(best<100.) alpha=1.;
+  gl_FragColor=vec4(color,alpha);
 }`;
 
 export function mountAtlas(host, {kind, label, resetLabel, pauseLabel, resumeLabel}) {
@@ -163,8 +164,9 @@ export function mountAtlas(host, {kind, label, resetLabel, pauseLabel, resumeLab
   const position = gl.getAttribLocation(program, "position");
   gl.enableVertexAttribArray(position);
   gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-  const uniforms = Object.fromEntries(["size","orbit","time","kind","phase"].map(name => [name,gl.getUniformLocation(program,name)]));
-  gl.uniform1f(uniforms.kind, {moon:0,horary:1,tarot:2,zodiac:3,"birth-chart":3,compatibility:1}[kind] ?? 1);
+  const uniforms = Object.fromEntries(["size","orbit","time","kind","phase","divisions"].map(name => [name,gl.getUniformLocation(program,name)]));
+  gl.uniform1f(uniforms.divisions, 12);
+  gl.uniform1f(uniforms.kind, {moon:0,horary:1,tarot:2,zodiac:3,"birth-chart":3,compatibility:4,sky:5}[kind] ?? 1);
   canvas.tabIndex = 0;
   canvas.setAttribute("aria-label", label);
   const controls = document.createElement("div");
@@ -255,6 +257,7 @@ export function mountAtlas(host, {kind, label, resetLabel, pauseLabel, resumeLab
     controls.hidden = true;
   });
   return {
+    setSigns(signs) {gl.uniform1f(uniforms.divisions, signs.length || 12); schedule();},
     setPhase(next) {phase = next; schedule();},
     setLabels(next) {
       labels = next;

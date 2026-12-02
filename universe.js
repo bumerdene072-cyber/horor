@@ -35,9 +35,9 @@ vec3 sky(vec2 uv) {
   float distant = step(.96,hash(floor(farField))) * exp(-dot(farPoint,farPoint)*45.0);
   float band = exp(-abs(uv.y*.85+uv.x*.42-.04)*4.8);
   float dust = noise(uv*vec2(10.0,21.0))+ .42*noise(uv*44.0);
-  vec3 clouds = mix(vec3(.085,.105,.26),vec3(.34,.105,.31),noise(uv*3.5));
-  return vec3(.012,.013,.032) + clouds*band*dust*.57 + nebula*vec3(.045,.04,.09)
-       + star*vec3(.89,.79,.67) + distant*vec3(.35,.43,.78);
+  vec3 clouds = mix(vec3(.053,.17,.14),vec3(.26,.18,.092),noise(uv*3.5));
+  return vec3(.009,.022,.020) + clouds*band*dust*.57 + nebula*vec3(.054,.091,.067)
+       + star*vec3(.89,.79,.67) + distant*vec3(.39,.63,.53);
 }
 void body(vec3 center,float radius,float kind,vec3 ray,inout float depth,inout vec3 color) {
   vec3 origin = eye-center;
@@ -134,8 +134,8 @@ void crystal(vec3 ray,inout float depth,inout vec3 color) {
   float diffuse=max(0.0,dot(normal,normalize(vec3(-.4,.7,.62))));
   float rim=pow(1.0-max(0.0,dot(normal,-ray)),2.5);
   float inlay=pow(max(0.0,1.0-abs(point.y)*3.8),3.0);
-  color=vec3(.09,.045,.21)+diffuse*vec3(.34,.23,.63)+rim*vec3(.24,.17,.41)
-      +edge*vec3(.54,.42,.82)+inlay*vec3(.29,.17,.09);
+  color=vec3(.034,.12,.10)+diffuse*vec3(.31,.58,.46)+rim*vec3(.18,.36,.24)
+      +edge*vec3(.66,.83,.66)+inlay*vec3(.29,.17,.09);
   depth=nearPlane;
 }
 void checkpoint(vec3 ray,inout float depth,inout vec3 color) {

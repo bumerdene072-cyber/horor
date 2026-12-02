@@ -326,18 +326,18 @@ function atlasOptions(kind, title) {
 
 function destinationConsole() {
   const hero=node("section",null,{class:"atlas-home","aria-labelledby":"atlas-title"});
-  const visual=node("div",null,{class:"atlas-object","data-object":"horary"});
+  const visual=node("div",null,{class:"atlas-object","data-object":"sky"});
   const heading=node("div",null,{class:"atlas-heading"});
-  const title=node("h1",t("The Celestial","Тэнгэрийн"),{id:"atlas-title"});
-  title.append(node("em",t("Atlas.","атлас.")));
+  const title=node("h1",t("The Sky","Мөнх"),{id:"atlas-title"});
+  title.append(node("em",t("Above.","тэнгэр.")));
   const explore=link("#destinations",t("Explore the atlas ↓","Атласаар аялах ↓"));
   explore.className="cinema-primary";
-  heading.append(node("p",t("AN INTERACTIVE SKY ATLAS","ИНТЕРАКТИВ ТЭНГЭРИЙН АТЛАС"),{class:"eyebrow"}),
-    title,node("p",t("Cast a Horary chart, draw Tarot cards or follow the changing Moon.",
-      "Хорарын зураглал гаргаж, Таро карт сугалж, Сарны мөчлөгийг ажиглаарай.")),explore);
+  heading.append(node("p",t("ULAANBAATAR · 47.92° N 106.92° E","УЛААНБААТАР · 47.92° N 106.92° E"),{class:"eyebrow"}),
+    title,node("p",t("Explore the night through lunar phases, star charts and Tarot.",
+      "Сарны мөчлөг, оддын зураглал, Таро картаар шөнийн тэнгэрийг судлаарай.")),explore);
   hero.append(visual,heading);
   main.append(hero);
-  mountAtlas(visual,atlasOptions("horary",t("Saturn","Санчир")));
+  mountAtlas(visual,atlasOptions("sky",t("Celestial rings","Тэнгэрийн хүрд")));
 
   const directory=node("section",null,{class:"atlas-directory",id:"destinations"});
   directory.append(node("h2",t("Choose your path","Аяллаа сонгох")));
@@ -347,6 +347,8 @@ function destinationConsole() {
     ["tarot","◇",t("Draw from the 78-card Rider–Waite–Smith deck.","Райдер–Уэйт–Смитийн 78 картаас сугалах.")],
     ["moon","◐",t("A calendar of the Moon’s four phases.","Сарны дөрвөн үндсэн фазын хуанли.")],
     ["zodiac","✶",t("Twelve signs of the tropical zodiac.","Тропик зурхайн арван хоёр орд.")],
+    ["birth-chart","☉",t("The sky at your birth.","Таны төрсөн мөчийн тэнгэр.")],
+    ["compatibility","∞",t("Compare two birth charts.","Хоёр хүний төрөхийн зураглалыг харьцуулах.")],
   ]) {
     const entry=link("/"+kind,"");
     entry.dataset.object=kind;
